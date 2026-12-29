@@ -1,6 +1,6 @@
 PlanetHunt • Sol System
 
-Earth day, night, cloud, normal and specular maps, Mars and Mercury surfaces and Stars + Milky Way maps
+Earth day, night, cloud, normal and specular maps, Mars and Mercury surfaces, Venus atmosphere and Stars + Milky Way maps
 © Solar System Scope, https://www.solarsystemscope.com/textures/
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
@@ -12,6 +12,7 @@ PlanetHunt shifted the longitude seam, averaged elevations into 2K and 1K grids,
 
 Science references for the original scripts
 NASA Science, Mercury Facts — https://science.nasa.gov/mercury/facts/
+NASA Science, Venus Facts — https://science.nasa.gov/venus/venus-facts/
 NASA Science, Earth Facts — https://science.nasa.gov/earth/facts/
 NASA Science, Mars Facts — https://science.nasa.gov/mars/facts/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.

@@ -41,12 +41,14 @@ mars: {
 
 - Give each fact a Lucide icon in caption order. Keep the hunt label short.
 - Name maps by shader uniform. Use the standard filename without the `2k_` prefix. The loader derives the low WebP name. Keep filenames to one extension.
-- Reuse `rocky.frag.glsl` with `atmosphere: 'dusty'` for Mars or `'airless'` for Mercury’s sharper shadows and lack of atmospheric glow. Earth’s `planet.frag.glsl` also requires `nightMap`, `ocean` and `clouds`. Add a shader when the light or surface physics differ materially, for example atmospheric bands. Keep controls and resource ownership shared.
+- Reuse `rocky.frag.glsl` with `atmosphere: 'dusty'` for Mars or `'airless'` for Mercury’s sharper shadows and lack of atmospheric glow. For Venus, `venus.frag.glsl` uses a single opaque cloud map as `dayMap` and a golden glow. No terrain map is needed. Earth’s `planet.frag.glsl` also requires `nightMap`, `ocean` and `clouds`. Add a shader when the light or surface physics differ materially, for example atmospheric bands. Keep controls and resource ownership shared.
 - Set `tiltDirection` to the sign of the displayed axial tilt. Set `yaw` in radians, `eye` to the normalized opening camera direction and `spin` to illustrative radians per second. Frame distinctive terrain on the lit side. Reset and first arrival use this same pose.
 
 ## 4. Test the discovery and queue the voice lines
 
 A discovery factory runs once per loaded texture set. It returns a function receiving the Sun direction, eye direction and a guide flag. Both directions are globe-local unit vectors. Return a local site for **Show me**, and during free exploration return a site only when the feature is in view. Earth samples lit cities in its night map and checks sunlight. Mars accepts views within about 37° of local north because the dot product is at least 0.8. Mercury accepts any of five sunlit crater-ray sites within 26° of center. If its texture changes, recheck the pixel coordinates on the 1024×512 map and confirm a guided target is available throughout rotation.
+
+Venus uses the angle between the Sun and camera. The guide aims for a dot product of −0.5, approximately a quarter-lit disk. Check the crescent from both the day and night sides.
 
 For a fixed feature at normalized image coordinates `u` from the left and `v` from the top, set `a = 2πu`, `b = πv` and use `(-cos(a) sin(b), cos(b), sin(a) sin(b))`. Check manual drags, both poles, guided arrival, replay and reset in both profiles. The opening view should require a turn to win.
 
@@ -58,7 +60,7 @@ When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the
 
 ### Match the Earth narrator
 
-Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. Mars and Mercury are caption-only pending recording. The following guidance is for a future recording session.
+Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. Mercury, Venus and Mars are caption-only pending recording. The following guidance is for a future recording session.
 
 - The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.

@@ -7,12 +7,17 @@ import {
   Moon,
   Orbit,
   CircleDot,
+  Cloud,
+  ThermometerSun,
+  RotateCcw,
   type IconNode,
 } from 'lucide'
 import { Vector3, type Texture } from 'three'
 import earth from './earth.json'
 import mars from './mars.json'
 import mercury from './mercury.json'
+import venus from './venus.json'
+import cloudDeck from './venus.frag.glsl?raw'
 import { citySamples, findLights } from './logic'
 import terrestrial from './planet.frag.glsl?raw'
 import rocky from './rocky.frag.glsl?raw'
@@ -20,7 +25,7 @@ import rocky from './rocky.frag.glsl?raw'
 type Cue = { cue: string; text: string }
 type Surface = {
   dayMap: string
-  terrain: string
+  terrain?: string
   nightMap?: string
   clouds?: string
   ocean?: string
@@ -39,7 +44,7 @@ type Planet = {
   icons: IconNode[]
   hunt: string
   shader: string
-  atmosphere: 'blue' | 'dusty' | 'airless'
+  atmosphere: 'blue' | 'dusty' | 'airless' | 'golden'
   maps: Surface
   tiltDirection: 1 | -1
   yaw: number
@@ -82,6 +87,27 @@ export const planets = {
         if (guide) return lit.sort((a, b) => b.dot(sun) - a.dot(sun))[0]
         return lit.find((site) => site.dot(eye) > 0.9)
       }
+    },
+  },
+  venus: {
+    content: venus,
+    icons: [Cloud, ThermometerSun, RotateCcw],
+    hunt: 'Find crescent',
+    shader: cloudDeck,
+    atmosphere: 'golden',
+    maps: { dayMap: 'venus.jpg' },
+    tiltDirection: 1,
+    yaw: 0.55,
+    eye: new Vector3(-0.23, 0.09, 1).normalize(),
+    // Small tilt from upright, with retrograde rotation encoded in the spin.
+    spin: -0.008,
+    discovery: () => (sun: Vector3, eye: Vector3, guide: boolean) => {
+      const phase = sun.dot(eye)
+      if (!guide) return phase < -0.27 && phase > -0.78 ? eye : undefined
+      // Keep the current viewing plane and aim for a quarter-lit disk.
+      const tangent = eye.clone().addScaledVector(sun, -phase)
+      if (tangent.lengthSq() < 1e-6) tangent.crossVectors(sun, new Vector3(0, 1, 0))
+      return tangent.setLength(Math.sqrt(0.75)).addScaledVector(sun, -0.5)
     },
   },
   earth: {

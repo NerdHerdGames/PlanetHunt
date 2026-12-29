@@ -6,6 +6,18 @@ import { textureFile } from '../src/planet'
 import { sol } from '../src/sol'
 import queue from '../docs/voice-lines-to-generate.json'
 
+it('guides to a Venus crescent from either side and rejects full and dark views', () => {
+  const target = planets.venus.discovery()
+  const sun = new Vector3(-0.84, 0.43, 0.46).normalize()
+  for (const eye of [sun, sun.clone().negate(), planets.venus.eye]) {
+    expect(target(sun, eye, false)).toBeUndefined()
+    const guide = target(sun, eye, true)!
+    expect(guide.length()).toBeCloseTo(1)
+    expect(guide.dot(sun)).toBeCloseTo(-0.5)
+    expect(target(sun, guide, false)).toBeDefined()
+  }
+})
+
 it('provides map, textures and unique local cues for every destination', () => {
   const used = new Set<string>()
   for (const [id, spec] of Object.entries(planets)) {

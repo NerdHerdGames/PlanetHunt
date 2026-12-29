@@ -1,0 +1,28 @@
+{
+  "name": "Venus",
+  "arrival": "Venus is second from the Sun.",
+  "axialTilt": 3,
+  "source": "https://science.nasa.gov/venus/venus-facts/",
+  "facts": [
+    {
+      "cue": "venus-clouds",
+      "text": "Thick clouds wrap all the way around Venus. They hide mountains and volcanoes below!"
+    },
+    {
+      "cue": "venus-heat",
+      "text": "Venus is the hottest planet in our solar system. Its thick blanket of air traps heat."
+    },
+    {
+      "cue": "venus-spin",
+      "text": "Venus spins the other way from Earth. One slow spin takes 243 Earth days!"
+    }
+  ],
+  "challenge": {
+    "cue": "venus-find",
+    "text": "Can you find a crescent? Turn Venus until the bright part looks like a banana."
+  },
+  "success": {
+    "cue": "venus-found",
+    "text": "You found the crescent! We can only see a little bit of the sunny side from here."
+  }
+}

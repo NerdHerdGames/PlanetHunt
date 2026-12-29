@@ -64,7 +64,12 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       vertexShader,
       fragmentShader: atmosphere,
       uniforms,
-      defines: spec.atmosphere === 'dusty' ? { DUSTY: 1 } : {},
+      defines:
+        spec.atmosphere === 'dusty'
+          ? { DUSTY: 1 }
+          : spec.atmosphere === 'golden'
+            ? { GOLDEN: 1 }
+            : {},
       side: BackSide,
       depthWrite: false,
       transparent: true,

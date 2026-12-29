@@ -5,7 +5,9 @@ void main(){
    vec3 nearest=cameraPosition-dot(ray,cameraPosition)*ray;
    float h=max(length(nearest)-1.,0.);
    float day=smoothstep(-.5,.8,dot(normalize(nearest),sun));
-   #ifdef DUSTY
+   #ifdef GOLDEN
+   vec3 color=vec3(1.,.72,.37)*(.09+.91*day)*(.83*exp(-h*75.)+.2*exp(-h*18.));
+   #elif defined(DUSTY)
    vec3 color=vec3(1.,.54,.28)*(.17+.83*day)*(.64*exp(-h*113.)+.09*exp(-h*24.));
    #else
    vec3 light=mix(vec3(.12,.19,.71),vec3(.13,.57,1.),day);

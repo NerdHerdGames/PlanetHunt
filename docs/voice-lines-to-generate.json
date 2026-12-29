@@ -78,5 +78,45 @@
     "source": "src/mercury.json",
     "field": "success.text",
     "output": "public/voice/mercury-found.wav"
+  },
+  {
+    "planet": "Venus",
+    "cue": "venus-clouds",
+    "text": "Thick clouds wrap all the way around Venus. They hide mountains and volcanoes below!",
+    "source": "src/venus.json",
+    "field": "facts[0].text",
+    "output": "public/voice/venus-clouds.wav"
+  },
+  {
+    "planet": "Venus",
+    "cue": "venus-heat",
+    "text": "Venus is the hottest planet in our solar system. Its thick blanket of air traps heat.",
+    "source": "src/venus.json",
+    "field": "facts[1].text",
+    "output": "public/voice/venus-heat.wav"
+  },
+  {
+    "planet": "Venus",
+    "cue": "venus-spin",
+    "text": "Venus spins the other way from Earth. One slow spin takes 243 Earth days!",
+    "source": "src/venus.json",
+    "field": "facts[2].text",
+    "output": "public/voice/venus-spin.wav"
+  },
+  {
+    "planet": "Venus",
+    "cue": "venus-find",
+    "text": "Can you find a crescent? Turn Venus until the bright part looks like a banana.",
+    "source": "src/venus.json",
+    "field": "challenge.text",
+    "output": "public/voice/venus-find.wav"
+  },
+  {
+    "planet": "Venus",
+    "cue": "venus-found",
+    "text": "You found the crescent! We can only see a little bit of the sunny side from here.",
+    "source": "src/venus.json",
+    "field": "success.text",
+    "output": "public/voice/venus-found.wav"
   }
 ]
