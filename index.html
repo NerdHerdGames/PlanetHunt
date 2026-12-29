@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#090d29" />
+    <link rel="icon" href="/planet.svg" />
+    <link rel="author" href="/credits.txt" />
+    <title>Earth • PlanetHunt</title>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="space"
+        aria-label="Earth. Drag to spin, or use the arrow keys."
+        tabindex="0"
+      ></canvas>
+      <header>
+        <div class="brand"><img width="58" src="/planet.svg" alt="" />Planet<span>Hunt</span></div>
+        <div class="tools">
+          <button id="sound" aria-label="Mute narration" title="Mute narration">
+            <i data-lucide="volume-2"></i>
+          </button>
+          <button id="full" title="Full screen" aria-label="Full screen">
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+      </header>
+      <h1><b></b>Earth<b></b></h1>
+      <aside aria-label="View controls">
+        <button id="closer" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
+        <button id="farther" aria-label="Zoom out" title="Zoom out">
+          <i data-lucide="minus"></i>
+        </button>
+        <button id="reset" aria-label="Reset view" title="Reset view">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+      </aside>
+      <footer>
+        <div id="guide"><i data-lucide="move-horizontal"></i> Drag to spin</div>
+        <div id="message" hidden>
+          <span id="symbol"></span><span role="status" id="caption"></span
+          ><button id="dismiss" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="actions">
+          <button id="facts"><i data-lucide="audio-lines"></i><span>Earth facts</span></button>
+          <button id="hunt"><i data-lucide="search"></i><span>Find lights</span></button>
+        </div>
+      </footer>
+      <div id="loading" role="status">
+        <img src="/planet.svg" width="84" alt="" /><span>Getting Earth ready…</span>
+      </div>
+      <output hidden id="stats"></output>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

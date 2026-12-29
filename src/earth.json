@@ -1,0 +1,21 @@
+{
+  "name": "Earth",
+  "axialTilt": 23.44,
+  "source": "https://science.nasa.gov/earth/facts/",
+  "facts": [
+    { "cue": "home", "text": "This is Earth, our home! It’s the third planet from the Sun." },
+    { "cue": "ocean", "text": "See all that blue? Oceans cover most of Earth’s surface." },
+    {
+      "cue": "day",
+      "text": "Earth spins around once in about 24 hours. That’s how we get day and night."
+    }
+  ],
+  "challenge": {
+    "cue": "find",
+    "text": "Can you find the city lights? Spin Earth to look on the night side."
+  },
+  "success": {
+    "cue": "found",
+    "text": "You found them! Those little golden lights are cities, shining in the dark."
+  }
+}

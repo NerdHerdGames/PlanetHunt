@@ -1,0 +1,15 @@
+PlanetHunt • Earth
+
+Earth day, night, cloud, normal, specular and Stars + Milky Way maps
+© Solar System Scope, https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The normal and specular maps were converted from TIFF to PNG. The 1K editions were resized and encoded to WebP. PlanetHunt applies original shading, color and lighting in the browser.
+
+Science reference for the original scripts
+NASA Science, Earth Facts — https://science.nasa.gov/earth/facts/
+Synthetic English narration created with OpenAI Sound, edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
+
+Three.js — https://threejs.org/ — licenses/three.txt
+Lucide icons — https://lucide.dev/ — licenses/lucide.txt
+Nunito variable font — https://github.com/googlefonts/nunito — licenses/nunito.txt

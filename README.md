@@ -1,0 +1,53 @@
+# PlanetHunt • Explore Earth
+
+A local Three.js planet viewer with a rotating Earth, drifting clouds, night lights, three narrated facts and a guided search. Phase 1 opens on Earth. The [architecture plan](ARCHITECTURE.md) covers later destinations.
+
+## Start on this PC
+
+Use Node.js 24 and npm in the project directory. Dependencies are already installed in this workspace. On a fresh checkout run `npm ci`. Start development with `npm run dev` and open the printed local address. Use `npm.cmd` if PowerShell blocks npm.ps1.
+
+## Play on a tablet
+
+1. Put the PC and tablet on the same trusted private Wi-Fi network.
+2. On the PC run `npm run tablet`. This builds the project and serves only the production files from `dist`. It listens on all network interfaces while running. Allow private network access for Node if prompted.
+3. Open the printed **Network** URL for the PC's Wi-Fi adapter on the tablet. Use Chrome on the Galaxy Tab A9+ or Silk on Fire HD. The tablet cannot use the PC's localhost address.
+4. Leave the PC awake and the terminal running. Stop the server with Ctrl+C. Re-run after changes.
+
+All play assets are served locally. No account, external CDN or runtime internet access is needed. The tablet still needs the local server. Standalone installation is outside Phase 1.
+
+## Play
+
+- Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
+- Tap **Earth facts**. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- Tap **Find lights** and bring some golden lights toward the middle of Earth. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
+- Desktop shortcuts include the arrow keys, + and −, Home to reset and Escape to dismiss. The browser's reduced motion setting disables idle rotation and shortens guided movements.
+
+## Verify
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check application and tests |
+| `npm test` | Run Vitest logic and recording checks |
+| `npm run build` | Strict TypeScript check and production bundle |
+| `npm run smoke` | Exercise the latest build in installed Chrome with Playwright and software WebGL. Build first. Screenshots go to .local. |
+| `npm run format` | Run Prettier |
+
+The smoke test uses touch emulation and checks both texture sets, the five recordings, assisted and unassisted discovery, reset, pinch, and context recovery. It checks for unexpected off-origin requests. It cannot establish real mobile GPU performance.
+
+### On-device checklist
+
+Append `?debug` to the address for frame rate, worst frame time in the sample, drawing buffer size, texture count and light samples. Force smaller textures with `?quality=low&debug` or try the larger set with `?quality=standard&debug`. The app also reduces drawing resolution if sustained rendering drops below 27 fps. A texture count does not report memory in bytes.
+
+For each tablet, record model, generation, OS and browser. Verify WebGL 2 startup, touch accuracy, narration volume, rotation between portrait and landscape, app switching and return. Run for 15 minutes including repeated resets and discoveries. Aim for at least 30 fps, stable texture counts, no freezes and no lost controls. Confirm a child can play with one finger and find the reset button independently.
+
+| Device | Browser | Status |
+| --- | --- | --- |
+| Galaxy Tab A9+ | Chrome | Awaiting physical test |
+| Fire HD, generation to be confirmed | Silk | Awaiting WebGL 2 and physical test |
+
+## Source map
+
+- `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, Earth and atmosphere.
+- `src/logic.ts` maps bright pixels in the night texture to globe coordinates. Discovery checks the camera and Sun directions in that same coordinate space.
+- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json` resolves to `public/voice/<cue>.wav`.
+- See [asset credits and licenses](public/credits.txt). Original reference footage and development scratch files are excluded from the app and repository.
