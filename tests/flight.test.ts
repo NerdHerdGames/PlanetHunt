@@ -1,6 +1,32 @@
 import { expect, it } from 'vitest'
 import { Vector3 } from 'three'
 import { flightFrame, makeRoute, duration, recoverEnd, releaseAt, holdAt } from '../src/flight'
+import { sol } from '../src/sol'
+
+it('approaches all 56 directed planetary routes without crossing the Sun', () => {
+  const points = sol
+    .filter((body) => body.destination)
+    .map(({ band, degrees }) => {
+      const a = (degrees * Math.PI) / 180
+      return new Vector3(band * Math.cos(a), 0, band * Math.sin(a))
+    })
+  let routes = 0
+  for (const a of points)
+    for (const b of points) {
+      if (a === b) continue
+      const route = makeRoute(a, b)
+      let last = Infinity
+      for (let i = 0; i <= 20; i++) {
+        const remaining = route.advance(i / 20)
+        expect(remaining).toBeLessThan(last)
+        expect(route.project(b, new Vector3()).z).toBeCloseTo(-remaining)
+        expect(route.project(new Vector3(), new Vector3()).length()).toBeGreaterThan(4)
+        last = remaining
+      }
+      routes++
+    }
+  expect(routes).toBe(56)
+})
 
 it('starts at the saved view, hides the departure before loading and ends at full orbit size', () => {
   expect(flightFrame(recoverEnd).launch).toBe(0)

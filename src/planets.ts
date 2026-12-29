@@ -10,6 +10,11 @@ import {
   Cloud,
   ThermometerSun,
   RotateCcw,
+  Wind,
+  Clock,
+  Snowflake,
+  Palette,
+  Sun,
   type IconNode,
 } from 'lucide'
 import { Vector3, type Texture } from 'three'
@@ -17,6 +22,11 @@ import earth from './earth.json'
 import mars from './mars.json'
 import mercury from './mercury.json'
 import venus from './venus.json'
+import jupiter from './jupiter.json'
+import saturn from './saturn.json'
+import uranus from './uranus.json'
+import neptune from './neptune.json'
+import giant from './giant.frag.glsl?raw'
 import cloudDeck from './venus.frag.glsl?raw'
 import { citySamples, findLights } from './logic'
 import terrestrial from './planet.frag.glsl?raw'
@@ -29,6 +39,7 @@ type Surface = {
   nightMap?: string
   clouds?: string
   ocean?: string
+  ringMap?: string
 }
 type Target = (sun: Vector3, eye: Vector3, guide: boolean) => Vector3 | undefined
 type Planet = {
@@ -46,6 +57,10 @@ type Planet = {
   shader: string
   atmosphere: 'blue' | 'dusty' | 'airless' | 'golden'
   maps: Surface
+  rings?: { inner: number; outer: number }
+  // Relative globe size at arrival. Reserve room for prominent rings.
+  framing?: number
+  storm?: Vector3
   tiltDirection: 1 | -1
   yaw: number
   eye: Vector3
@@ -55,6 +70,29 @@ type Planet = {
 
 export function fixedSite(site: Vector3, threshold: number): Target {
   return (_, eye, guide) => (guide || site.dot(eye) >= threshold ? site : undefined)
+}
+
+// Centers in the north-up cloud maps. Keep the shader accent and hunt in sync.
+function cloudSite(x: number, y: number) {
+  const a = (x * Math.PI) / 256,
+    b = (y * Math.PI) / 256
+  return new Vector3(-Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b))
+}
+const redSpot = cloudSite(189, 157)
+const darkSpot = cloudSite(280, 152)
+
+// A ring's apparent width depends on the viewing latitude in planet space.
+function ringView(round: boolean): Target {
+  return (sun, eye, guide) => {
+    if (!guide) {
+      const latitude = Math.abs(eye.y)
+      return (round ? latitude > 0.85 : latitude < 0.15) ? eye : undefined
+    }
+    if (round) return new Vector3(0, Math.sign(sun.y) || 1, 0)
+    const side = new Vector3(sun.x, 0, sun.z).normalize()
+    side.y = 0.055
+    return side.normalize()
+  }
 }
 
 export const planets = {
@@ -144,6 +182,66 @@ export const planets = {
     eye: new Vector3(0, 0.45, 1).normalize(),
     spin: 0.0156,
     discovery: () => fixedSite(new Vector3(0, 1, 0), 0.8),
+  },
+  jupiter: {
+    content: jupiter,
+    icons: [Ruler, Clock, Wind],
+    hunt: 'Find red spot',
+    shader: giant,
+    atmosphere: 'dusty',
+    maps: { dayMap: 'jupiter.jpg' },
+    tiltDirection: 1,
+    yaw: -1.24,
+    eye: new Vector3(0, 0.08, 1).normalize(),
+    spin: 0.035,
+    rings: { inner: 1.41, outer: 1.84 },
+    storm: redSpot,
+    discovery: () => fixedSite(redSpot, 0.925),
+  },
+  saturn: {
+    content: saturn,
+    icons: [Snowflake, Ruler, Orbit],
+    hunt: 'Thin rings',
+    shader: giant,
+    atmosphere: 'golden',
+    maps: { dayMap: 'saturn.jpg', ringMap: 'saturn_ring.png' },
+    tiltDirection: 1,
+    yaw: 0.2,
+    eye: new Vector3(-0.18, 0.39, 1).normalize(),
+    spin: 0.032,
+    rings: { inner: 1.1, outer: 2.35 },
+    framing: 0.54,
+    discovery: () => ringView(false),
+  },
+  uranus: {
+    content: uranus,
+    icons: [RotateCcw, Palette, Orbit],
+    hunt: 'Find hoop',
+    shader: giant,
+    atmosphere: 'blue',
+    maps: { dayMap: 'uranus.jpg' },
+    tiltDirection: 1,
+    yaw: -0.2,
+    eye: new Vector3(-0.32, 0.04, 1).normalize(),
+    spin: 0.021,
+    rings: { inner: 1.5, outer: 2.04 },
+    framing: 0.48,
+    discovery: () => ringView(true),
+  },
+  neptune: {
+    content: neptune,
+    icons: [Wind, Orbit, Sun],
+    hunt: 'Find storm',
+    shader: giant,
+    atmosphere: 'blue',
+    maps: { dayMap: 'neptune.jpg' },
+    tiltDirection: -1,
+    yaw: -2.51,
+    eye: new Vector3(0, -0.12, 1).normalize(),
+    spin: 0.023,
+    rings: { inner: 1.65, outer: 2.55 },
+    storm: darkSpot,
+    discovery: () => fixedSite(darkSpot, 0.925),
   },
 } satisfies Record<string, Planet>
 

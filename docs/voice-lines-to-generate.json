@@ -1,5 +1,45 @@
 [
   {
+    "planet": "Jupiter",
+    "cue": "jupiter-size",
+    "text": "Jupiter is the biggest planet. You could line up 11 Earths across its middle!",
+    "source": "src/jupiter.json",
+    "field": "facts[0].text",
+    "output": "public/voice/jupiter-size.wav"
+  },
+  {
+    "planet": "Jupiter",
+    "cue": "jupiter-day",
+    "text": "Jupiter spins so fast that a whole day there lasts about 10 hours.",
+    "source": "src/jupiter.json",
+    "field": "facts[1].text",
+    "output": "public/voice/jupiter-day.wav"
+  },
+  {
+    "planet": "Jupiter",
+    "cue": "jupiter-stripes",
+    "text": "Those stripes are clouds! Some race one way, and others race the other way.",
+    "source": "src/jupiter.json",
+    "field": "facts[2].text",
+    "output": "public/voice/jupiter-stripes.wav"
+  },
+  {
+    "planet": "Jupiter",
+    "cue": "jupiter-find",
+    "text": "Can you find the Great Red Spot? Bring the big red oval to the middle.",
+    "source": "src/jupiter.json",
+    "field": "challenge.text",
+    "output": "public/voice/jupiter-find.wav"
+  },
+  {
+    "planet": "Jupiter",
+    "cue": "jupiter-found",
+    "text": "You found it! The Great Red Spot is a swirling storm bigger than Earth!",
+    "source": "src/jupiter.json",
+    "field": "success.text",
+    "output": "public/voice/jupiter-found.wav"
+  },
+  {
     "planet": "Mars",
     "cue": "mars-size",
     "text": "This is Mars! It’s about half as wide as Earth.",
@@ -78,6 +118,126 @@
     "source": "src/mercury.json",
     "field": "success.text",
     "output": "public/voice/mercury-found.wav"
+  },
+  {
+    "planet": "Neptune",
+    "cue": "neptune-wind",
+    "text": "Neptune is the windiest planet. Its winds can blow faster than the speed of sound!",
+    "source": "src/neptune.json",
+    "field": "facts[0].text",
+    "output": "public/voice/neptune-wind.wav"
+  },
+  {
+    "planet": "Neptune",
+    "cue": "neptune-year",
+    "text": "Neptune takes about 165 Earth years to go around the Sun just once.",
+    "source": "src/neptune.json",
+    "field": "facts[1].text",
+    "output": "public/voice/neptune-year.wav"
+  },
+  {
+    "planet": "Neptune",
+    "cue": "neptune-light",
+    "text": "Neptune is so far away that sunlight takes about four hours to get there.",
+    "source": "src/neptune.json",
+    "field": "facts[2].text",
+    "output": "public/voice/neptune-light.wav"
+  },
+  {
+    "planet": "Neptune",
+    "cue": "neptune-find",
+    "text": "Can you find the big dark storm? Bring the dark blue oval to the middle.",
+    "source": "src/neptune.json",
+    "field": "challenge.text",
+    "output": "public/voice/neptune-find.wav"
+  },
+  {
+    "planet": "Neptune",
+    "cue": "neptune-found",
+    "text": "You found the Great Dark Spot! We’re seeing a storm from long ago. It has since disappeared.",
+    "source": "src/neptune.json",
+    "field": "success.text",
+    "output": "public/voice/neptune-found.wav"
+  },
+  {
+    "planet": "Saturn",
+    "cue": "saturn-ice",
+    "text": "Saturn’s rings are made of pieces of ice and rock. Some are as tiny as dust!",
+    "source": "src/saturn.json",
+    "field": "facts[0].text",
+    "output": "public/voice/saturn-ice.wav"
+  },
+  {
+    "planet": "Saturn",
+    "cue": "saturn-size",
+    "text": "Saturn is so wide that nine Earths could fit side by side across it.",
+    "source": "src/saturn.json",
+    "field": "facts[1].text",
+    "output": "public/voice/saturn-size.wav"
+  },
+  {
+    "planet": "Saturn",
+    "cue": "saturn-gap",
+    "text": "See the dark gap in the rings? It has a name. It’s the Cassini Division.",
+    "source": "src/saturn.json",
+    "field": "facts[2].text",
+    "output": "public/voice/saturn-gap.wav"
+  },
+  {
+    "planet": "Saturn",
+    "cue": "saturn-find",
+    "text": "Can you make the rings look like a thin line? Turn Saturn to peek at them from the side.",
+    "source": "src/saturn.json",
+    "field": "challenge.text",
+    "output": "public/voice/saturn-find.wav"
+  },
+  {
+    "planet": "Saturn",
+    "cue": "saturn-found",
+    "text": "You did it! Saturn’s rings are very wide, but they’re very thin from the side.",
+    "source": "src/saturn.json",
+    "field": "success.text",
+    "output": "public/voice/saturn-found.wav"
+  },
+  {
+    "planet": "Uranus",
+    "cue": "uranus-tilt",
+    "text": "Uranus spins on its side, like a ball rolling along the floor!",
+    "source": "src/uranus.json",
+    "field": "facts[0].text",
+    "output": "public/voice/uranus-tilt.wav"
+  },
+  {
+    "planet": "Uranus",
+    "cue": "uranus-color",
+    "text": "Why is Uranus blue-green? A gas called methane soaks up red light from the Sun.",
+    "source": "src/uranus.json",
+    "field": "facts[1].text",
+    "output": "public/voice/uranus-color.wav"
+  },
+  {
+    "planet": "Uranus",
+    "cue": "uranus-year",
+    "text": "One year on Uranus lasts about 84 Earth years. That’s a long trip around the Sun!",
+    "source": "src/uranus.json",
+    "field": "facts[2].text",
+    "output": "public/voice/uranus-year.wav"
+  },
+  {
+    "planet": "Uranus",
+    "cue": "uranus-find",
+    "text": "Can you find a hoop? Turn Uranus until its rings look round like a circle.",
+    "source": "src/uranus.json",
+    "field": "challenge.text",
+    "output": "public/voice/uranus-find.wav"
+  },
+  {
+    "planet": "Uranus",
+    "cue": "uranus-found",
+    "text": "You found the hoop! We’re looking down at the rings from above a pole.",
+    "source": "src/uranus.json",
+    "field": "success.text",
+    "output": "public/voice/uranus-found.wav"
   },
   {
     "planet": "Venus",

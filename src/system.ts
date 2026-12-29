@@ -5,6 +5,8 @@ import {
   DoubleSide,
   Float32BufferAttribute,
   Group,
+  Matrix4,
+  Quaternion,
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
@@ -16,8 +18,10 @@ import {
   TextureLoader,
   type Scene,
 } from 'three'
-import { planets as catalog, type PlanetId } from './planets'
+import { makeRings } from './rings'
+import { definition, type PlanetId } from './planets'
 import { mapLayout, sol } from './sol'
+import { mapLabels } from './labels'
 import bodyFragment from './map-body.frag.glsl?raw'
 import sunFragment from './map-sun.frag.glsl?raw'
 
@@ -40,7 +44,7 @@ function makeBelt(low: boolean) {
     sizes = []
   for (let i = 0; i < (low ? 9000 : 22000); i++) {
     const angle = rand() * 2 * Math.PI
-    const distance = 47 + (rand() + rand() + rand() - 1.5) * 5 + 0.65 * Math.sin(angle * 7)
+    const distance = 51 + (rand() + rand() + rand() - 1.5) * 4 + 0.65 * Math.sin(angle * 7)
     xyz.push(distance * Math.cos(angle), (rand() - 0.5) * 1.9, distance * Math.sin(angle))
     sizes.push(0.5 + rand() ** 4 * 1.6)
   }
@@ -110,30 +114,24 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     )
     mesh.position.set(body.band * Math.cos(angle), 0, body.band * Math.sin(angle))
     mesh.scale.setScalar(body.radius)
-    if (body.destination) mesh.rotation.y = catalog[body.destination].yaw
-    if (body.id === 'haumea') mesh.scale.x *= 1.6
-    if (body.id === 'saturn') {
-      const rings = new Mesh(
-        new RingGeometry(1.22, 2.03, 96),
-        new ShaderMaterial({
-          vertexShader,
-          side: DoubleSide,
-          transparent: true,
-          depthWrite: false,
-          fragmentShader: `varying vec2 tex;
-        void main(){
-         float d=length(tex-.5)*4.06;
-         float gap=smoothstep(.012,.04,abs(d-1.75));
-         gl_FragColor=vec4(1.,.86,.64,gap*(.65+.19*sin(d*65.)));
-        }`,
-        }),
+    const portrait = new Quaternion()
+    if (body.destination) {
+      const spec = definition(body.destination)
+      mesh.rotation.set(
+        0,
+        spec.yaw,
+        (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180,
+        'ZXY',
       )
-      rings.rotation.order = 'ZXY'
-      rings.rotation.z = 0.28
-      rings.rotation.x = -Math.PI / 2
-      rings.renderOrder = 4
-      mesh.add(rings)
+      const rings = makeRings(body.destination)
+      if (rings) mesh.add(rings)
+      // A tilted overhead map would otherwise show only poles in portrait.
+      portrait
+        .setFromRotationMatrix(new Matrix4().lookAt(spec.eye, new Vector3(), new Vector3(0, 1, 0)))
+        .invert()
+        .multiply(mesh.quaternion)
     }
+    if (body.id === 'haumea') mesh.scale.x *= 1.6
     root.add(mesh)
     if (body.kind === 'planet') {
       const path = new Mesh(
@@ -156,7 +154,13 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
       path.rotation.x = -Math.PI / 2
       paths.add(path)
     }
-    return { body, mesh, preview, marker: body.destination && markers.get(body.destination) }
+    return {
+      body,
+      mesh,
+      portrait,
+      preview,
+      marker: body.destination && markers.get(body.destination),
+    }
   })
   const sun = new Mesh(
     new PlaneGeometry(108, 108),
@@ -188,8 +192,11 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     camera.lookAt(0, 0, 0)
     camera.updateMatrixWorld()
     sun.quaternion.copy(camera.quaternion)
-    for (const { marker, body } of planets)
-      marker?.style.setProperty('--diameter', Math.max(44, body.radius * scale * 2 + 18) + 'px')
+    for (const { marker, mesh, body } of planets) {
+      if (!marker) continue
+      mesh.scale.setScalar(body.radius * Math.max(1, Math.sqrt(4 / scale)))
+      marker.style.setProperty('--diameter', Math.max(44, mesh.scale.x * scale * 2 + 18) + 'px')
+    }
   }
   function draw(reveal: number, lines: number, pixelRatio: number) {
     const extent = 1 / (scale * (0.015 + 0.985 * reveal))
@@ -203,18 +210,36 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     belt.material.uniforms.density.value = Math.min(1.65, scale * pixelRatio * 0.24) * reveal
     if (reveal === 1 && previousYaw === root.rotation.y) return
     previousYaw = reveal === 1 ? root.rotation.y : NaN
-    for (const { mesh, marker } of planets) {
+    const targets = []
+    for (const { mesh, marker, body, portrait } of planets) {
       mesh.material.uniforms.lightDir.value
         .copy(mesh.position)
         .negate()
         .applyQuaternion(root.quaternion)
         .transformDirection(camera.matrixWorldInverse)
       if (!marker) continue
+      mesh.quaternion.copy(root.quaternion).invert().multiply(camera.quaternion).multiply(portrait)
+      if (reveal < 1) continue
       projected.copy(mesh.position).applyQuaternion(root.quaternion).project(camera)
-      marker.style.left = ((projected.x + 1) * width) / 2 + 'px'
-      marker.style.top = ((1 - projected.y) * height) / 2 + 'px'
-      marker.classList.toggle('above', (1 - projected.y) / 2 < center)
+      const x = ((projected.x + 1) * width) / 2,
+        y = ((1 - projected.y) * height) / 2
+      targets.push({
+        marker,
+        x,
+        y,
+        radius: Math.max(22, mesh.scale.x * scale + 9),
+        name: body.name,
+      })
     }
+    const labels = mapLabels(targets, width, height, center * height)
+    targets.forEach(({ marker, x, y }, i) => {
+      const label = labels[i]
+      marker.style.left = x + 'px'
+      marker.style.top = y + 'px'
+      marker.style.setProperty('--label-x', label.x - x + 'px')
+      marker.style.setProperty('--label-y', label.y - y + 'px')
+      marker.classList.toggle('above', label.y < y)
+    })
   }
   function dispose() {
     const materials = new Set<ShaderMaterial>()

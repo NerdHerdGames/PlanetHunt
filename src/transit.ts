@@ -11,7 +11,7 @@ import {
 } from 'three'
 import { makeDust } from './dust'
 import { flightFrame, makeRoute, releaseAt, type Flight } from './flight'
-import { planets, type PlanetId } from './planets'
+import { definition, planets, type PlanetId } from './planets'
 import type { makeSystem } from './system'
 import type { makeSky } from './sky'
 
@@ -66,9 +66,14 @@ export function makeTransit(
     proxy.material.uniforms.day = mesh.material.uniforms.day
     proxy.material.uniforms.style = mesh.material.uniforms.style
     proxy.material.transparent = true
+    const ring = proxy.children[0]
+    if (ring instanceof Mesh) {
+      ring.material = ring.material.clone()
+      ring.material.uniforms.fade = proxy.material.uniforms.fade
+    }
     proxy.renderOrder = 1
     group.add(proxy)
-    return { body, mesh, proxy, position: new Vector3() }
+    return { body, mesh, orientation: mesh.quaternion.clone(), proxy, position: new Vector3() }
   })
   function start(from: PlanetId, to: PlanetId): Flight {
     for (const planet of bodies)
@@ -104,7 +109,9 @@ export function makeTransit(
     if (departing) {
       // Translate across the original silhouette, even when the saved orbit
       // is zoomed right in. Clear the complete frustum before unloading.
-      const span = rig.position.length() * tan * aspect + Math.hypot(1, tan * aspect)
+      const span =
+        rig.position.length() * tan * aspect +
+        (definition(from).rings?.outer ?? 1) * Math.hypot(1, tan * aspect)
       camera.translateX(route.hand * f.launch * span * 1.05)
       camera.translateY(f.launch * 0.65)
     } else {
@@ -167,7 +174,7 @@ export function makeTransit(
       glint.material.uniforms.strength.value =
         f.target * (1 - MathUtils.smoothstep(f.size, 0.035, 0.21)) * 0.78
     }
-    for (const { body, proxy, position } of bodies) {
+    for (const { body, orientation, proxy, position } of bodies) {
       const target = body.destination === to
       const alpha = target ? f.target * (1 - f.detail) : f.context
       proxy.visible = false
@@ -177,8 +184,10 @@ export function makeTransit(
         // Overlay the lit thumbnail on the first detailed frames at the
         // same apparent diameter. A small shell avoids depth fighting.
         proxy.position.set(0, 0, -distance)
+        proxy.quaternion.copy(camera.quaternion).invert().multiply(orientation)
         radius = 1.01
       } else {
+        proxy.quaternion.copy(orientation)
         route.project(position, proxy.position).multiplyScalar(units)
         if (proxy.position.z >= -radius * 1.5) continue
         if (departing) {
@@ -206,7 +215,11 @@ export function makeTransit(
   }
   function dispose() {
     group.removeFromParent()
-    for (const { proxy } of bodies) proxy.material.dispose()
+    for (const { proxy } of bodies) {
+      proxy.material.dispose()
+      const ring = proxy.children[0]
+      if (ring instanceof Mesh) ring.material.dispose()
+    }
     star.material.dispose()
     glint.material.dispose()
     dust.geometry.dispose()

@@ -197,17 +197,14 @@ footer {
 }
 .destination {
   position: absolute;
-  translate: -50% calc(var(--diameter) / -2);
-  flex-direction: column;
-  gap: 5px;
+  translate: -50% -50%;
   touch-action: none;
   background: none;
   border: none;
   box-shadow: none;
-  width: max-content;
-  min-width: 72px;
-  height: auto;
-  border-radius: 16px;
+  width: max(56px, var(--diameter));
+  height: max(56px, var(--diameter));
+  border-radius: 50%;
 }
 .target {
   width: var(--diameter);
@@ -231,11 +228,17 @@ footer {
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 .tag {
+  position: absolute;
+  translate: -50% -50%;
+  left: calc(50% + var(--label-x));
+  top: calc(50% + var(--label-y));
+  white-space: nowrap;
+  line-height: 1.3;
   font-weight: 1000;
-  font-size: clamp(16px, 2.6vmin, 26px);
+  font-size: clamp(14px, 2.5vmin, 24px);
   background: #0b1b3aeb;
   color: #e5fdff;
-  padding: 1px 12px;
+  padding: 1px 0.6em;
   border-radius: 18px;
   border: 1px solid #75dbff99;
 }
@@ -260,10 +263,6 @@ footer {
   right: var(--edge);
   font-weight: 700;
   opacity: 0.78;
-}
-.destination.above {
-  translate: -50% calc(-100% + var(--diameter) / 2);
-  flex-direction: column-reverse;
 }
 .destination.current.above .target::before {
   top: auto;

@@ -1,10 +1,12 @@
 PlanetHunt • Sol System
 
-Earth day, night, cloud, normal and specular maps, Mars and Mercury surfaces, Venus atmosphere and Stars + Milky Way maps
+Earth day, night, cloud, normal and specular maps, Mars and Mercury surfaces, Venus atmosphere, Jupiter, Saturn, Saturn Ring, Uranus, Neptune and Stars + Milky Way maps
 © Solar System Scope, https://www.solarsystemscope.com/textures/
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
 Mercury's normal maps use surface brightness gradients for artistic relief. They do not measure elevation. The Earth normal and specular maps were converted from TIFF to PNG. The 1K editions were resized and encoded to WebP. The map previews are resized WebP derivatives. Earth's preview combines a color adjustment with clouds. PlanetHunt applies original shading, color and lighting in the browser.
+
+Saturn's ring map was resized to radial strips in PNG and WebP. Other rings are simplified illustrations, with their visibility exaggerated for small screens. The gas and ice giants use enhanced colors, banding and storm contrast. Neptune shows a historical Great Dark Spot, as seen in the Voyager era.
 
 Mars terrain — David E. Smith and the Mars Global Surveyor MOLA team, NASA Goddard Space Flight Center. NASA Planetary Data System, MGS-M-MOLA-5-MEGDR-L3-V1.0, MEGT90N000EB.IMG, version 2.0.
 https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/
@@ -15,6 +17,10 @@ NASA Science, Mercury Facts — https://science.nasa.gov/mercury/facts/
 NASA Science, Venus Facts — https://science.nasa.gov/venus/venus-facts/
 NASA Science, Earth Facts — https://science.nasa.gov/earth/facts/
 NASA Science, Mars Facts — https://science.nasa.gov/mars/facts/
+NASA Science, Jupiter Facts — https://science.nasa.gov/jupiter/facts/
+NASA Science, Saturn Facts — https://science.nasa.gov/saturn/facts/
+NASA Science, Uranus Facts — https://science.nasa.gov/uranus/facts/
+NASA Science, Neptune Facts — https://science.nasa.gov/neptune/facts/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
 
 Three.js — https://threejs.org/ — licenses/three.txt

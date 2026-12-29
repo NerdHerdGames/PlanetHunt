@@ -1,6 +1,8 @@
 varying vec2 tex;
 varying vec3 n, pos, east;
+varying vec3 localNormal;
 void main(){
+    localNormal=normal;
     tex=uv;
     n=mat3(modelMatrix)*normal;
     // Longitude stays defined even where the normal points straight up.

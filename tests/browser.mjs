@@ -57,11 +57,31 @@ try {
     await at('system')
     assert.equal(await page.isVisible('#back'), false)
     assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
-    assert.equal(await page.locator('#map button.destination').count(), 4)
+    assert.equal(await page.locator('#map button.destination').count(), 8)
+    for (const button of await page.locator('#map button.destination').all()) {
+      const rect = await button.boundingBox()
+      assert.ok(rect.width >= 56 && rect.height >= 56)
+      for (const part of ['.tag', '.target']) {
+        assert.ok(
+          await button.locator(part).evaluate((el) => {
+            const rect = el.getBoundingClientRect()
+            return (
+              document
+                .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+                ?.closest('button') === el.closest('button')
+            )
+          }),
+        )
+      }
+    }
     const marsBox = await page.locator('#mars').boundingBox()
     assert.ok(marsBox.width >= 56 && marsBox.height >= 56)
     await shot('landing')
-    assert.ok(!downloads.some((name) => /^[12]k_(mars|earth|mercury|venus)/.test(name)))
+    assert.ok(
+      !downloads.some((name) =>
+        /^[12]k_(mars|earth|mercury|venus|jupiter|saturn|uranus|neptune)/.test(name),
+      ),
+    )
     await tap('earth')
     await at('orbit')
     await page.waitForTimeout(350)
@@ -130,9 +150,9 @@ try {
     })
     await touch('touchEnd', [])
     assert.equal(await page.getAttribute('main', 'data-view'), 'system')
-    // Start on open sky, clear of the Mars button in portrait.
-    await touch('touchStart', [width * 0.86])
-    await touch('touchMove', [width * 0.55])
+    // Swipe clear of the new outer destinations.
+    await touch('touchStart', [width * 0.94])
+    await touch('touchMove', [width * 0.63])
     await touch('touchEnd', [])
     const moved = await marker()
     assert.ok(Math.hypot(first.x - moved.x, first.y - moved.y) > 20)
@@ -310,6 +330,50 @@ try {
     await at('orbit')
     assert.equal(await page.textContent('#title'), 'Mars')
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const [id, dx, dy] of [
+      ['jupiter', 0.135, -0.135],
+      ['saturn', 0, -0.13],
+      ['uranus', 0.3, 0],
+      ['neptune', 0.19, 0.04],
+    ]) {
+      await tap('sol')
+      await at('system')
+      await page.locator('#' + id + ' .tag').tap()
+      await at('orbit')
+      assert.equal((await page.textContent('#title')).toLowerCase(), id)
+      await page.waitForTimeout(250)
+      await shot(id)
+      const checkLine = async (suffix) => {
+        const cue = queue.find((line) => line.cue === id + '-' + suffix)
+        if (cue) assert.equal(await page.textContent('#caption'), cue.text)
+      }
+      for (const line of queue.filter((line) => line.cue.startsWith(id + '-')).slice(0, 3)) {
+        await tap('facts')
+        assert.equal(await page.textContent('#caption'), line.text)
+        await tap('dismiss')
+      }
+      await tap('hunt')
+      await checkLine('find')
+      await tap('hunt')
+      await page.waitForSelector('#hunt.won')
+      await checkLine('found')
+      await shot(id + '-win')
+      await tap('hunt')
+      await page.waitForTimeout(200)
+      assert.equal(await page.isVisible('#hunt.won'), false)
+      for (let i = 0; i <= 8; i++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [
+            { id: 0, x: width * 0.36 + (height * dx * i) / 8, y: height * (0.45 + (dy * i) / 8) },
+          ],
+        })
+      }
+      await touch('touchEnd', [])
+      await page.waitForSelector('#hunt.won')
+      await tap('reset')
+      await page.waitForSelector('#message', { state: 'hidden' })
+    }
     await tap('sol')
     await at('system')
     await tap('earth')

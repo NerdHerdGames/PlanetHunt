@@ -4,7 +4,7 @@ Use Mars as the example for a rocky world. Earth shows how to add clouds, oceans
 
 ## 1. Choose an ID and a place on the map
 
-Find the existing entry in [sol.ts](../src/sol.ts). The lowercase display name is the ID. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 39, angle 318°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
+Find the existing entry in [sol.ts](../src/sol.ts). The lowercase display name is the ID. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 45, angle 318°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
 
 Check the map at 1280×800, 600×960 and 800×480. Drag through a full rotation. Each button must include the label and sphere, measure at least 56 CSS pixels in each dimension and remain reachable. If labels overlap, adjust the starting angles or add group expansion before enabling a crowded set.
 
@@ -44,6 +44,12 @@ mars: {
 - Reuse `rocky.frag.glsl` with `atmosphere: 'dusty'` for Mars or `'airless'` for Mercury’s sharper shadows and lack of atmospheric glow. For Venus, `venus.frag.glsl` uses a single opaque cloud map as `dayMap` and a golden glow. No terrain map is needed. Earth’s `planet.frag.glsl` also requires `nightMap`, `ocean` and `clouds`. Add a shader when the light or surface physics differ materially, for example atmospheric bands. Keep controls and resource ownership shared.
 - Set `tiltDirection` to the sign of the displayed axial tilt. Set `yaw` in radians, `eye` to the normalized opening camera direction and `spin` to illustrative radians per second. Frame distinctive terrain on the lit side. Reset and first arrival use this same pose.
 
+### Gas and ice giants
+
+Use [giant.frag.glsl](../src/giant.frag.glsl) for opaque cloud decks. The four giants use local maps with enhanced colors for small screens. Set `rings.inner` and `rings.outer` in globe radii. [rings.ts](../src/rings.ts) attaches the ring mesh to the globe so tilt, visibility and disposal follow the same lifecycle. The optional `framing` multiplier reserves space for prominent rings and enables the lightweight Sol and flight versions. Saturn uses the alpha channel of a radial strip for ring density and shadows. Keep both strip ends transparent. Uranus, Jupiter and Neptune have illustrative ring profiles.
+
+Jupiter and Neptune share a storm coordinate between the color shader and discovery. Recheck the positions on a 512×256 preview if the image changes. Neptune shows its historical Great Dark Spot. Saturn’s challenge checks for a nearly edge-on view of its rings, and Uranus checks for a view near either pole. Test guide and manual success, then return to Earth to check that the ring meshes and textures were released.
+
 ## 4. Test the discovery and queue the voice lines
 
 A discovery factory runs once per loaded texture set. It returns a function receiving the Sun direction, eye direction and a guide flag. Both directions are globe-local unit vectors. Return a local site for **Show me**, and during free exploration return a site only when the feature is in view. Earth samples lit cities in its night map and checks sunlight. Mars accepts views within about 37° of local north because the dot product is at least 0.8. Mercury accepts any of five sunlit crater-ray sites within 26° of center. If its texture changes, recheck the pixel coordinates on the 1024×512 map and confirm a guided target is available throughout rotation.
@@ -60,7 +66,7 @@ When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the
 
 ### Match the Earth narrator
 
-Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. Mercury, Venus and Mars are caption-only pending recording. The following guidance is for a future recording session.
+Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All seven other planets are caption-only pending recording. The following guidance is for a future recording session.
 
 - The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.

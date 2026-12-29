@@ -1,10 +1,74 @@
 import { expect, it } from 'vitest'
-import { Vector3 } from 'three'
+import { Euler, Quaternion, Vector3 } from 'three'
 import { existsSync } from 'node:fs'
 import { planets } from '../src/planets'
 import { textureFile } from '../src/planet'
-import { sol } from '../src/sol'
+import { sol, mapLayout } from '../src/sol'
+import { mapLabels } from '../src/labels'
 import queue from '../docs/voice-lines-to-generate.json'
+
+it('keeps the outer discoveries visible and requires a turn from the arrival pose', () => {
+  for (const spec of [planets.jupiter, planets.saturn, planets.uranus, planets.neptune]) {
+    const inverse = new Quaternion()
+      .setFromEuler(
+        new Euler(
+          0,
+          spec.yaw,
+          (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180,
+          'ZXY',
+        ),
+      )
+      .invert()
+    const eye = spec.eye.clone().applyQuaternion(inverse)
+    const sun = new Vector3(-0.84, 0.43, 0.46).normalize().applyQuaternion(inverse)
+    const target = spec.discovery()
+    expect(target(sun, eye, false)).toBeUndefined()
+    const guide = target(sun, eye, true)!
+    expect(guide.dot(sun)).toBeGreaterThan(0.2)
+    expect(guide.length()).toBeCloseTo(1)
+    expect(target(sun, guide, false)).toBeDefined()
+    expect(spec.rings.outer).toBeGreaterThan(spec.rings.inner)
+  }
+})
+
+it.each([
+  [1280, 800],
+  [800, 480],
+  [600, 960],
+  [420, 670],
+])('keeps all eight planets and labels reachable through a full spin at %ix%i', (width, height) => {
+  const { size, tilt, center } = mapLayout(width, height)
+  const bodies = sol.filter((b) => b.destination)
+  expect(bodies).toHaveLength(8)
+  for (let angle = 0; angle < 360; angle++) {
+    const markers = bodies.map(({ name, band, degrees, radius }) => {
+      const a = ((degrees - angle) * Math.PI) / 180
+      return {
+        name,
+        x: width / 2 + size * band * Math.cos(a),
+        y: height * center + size * band * Math.sin(a) * Math.sin(tilt),
+        radius: Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
+      }
+    })
+    const labels = mapLabels(markers, width, height, height * center)
+    const fits = labels.every(
+      ({ x, y, w, h }, i) =>
+        x >= w &&
+        x + w <= width &&
+        y >= h &&
+        y + h <= height &&
+        labels.every(
+          (other, j) =>
+            i === j || Math.abs(x - other.x) >= w + other.w || Math.abs(y - other.y) >= h + other.h,
+        ) &&
+        markers.every(
+          ({ x: cx, y: cy, radius }) =>
+            Math.abs(x - cx) >= w + radius || Math.abs(y - cy) >= h + radius,
+        ),
+    )
+    expect(fits, 'map angle ' + angle).toBe(true)
+  }
+})
 
 it('guides to a Venus crescent from either side and rejects full and dark views', () => {
   const target = planets.venus.discovery()

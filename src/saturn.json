@@ -1,0 +1,28 @@
+{
+  "name": "Saturn",
+  "arrival": "Saturn is sixth from the Sun.",
+  "axialTilt": 26.73,
+  "source": "https://science.nasa.gov/saturn/facts/",
+  "facts": [
+    {
+      "cue": "saturn-ice",
+      "text": "Saturn’s rings are made of pieces of ice and rock. Some are as tiny as dust!"
+    },
+    {
+      "cue": "saturn-size",
+      "text": "Saturn is so wide that nine Earths could fit side by side across it."
+    },
+    {
+      "cue": "saturn-gap",
+      "text": "See the dark gap in the rings? It has a name. It’s the Cassini Division."
+    }
+  ],
+  "challenge": {
+    "cue": "saturn-find",
+    "text": "Can you make the rings look like a thin line? Turn Saturn to peek at them from the side."
+  },
+  "success": {
+    "cue": "saturn-found",
+    "text": "You did it! Saturn’s rings are very wide, but they’re very thin from the side."
+  }
+}

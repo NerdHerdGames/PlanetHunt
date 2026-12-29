@@ -1,0 +1,28 @@
+{
+  "name": "Jupiter",
+  "arrival": "Jupiter is the fifth planet.",
+  "axialTilt": 3,
+  "source": "https://science.nasa.gov/jupiter/facts/",
+  "facts": [
+    {
+      "cue": "jupiter-size",
+      "text": "Jupiter is the biggest planet. You could line up 11 Earths across its middle!"
+    },
+    {
+      "cue": "jupiter-day",
+      "text": "Jupiter spins so fast that a whole day there lasts about 10 hours."
+    },
+    {
+      "cue": "jupiter-stripes",
+      "text": "Those stripes are clouds! Some race one way, and others race the other way."
+    }
+  ],
+  "challenge": {
+    "cue": "jupiter-find",
+    "text": "Can you find the Great Red Spot? Bring the big red oval to the middle."
+  },
+  "success": {
+    "cue": "jupiter-found",
+    "text": "You found it! The Great Red Spot is a swirling storm bigger than Earth!"
+  }
+}

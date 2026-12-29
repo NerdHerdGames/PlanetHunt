@@ -32,15 +32,15 @@ function body(
 }
 
 export const sol = [
-  body('Mercury', 13, 50, 2.1, '#d2bcb0'),
-  body('Venus', 19, 237, 2.25, '#ffc57d'),
-  body('Earth', 29, 143, 3.9, '#348eff'),
-  body('Mars', 39, 318, 2.85, '#ef7952'),
-  body('Ceres', 47, 78, 1.03, '#b2a8a2', 'dwarf'),
-  body('Jupiter', 56, 221, 6.25, '#f5c9a1'),
-  body('Saturn', 69, 21, 4.95, '#ffe1a1'),
-  body('Uranus', 82, 150, 3.48, '#83ecf7'),
-  body('Neptune', 95, 314, 3.57, '#537efa'),
+  body('Mercury', 24, 50, 2.1, '#d2bcb0'),
+  body('Venus', 31, 233, 2.6, '#ffc57d'),
+  body('Earth', 38, 143, 3.9, '#348eff'),
+  body('Mars', 45, 318, 2.85, '#ef7952'),
+  body('Ceres', 51, 78, 1.03, '#b2a8a2', 'dwarf'),
+  body('Jupiter', 59, 188, 6.25, '#f5c9a1'),
+  body('Saturn', 70, 7, 4.95, '#ffe1a1'),
+  body('Uranus', 82, 98, 3.48, '#83ecf7'),
+  body('Neptune', 95, 278, 3.57, '#537efa'),
   body('Pluto', 101, 193, 1.22, '#e1b797', 'dwarf'),
   body('Haumea', 106, 55, 1.06, '#d3dde6', 'dwarf'),
   body('Makemake', 110, 242, 1.03, '#d09066', 'dwarf'),
@@ -49,11 +49,13 @@ export const sol = [
 
 export function mapLayout(width: number, height: number) {
   const portrait = width / height <= 0.9
-  const size = Math.min(Math.max(width / 218, Math.min(width / 114, 3.8)), height * 0.011)
-  const halfHeight = height / size / 2
-  // A steeper angle on tall screens preserves the space between the inner orbits.
-  const tilt = Math.asin(Math.min(0.93, Math.max(Math.min(0.56, 2.65 / size), halfHeight * 0.0067)))
-  return { size, tilt, center: portrait ? 0.546 : 0.538 }
+  // Fit the outermost destination at every rotation, with room for its label.
+  const size = Math.max(1, Math.min((width - (width < 420 ? 68 : 96)) / 190, height * 0.009))
+  const vertical = portrait
+    ? height * 0.29
+    : height * 0.5 - (height <= 540 ? 103 : Math.max(120, height * 0.16))
+  const tilt = Math.asin(Math.min(0.96, Math.max(0.1, vertical / (95 * size))))
+  return { size, tilt, center: portrait ? 0.56 : 0.523 }
 }
 export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound' | 'flight'
 

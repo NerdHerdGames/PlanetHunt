@@ -139,6 +139,28 @@ export async function verifyFlights(browser, url, low) {
       await click('dismiss')
     }
   }
+  // Check both directions through each ringed arrival and back to the
+  // original texture count after all outer detail resources have been freed.
+  for (const id of ['jupiter', 'saturn', 'uranus', 'neptune', 'earth']) {
+    await click('sol')
+    await advance(2100)
+    await at('system')
+    await click(id)
+    await at('flight')
+    await advanceFlight(1600)
+    await advanceFlight(1050)
+    await advanceFlight(1400)
+    if (id === 'saturn' || id === 'uranus') await snap(id + '-approach')
+    for (let step = 0; step < 6 && (await page.isVisible('#skip')); step++) await advanceFlight(950)
+    await at('orbit')
+    assert.equal((await page.textContent('#title')).toLowerCase(), id)
+    await advance(2200)
+    await snap(id + '-arrival')
+  }
+  await click('sol')
+  await advance(2100)
+  await at('system')
+  assert.ok((await page.textContent('#stats')).includes(counts.earth))
   assert.deepEqual(errors, [])
   console.log(low ? 'Low' : 'Standard', '10 round trips, stable map counts', counts)
   await page.close()

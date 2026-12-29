@@ -1,0 +1,28 @@
+{
+  "name": "Uranus",
+  "arrival": "Uranus is seventh from the Sun.",
+  "axialTilt": 97.77,
+  "source": "https://science.nasa.gov/uranus/facts/",
+  "facts": [
+    {
+      "cue": "uranus-tilt",
+      "text": "Uranus spins on its side, like a ball rolling along the floor!"
+    },
+    {
+      "cue": "uranus-color",
+      "text": "Why is Uranus blue-green? A gas called methane soaks up red light from the Sun."
+    },
+    {
+      "cue": "uranus-year",
+      "text": "One year on Uranus lasts about 84 Earth years. That’s a long trip around the Sun!"
+    }
+  ],
+  "challenge": {
+    "cue": "uranus-find",
+    "text": "Can you find a hoop? Turn Uranus until its rings look round like a circle."
+  },
+  "success": {
+    "cue": "uranus-found",
+    "text": "You found the hoop! We’re looking down at the rings from above a pole."
+  }
+}

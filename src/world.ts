@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { loadPlanet, textures } from './planet'
-import type { PlanetId } from './planets'
+import { definition, type PlanetId } from './planets'
 import { framing, zoom } from './logic'
 import { makeSky } from './sky'
 import { makeSystem } from './system'
@@ -75,8 +75,14 @@ export async function createWorld(
   let pixelRatio = low ? Math.min(1, devicePixelRatio) : Math.min(1.6, devicePixelRatio)
   let radiusRatio = 1
   const tangent = Math.tan(MathUtils.degToRad(camera.fov / 2))
-  const distance = (z: number) => Math.hypot(1, 1 / (radiusRatio * z))
-  const currentZoom = () => 1 / (radiusRatio * Math.sqrt(camera.position.lengthSq() - 1))
+  const ratio = (id = active?.id) => {
+    const spec = id && definition(id)
+    if (!spec?.framing || !spec.rings) return radiusRatio
+    // Fit the wide axis in portrait as well as the tilted silhouette in landscape.
+    return Math.min(radiusRatio * spec.framing, (tangent * camera.aspect * 0.86) / spec.rings.outer)
+  }
+  const distance = (z: number, id = active?.id) => Math.hypot(1, 1 / (ratio(id) * z))
+  const currentZoom = () => 1 / (ratio() * Math.sqrt(camera.position.lengthSq() - 1))
   let goalZoom: number | undefined
   function resize() {
     const width = canvas.clientWidth,
@@ -170,6 +176,8 @@ export async function createWorld(
   const searchOrigin = new Vector3()
   function placeInOrbit() {
     if (!active) return
+    rig.minDistance = distance(zoom(10))
+    rig.maxDistance = distance(zoom(0))
     reset()
     motion = goalZoom = undefined
     if (saved?.id === active.id) {
@@ -284,7 +292,7 @@ export async function createWorld(
       Math.min(flightDuration, elapsed),
       camera,
       transport,
-      distance(1),
+      distance(1, trip.to),
       canvas.clientHeight,
     )
     renderer.render(scene, transport)

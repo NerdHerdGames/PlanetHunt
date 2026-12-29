@@ -8,8 +8,9 @@ import {
   SphereGeometry,
   TextureLoader,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three'
+import { makeRings } from './rings'
 import { definition, type PlanetId } from './planets'
 import vertexShader from './sphere.vert.glsl?raw'
 import atmosphere from './glow.frag.glsl?raw'
@@ -24,7 +25,7 @@ export async function textures(files: Record<string, string>, low: boolean) {
   const results = await Promise.allSettled(
     Object.entries(files).map(async ([name, file]) => {
       const map = await loader.loadAsync(textureFile(file, low))
-      map.wrapS = RepeatWrapping
+      if (name !== 'ringMap') map.wrapS = RepeatWrapping
       maps[name] = map
     }),
   )
@@ -39,11 +40,15 @@ export async function textures(files: Record<string, string>, low: boolean) {
 export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
   const spec = definition(id)
   const maps = await textures(spec.maps, low)
+  const tilt = spec.tiltDirection * MathUtils.degToRad(spec.content.axialTilt)
   const drift = { value: 0 },
     celebration = { value: 0 }
   const uniforms = {
     ...Object.fromEntries(Object.entries(maps).map(([key, value]) => [key, { value }])),
     sun: { value: sun },
+    axis: { value: new Vector3(-Math.sin(tilt), Math.cos(tilt), 0) },
+    storm: { value: spec.storm },
+    limits: { value: spec.rings && [spec.rings.inner, spec.rings.outer] },
     drift,
     celebration,
   }
@@ -53,11 +58,18 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       vertexShader,
       fragmentShader: spec.shader,
       uniforms,
-      defines: spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {},
+      defines:
+        spec.atmosphere === 'airless'
+          ? { AIRLESS: 1 }
+          : spec.rings
+            ? { [id.toUpperCase()]: 1 }
+            : {},
     }),
   )
   globe.rotation.order = 'ZXY'
-  globe.rotation.z = spec.tiltDirection * MathUtils.degToRad(spec.content.axialTilt)
+  globe.rotation.z = tilt
+  const rings = makeRings(id, { sun, celebration, ringMap: maps.ringMap })
+  if (rings) globe.add(rings)
   const glow = new Mesh(
     new SphereGeometry(1.28, 80, 48),
     new ShaderMaterial({
@@ -81,6 +93,8 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
     drift.value = celebration.value = 0
   }
   function dispose() {
+    rings?.geometry.dispose()
+    rings?.material.dispose()
     for (const object of [globe, glow]) {
       object.removeFromParent()
       object.geometry.dispose()

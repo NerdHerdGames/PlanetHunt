@@ -1,0 +1,28 @@
+{
+  "name": "Neptune",
+  "arrival": "Neptune is the eighth planet.",
+  "axialTilt": 28,
+  "source": "https://science.nasa.gov/neptune/facts/",
+  "facts": [
+    {
+      "cue": "neptune-wind",
+      "text": "Neptune is the windiest planet. Its winds can blow faster than the speed of sound!"
+    },
+    {
+      "cue": "neptune-year",
+      "text": "Neptune takes about 165 Earth years to go around the Sun just once."
+    },
+    {
+      "cue": "neptune-light",
+      "text": "Neptune is so far away that sunlight takes about four hours to get there."
+    }
+  ],
+  "challenge": {
+    "cue": "neptune-find",
+    "text": "Can you find the big dark storm? Bring the dark blue oval to the middle."
+  },
+  "success": {
+    "cue": "neptune-found",
+    "text": "You found the Great Dark Spot! We’re seeing a storm from long ago. It has since disappeared."
+  }
+}
