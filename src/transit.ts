@@ -11,6 +11,7 @@ import {
 } from 'three'
 import { makeDust } from './dust'
 import { flightFrame, makeRoute, releaseAt, type Flight } from './flight'
+import type { jumpFrame } from './jump'
 import { definition, planets, type PlanetId } from './planets'
 import type { makeSystem } from './system'
 import type { makeSky } from './sky'
@@ -32,6 +33,8 @@ export function makeTransit(
   group.visible = false
   scene.add(group)
   const dust = makeDust(low)
+  dust.visible = false
+  scene.add(dust)
   // Only the distant disk and glare are needed in the flight camera.
   const star = system.corona.clone()
   star.material = system.corona.material.clone()
@@ -59,7 +62,7 @@ export function makeTransit(
     }),
   )
   glint.renderOrder = 3
-  group.add(star, dust, glint)
+  group.add(star, glint)
   const bodies = system.planets.map(({ body, mesh }) => {
     const proxy = mesh.clone()
     // Borrow geometry, ring children and preview textures from the map.
@@ -94,6 +97,62 @@ export function makeTransit(
   const departure = new Vector3(),
     solar = new Vector3(),
     light = new Vector3()
+  function prepareCamera(
+    rig: PerspectiveCamera,
+    camera: PerspectiveCamera,
+    cruise: number,
+    ms: number,
+  ) {
+    camera.copy(rig)
+    camera.fov += 14 * cruise
+    camera.far = 4000
+    camera.updateProjectionMatrix()
+    const uniforms = dust.material.uniforms
+    uniforms.energy.value = cruise
+    uniforms.time.value = ms * 0.001
+    uniforms.aspect.value = camera.aspect
+    dust.visible = cruise > 0
+    return Math.tan((camera.fov * Math.PI) / 360)
+  }
+  // Translate across the saved silhouette, allowing for zoom and rings.
+  function sweepPast(
+    camera: PerspectiveCamera,
+    from: PlanetId,
+    tan: number,
+    launch: number,
+    hand: number,
+  ) {
+    const halfWidth = tan * camera.aspect
+    const span =
+      camera.position.length() * halfWidth +
+      (definition(from).rings?.outer ?? 1) * Math.hypot(1, halfWidth)
+    camera.translateX(hand * launch * span * 1.05)
+    camera.translateY(launch * 0.65)
+  }
+  function depart(
+    from: PlanetId,
+    rig: PerspectiveCamera,
+    camera: PerspectiveCamera,
+    ms: number,
+    { recover, launch, cruise }: ReturnType<typeof jumpFrame>,
+  ) {
+    const tan = prepareCamera(rig, camera, cruise, ms)
+    // Ease into the exact parked orbit, then accelerate backwards and
+    // sideways to clear the center for the oncoming tunnel.
+    camera.position.multiplyScalar(1 + 85 * (1 - recover) ** 5 + launch)
+    sweepPast(camera, from, tan, launch, 1)
+    camera.updateMatrixWorld()
+    const { offset, overview, sunScreen } = sky.uniforms
+    const map = 1 - MathUtils.smoothstep(recover, 0, 1)
+    overview.value = map
+    departure.copy(rig.position).normalize()
+    offset.value.set(
+      MathUtils.lerp(0.1 * departure.x, 0.42, map) + 0.36 * launch + 0.11 * cruise,
+      MathUtils.lerp(0.1 * departure.y, -0.24, map) + 0.12 * cruise,
+    )
+    if (from !== system.starId) sky.orbitSun(camera, sun, (1 - map) * (1 - launch))
+    else sunScreen.value.set(0, 0, 0)
+  }
   function draw(
     trip: Flight,
     ms: number,
@@ -105,22 +164,12 @@ export function makeTransit(
     const { route, from, to } = trip
     const f = flightFrame(ms)
     const spec = planets[to]
-    camera.copy(rig)
-    camera.fov += 14 * f.cruise
-    camera.far = 4000
-    camera.updateProjectionMatrix()
+    const tan = prepareCamera(rig, camera, f.cruise, ms)
     const aspect = camera.aspect
-    const tan = Math.tan((camera.fov * Math.PI) / 360)
     const departing = ms < releaseAt
     const distance = Math.hypot(1, Math.sqrt(home * home - 1) / f.size)
     if (departing) {
-      // Translate across the original silhouette, even when the saved orbit
-      // is zoomed right in. Clear the complete frustum before unloading.
-      const span =
-        rig.position.length() * tan * aspect +
-        (definition(from).rings?.outer ?? 1) * Math.hypot(1, tan * aspect)
-      camera.translateX(route.hand * f.launch * span * 1.05)
-      camera.translateY(f.launch * 0.65)
+      sweepPast(camera, from, tan, f.launch, route.hand)
     } else {
       camera.position
         .copy(spec.eye)
@@ -150,11 +199,6 @@ export function makeTransit(
     )
     if (departing && from !== system.starId) sky.orbitSun(camera, sun, 1 - f.launch)
     else sunScreen.value.set(0, 0, 0)
-    const dustUniforms = dust.material.uniforms
-    dustUniforms.energy.value = f.cruise
-    dustUniforms.time.value = ms * 0.001
-    dustUniforms.aspect.value = aspect
-    dust.visible = f.cruise > 0
     // Compress all route depths by the same factor as the target. A body
     // behind the target must still be behind it as the camera brakes.
     const remaining = route.advance(f.path)
@@ -228,9 +272,11 @@ export function makeTransit(
   }
   function hide() {
     group.visible = false
+    dust.visible = false
   }
   function dispose() {
     group.removeFromParent()
+    dust.removeFromParent()
     for (const { proxy } of bodies) {
       proxy.material.dispose()
       const ring = proxy.children[0]
@@ -241,5 +287,5 @@ export function makeTransit(
     dust.geometry.dispose()
     dust.material.dispose()
   }
-  return { start, draw, hide, dispose }
+  return { start, draw, depart, hide, dispose }
 }

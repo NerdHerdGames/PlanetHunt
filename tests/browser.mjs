@@ -7,6 +7,7 @@ import process from 'node:process'
 import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
 import { verifyFlights } from './flights.mjs'
 import { verifyJumps } from './jumps.mjs'
+import { meanChange, sampleScene } from './scene-sample.mjs'
 
 // A rotating plane used to go edge-on, then vanish for half a turn. Sample
 // the rendered light across the disk, including after a half turn.
@@ -203,20 +204,6 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await tap('sound')
     // Compare the rendered globe before and after Back at each zoom limit.
-    const sample = async () => {
-      const png = await page.screenshot()
-      return page.evaluate(
-        async (src) => {
-          const img = document.createElement('img')
-          img.src = src
-          await img.decode()
-          const ctx = document.createElement('canvas').getContext('2d')
-          ctx.drawImage(img, 0, 0, 64, 64)
-          return Array.from(ctx.getImageData(16, 16, 32, 32).data)
-        },
-        'data:image/png;base64,' + png.toString('base64'),
-      )
-    }
     for (const key of ['closer', 'farther']) {
       await page.evaluate((id) => {
         for (let i = 0; i < 7; i++) document.getElementById(id).click()
@@ -225,14 +212,13 @@ try {
       await touch('touchMove', [width * 0.8 - height * 0.34])
       await touch('touchEnd', [])
       await page.waitForTimeout(800)
-      const before = await sample()
+      const before = await sampleScene(page)
       await tap('sol')
       await at('system')
       await tap('back')
       await at('orbit')
       await page.waitForTimeout(400)
-      const after = await sample()
-      const mean = before.reduce((sum, c, i) => sum + Math.abs(c - after[i]), 0) / before.length
+      const mean = meanChange(before, await sampleScene(page))
       assert.ok(mean < 4, 'Earth view changed during map visit by ' + mean)
       assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Unmute narration')
     }

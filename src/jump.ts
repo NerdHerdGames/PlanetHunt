@@ -6,16 +6,33 @@ import fragmentShader from './jump.frag.glsl?raw'
 // The opaque part of the tunnel protects the switch between local scenes.
 // Wait at the exit until the destination has rendered under full cover.
 export const jumpDuration = 7000
-export function jumpFrame(elapsed: number, ready: boolean, dissolve: boolean, skip: boolean) {
+export type Departure = 'parked' | 'orbit'
+export function jumpFrame(
+  elapsed: number,
+  ready: boolean,
+  dissolve: boolean,
+  skip: boolean,
+  departure?: Departure,
+) {
   const duration = dissolve ? 520 : jumpDuration
   const t = skip ? 1 : Math.min(1, elapsed / duration)
   const middle = dissolve ? 0.5 : 5 / 7
-  const swap = t >= (dissolve ? 0.5 : 2 / 7)
   const ease = MathUtils.smoothstep
+  // Cues in seconds on the original seven-second timeline. Starting in
+  // orbit skips the map recovery and gives that time back to the tunnel.
+  const leaving = departure && !dissolve
+  const start = leaving && departure === 'parked' ? 0.9 : 0
+  const seconds = t * 7
+  const swap = dissolve ? t >= 0.5 : seconds >= start + 2
   const cover = dissolve
     ? ease(t, 0, 0.5) - ease(t, 0.5, 1)
-    : ease(t, 0, 1.5 / 7) - ease(t, middle, 0.86)
+    : ease(seconds, leaving ? start + 0.88 : 0, leaving ? start + 1.92 : 1.5) -
+      ease(t, middle, 0.86)
   return {
+    map: start ? 1 - ease(seconds, 0, 0.34) : 0,
+    recover: start ? MathUtils.clamp((seconds - 0.34) / (start - 0.34), 0, 1) : 1,
+    launch: ease(seconds, start, start + 1.92),
+    cruise: ease(seconds, start + 0.32, start + 1.6),
     swap,
     hold: !ready && t >= middle,
     limit: duration * middle,

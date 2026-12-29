@@ -1,5 +1,6 @@
 /* global document, requestAnimationFrame, Event, console, innerWidth, innerHeight */
 import assert from 'node:assert/strict'
+import { meanChange, sampleScene } from './scene-sample.mjs'
 import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
 
 export async function verifyJumps(browser, url, low) {
@@ -62,6 +63,9 @@ export async function verifyJumps(browser, url, low) {
   await tap('earth')
   await at('inbound')
   await arrive('orbit')
+  await click('closer')
+  for (let i = 0; i < 12; i++) await advance(50)
+  const earth = await sampleScene(page)
   await Promise.all([page.waitForRequest('**/voice/home.wav'), tap('facts')])
   assert.ok(requests.some((p) => p.endsWith('/voice/home.wav')))
   await tap('sol')
@@ -173,6 +177,15 @@ export async function verifyJumps(browser, url, low) {
     await route.fulfill({ contentType: 'image/webp', body: 'missing' })
   })
   await page.locator('#to-proxima .target').tap()
+  await advance(900)
+  assert.ok(
+    meanChange(earth, await sampleScene(page)) < 4,
+    'Jump must restore the saved Earth view',
+  )
+  await advance(900)
+  assert.ok(meanChange(earth, await sampleScene(page)) > 12, 'Earth should be receding')
+  assert.ok(!requests.some((p) => p.includes('proximab_preview')))
+  await shot('departure')
   await tap('skip')
   await click('skip')
   await click('to-sol')
@@ -260,7 +273,9 @@ export async function verifyJumps(browser, url, low) {
     }
   }
   await tap('home')
-  await advance(5800)
+  await advance(700)
+  await shot('home-departure')
+  await advance(5100)
   await click('skip')
   await at('system')
   const sol = await checkMap('sol')

@@ -205,7 +205,7 @@ The table uses the base timeline. The `flightSpeed` multiplier in [flight.ts](sr
 
 Use the same curves for every pair. Tune the approach with the destination's ring extent, preferred lit side and camera distance. Control distance to get the desired **on-screen diameter** over time. A constant-speed straight line tends to leave a tiny dot for most of the flight followed by a sudden jump in size. Keep camera roll low and let the changing size carry the sense of speed.
 
-**Star jump, 7 seconds** — Spend about 1.5 seconds leaving the old view, 3.5 seconds in an original animated star tunnel, then 2 seconds revealing the new star and widening to its system. A shared, inexpensive scrolling texture and particle field can conceal the entire scene change. Hold the middle phase if necessary. An early Skip goes directly to a covered frame and shows the destination name while the load finishes.
+**Star jump, 7 seconds** — From a map, take 0.9 seconds to return to the saved orbit. Home from orbit starts at the current camera pose. The transport camera pulls back and sweeps past the globe as dust accelerates into the tunnel. Without a saved orbit, open the tunnel from the map. Release the old scene only under full cover, holding there if necessary. The final two seconds reveal the destination star and widen to its system. Skip goes directly to a covered frame and reduced motion uses a dissolve.
 
 ### One-system memory rule
 

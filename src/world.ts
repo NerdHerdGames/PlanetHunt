@@ -15,7 +15,7 @@ import {
   releaseAt,
   type Flight,
 } from './flight'
-import { jumpFrame, makeTunnel } from './jump'
+import { jumpFrame, makeTunnel, type Departure } from './jump'
 import { navigationFrame, systems, type SystemId, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
@@ -84,6 +84,7 @@ export async function createWorld(
   type Jump = {
     to: SystemId
     from: View
+    departure?: Departure
     loading: boolean
     ready: boolean
     skip: boolean
@@ -388,7 +389,10 @@ export async function createWorld(
       if (view !== 'galaxy') return
       view = 'return'
     } else {
-      jump = { from: view, to, loading: false, ready: false, skip: false, time: 0 }
+      // Keep the original timeline even after retire() releases the globe.
+      const departure =
+        active && !reduced.matches ? (view === 'orbit' ? 'orbit' : 'parked') : undefined
+      jump = { from: view, to, departure, loading: false, ready: false, skip: false, time: 0 }
       view = 'jump'
     }
     pointer = undefined
@@ -446,26 +450,30 @@ export async function createWorld(
     } else renderer.render(scene, local?.system.camera ?? camera)
   }
   function drawJump(now: number, trip: Jump) {
-    const frame = jumpFrame(elapsed, trip.ready, dissolve, trip.skip)
+    const frame = jumpFrame(elapsed, trip.ready, dissolve, trip.skip, trip.departure)
     if (frame.hold) elapsed = frame.limit
     if (frame.swap && !trip.loading) {
       closeGalaxy()
       void replaceSystem(trip)
     }
-    // The old map or parked orbit recedes before the covered swap. Only
-    // the target scene is drawn under the far end of the tunnel.
-    atlas.style.opacity = String(
-      trip.from === 'galaxy' && !frame.swap && !coreZoom ? 1 - frame.cover : 0,
-    )
+    const map = trip.departure ? frame.map : 1 - frame.cover
+    atlas.style.opacity = String(trip.from === 'galaxy' && !frame.swap && !coreZoom ? map : 0)
     veil.style.opacity = String(dissolve || trip.skip ? frame.cover : 0)
     tunnel.draw(trip.to, trip.time, dissolve || trip.skip ? 0 : frame.cover, camera.aspect)
-    if (!frame.swap && trip.from === 'orbit') renderer.render(scene, camera)
+    if (!frame.swap && trip.departure && !map && active && local) {
+      if (overviewMap) closeGalaxy()
+      local.system.root.visible = false
+      active.globe.visible = true
+      active.glow.visible = active.spec.atmosphere !== 'airless'
+      local.transit.depart(active.id, camera, transport, trip.time, frame)
+      renderer.render(scene, transport)
+    } else if (!frame.swap && trip.from === 'orbit') renderer.render(scene, camera)
     else
       drawMap(
         now,
-        frame.swap ? frame.zoom : trip.from === 'system' ? 1 - 0.97 * frame.cover : 0,
-        frame.swap ? frame.lines : 1 - frame.cover,
-        !frame.swap && trip.from === 'galaxy' ? 1 : 0,
+        frame.swap ? frame.zoom : trip.from === 'system' ? map : 0,
+        frame.swap ? frame.lines : map,
+        !frame.swap && trip.from === 'galaxy' ? (trip.departure ? map : 1) : 0,
       )
     if (trip.loading && local) trip.ready = true
     if (frame.arrived) {
