@@ -8,6 +8,7 @@ import {
   Vector2,
   Vector3,
   type Texture,
+  type PerspectiveCamera,
 } from 'three'
 import fragmentShader from './sky.frag.glsl?raw'
 
@@ -72,5 +73,14 @@ export function makeSky(galaxy: Texture) {
   )
   stars.frustumCulled = false
   stars.renderOrder = -1
-  return { sky, stars, uniforms }
+  function orbitSun(camera: PerspectiveCamera, sun: Vector3, opacity: number) {
+    const { sunScreen, scale } = uniforms
+    const disk = sunScreen.value.copy(sun).multiplyScalar(48).project(camera)
+    disk.set(
+      disk.x * 0.5 * scale.value.x,
+      disk.y * 0.5 * scale.value.y,
+      Number(disk.z < 1 && disk.z > 0) * opacity,
+    )
+  }
+  return { sky, stars, uniforms, orbitSun }
 }

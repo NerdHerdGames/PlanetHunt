@@ -1,5 +1,6 @@
 {
   "name": "Earth",
+  "arrival": "Earth is third from the Sun.",
   "axialTilt": 23.44,
   "source": "https://science.nasa.gov/earth/facts/",
   "facts": [

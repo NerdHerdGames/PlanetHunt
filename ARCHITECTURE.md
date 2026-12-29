@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2B implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. The cinematic flight between planets is planned for 2C.
+**Status — Phase 2C implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Earth and Mars support travel in either direction. The rest of Sol is planned for 2D.
 
 ## Phase 1 · Explore Earth
 
@@ -50,7 +50,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ## Phase 2 · Explore the Sol System
 
-**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a short dissolve between different planets. Steps 2C and 2D remain planned.
+**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a five-second flight between planets. Reduced motion uses a dissolve. Phase 2D remains planned.
 
 **Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
@@ -86,6 +86,8 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 **Review 2B** — Switch Earth ↔ Mars repeatedly. Check facts, discovery, reset, mute, missing assets and both quality profiles. Verify no Earth labels, audio or city-light effects leak onto Mars. A future contributor should be able to identify every required asset and validation step from the guide.
 
 ### 2C · Reusable planet-to-planet flight
+
+**Implementation notes** — The map hands a saved orbit to a temporary perspective camera. The flight follows an illustrative arc between the rotated map positions. It releases the departure globe at 1.38 s and holds the distant approach at 2.68 s if needed. The proxy fades as the detailed globe appears. Skip waits for a rendered destination before enabling orbit controls. The name and a silent fact appear on arrival. The original orbit camera remains available for recovery if loading fails.
 
 1. **Replace the temporary dissolve for different destinations.** Use one flight director receiving departure ID, saved orbit pose, destination ID, current map positions and motion preference. Keep the short approach for the first selection and the quick return for the same body. The map preserves the last departure until arrival succeeds.
 2. **Build the first route both ways.** Use the five-second profile below as a tuning baseline. Briefly recover the departure view, turn past its limb, accelerate through space, reveal the destination off center and ease into a well-lit orbit. Match the last flight frame to the first interactive frame. Hide map rings and labels during travel.
@@ -183,7 +185,7 @@ Validate unique IDs, resolvable keys, non-overlapping initial labels and source 
 
 The [reference clip](MassEffectAndromedaSpaceTravelClip.mp4) shows a map selection around 0–3 seconds, a departure globe around 5–8, a distant target growing from a dot around 14–20, and a settled view with information by 25. The later jump fills the frame around 45–51 and reveals a star and its surrounding system around 53–57. Borrow the motion cues. Give PlanetHunt its own sky, interaction design and timing.
 
-**Planet flight, proposed 5 seconds**
+**Planet flight, 5 seconds**
 
 | Time | Shot | Loading and control |
 | --- | --- | --- |

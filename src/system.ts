@@ -100,6 +100,8 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
         fragmentShader: bodyFragment,
         uniforms: {
           day: { value: preview },
+          pointMix: { value: 0 },
+          fade: { value: 1 },
           style,
           base: { value: new Color(body.color).convertLinearToSRGB() },
           lightDir: { value: new Vector3() },
@@ -161,6 +163,7 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     new ShaderMaterial({
       vertexShader,
       fragmentShader: sunFragment,
+      uniforms: { fade: { value: 1 } },
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
@@ -227,5 +230,5 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     planets.forEach(({ preview }) => preview?.dispose())
     root.removeFromParent()
   }
-  return { root, camera, resize, draw, dispose }
+  return { root, camera, resize, draw, dispose, planets, sun }
 }

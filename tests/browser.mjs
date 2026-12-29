@@ -4,6 +4,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import process from 'node:process'
+import { verifyFlights } from './flights.mjs'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
@@ -273,6 +274,7 @@ try {
       await page.waitForSelector('#loading', { state: 'hidden' })
     }
     await page.close()
+    await verifyFlights(browser, url, low)
     console.log((low ? 'Low' : 'Standard') + ' profile passed')
   }
   assert.deepEqual(errors, [])

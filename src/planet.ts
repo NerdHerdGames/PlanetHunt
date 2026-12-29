@@ -86,6 +86,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
     glow,
     drift,
     celebration,
+    uploads: Object.values(maps),
     target: spec.discovery(maps),
     reset,
     dispose,

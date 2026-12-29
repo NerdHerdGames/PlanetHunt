@@ -1,4 +1,5 @@
 varying vec2 tex;
+uniform float fade;
 void main(){
  vec2 p=tex*2.-1.;
  float d=length(p);
@@ -10,5 +11,5 @@ void main(){
  glow+=vec3(1.,.45,.14)*exp(-abs(p.y)*53.-abs(p.x)*5.)*.5;
  vec3 disk=mix(vec3(1.,1.,.97),vec3(1.,.74,.25),pow(min(1.,d/radius),3.));
  glow=mix(glow,disk,1.-smoothstep(radius-.005,radius,d));
- gl_FragColor=vec4(glow*(1.-smoothstep(.74,1.,d)),1.);
+ gl_FragColor=vec4(glow*(1.-smoothstep(.74,1.,d)),fade);
 }

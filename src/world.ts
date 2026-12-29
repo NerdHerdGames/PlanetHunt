@@ -5,6 +5,8 @@ import type { PlanetId } from './planets'
 import { framing, zoom } from './logic'
 import { makeSky } from './sky'
 import { makeSystem } from './system'
+import { makeTransit } from './transit'
+import { duration as flightDuration, holdAt, recoverEnd, releaseAt, type Flight } from './flight'
 import { navigationFrame, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
@@ -47,6 +49,9 @@ export async function createWorld(
   const sky = makeSky(galaxy)
   scene.add(sky.sky, sky.stars)
   const system = makeSystem(scene, low, markers)
+  const transit = makeTransit(scene, system, sky, low, sun)
+  let flight: Flight | undefined
+  let saved: { id: PlanetId; yaw: number; drift: number } | undefined
   let active: Awaited<ReturnType<typeof loadPlanet>> | undefined
   let disposed = false
   const transport = camera.clone()
@@ -156,15 +161,50 @@ export async function createWorld(
     goalZoom = 1
   }
   const searchOrigin = new Vector3()
+  function placeInOrbit() {
+    if (!active) return
+    reset()
+    motion = goalZoom = undefined
+    if (saved?.id === active.id) {
+      active.globe.rotation.y = saved.yaw
+      active.drift.value = saved.drift
+    } else camera.position.copy(active.spec.eye).multiplyScalar(distance(1))
+    rig.update()
+    camera.updateMatrixWorld()
+    saved = undefined
+  }
+  async function requestPlanet(id: PlanetId, trip?: Flight) {
+    try {
+      const next = await loadPlanet(id, sun, low)
+      if (disposed || trip !== flight) {
+        next.dispose()
+        return
+      }
+      active?.dispose()
+      active = next
+      scene.add(next.globe, next.glow)
+      if (!trip) placeInOrbit()
+      return true
+    } catch {
+      if (!disposed && trip === flight) {
+        transit.hide()
+        flight = undefined
+        view = 'system'
+        onView(view, saved?.id, id)
+      }
+      return false
+    }
+  }
   async function navigate(destination?: PlanetId) {
     if (view !== 'orbit' && view !== 'system') return
     const leaving = view === 'orbit'
-    const id = destination ?? active?.id
+    const id = destination ?? saved?.id ?? active?.id
     if (!id) return
     pointer = undefined
     rig.enabled = false
     dissolve = reduced.matches
     if (leaving) {
+      if (active) saved = { id: active.id, yaw: active.globe.rotation.y, drift: active.drift.value }
       // Freeze the orbit rig while the transport camera pulls back.
       const eye = camera.position.clone()
       clearInertia()
@@ -174,35 +214,21 @@ export async function createWorld(
       goalZoom = undefined
       dragging = false
     } else if (id !== active?.id) {
+      if (active && !dissolve) {
+        flight = transit.start(active.id, id)
+        view = 'flight'
+        elapsed = 0
+        onView(view, active.id)
+        return
+      }
       view = 'loading'
-      onView(view, active?.id)
-      // Decode off scene. Keep the previous pose and textures until the new
-      // set is complete, then release them before the first GPU upload.
-      let next
-      try {
-        next = await loadPlanet(id, sun, low)
-      } catch {
-        if (!disposed) {
-          view = 'system'
-          onView(view, active?.id, id)
-        }
-        return
-      }
-      if (disposed) {
-        next.dispose()
-        return
-      }
-      dissolve ||= !!active
-      approach = 1000
-      active?.dispose()
-      active = next
-      scene.add(next.globe, next.glow)
-      reset()
-      motion = goalZoom = undefined
-      camera.position.copy(next.spec.eye).multiplyScalar(distance(1))
-      rig.update()
-      camera.updateMatrixWorld()
-    } else approach = 1450
+      onView(view, saved?.id)
+      approach = saved?.id === id ? 1450 : 1000
+      if (!(await requestPlanet(id))) return
+    } else {
+      saved = undefined
+      approach = 1450
+    }
     elapsed = 0
     view = leaving ? 'outbound' : 'inbound'
     onView(view, active?.id)
@@ -226,10 +252,52 @@ export async function createWorld(
   canvas.addEventListener('pointermove', move)
   canvas.addEventListener('lostpointercapture', release)
 
+  function drawFlight(trip: Flight, now: number) {
+    if (trip.skip || reduced.matches) elapsed = flightDuration
+    if (elapsed >= releaseAt && !trip.loading) {
+      trip.loading = true
+      active?.dispose()
+      active = undefined
+      void requestPlanet(trip.to, trip)
+    }
+    // Never grow a thumbnail into a blurry full-screen planet. Hold the
+    // distant approach while decoding, even if the player requested Skip.
+    if (!active && elapsed > holdAt) elapsed = holdAt
+    if (active?.id === trip.to) {
+      const pending = active.uploads.pop()
+      if (pending) renderer.initTexture(pending)
+    }
+    system.root.visible = false
+    if (active)
+      active.globe.visible = active.glow.visible = elapsed < releaseAt || elapsed >= holdAt
+    transit.draw(
+      trip,
+      Math.min(flightDuration, elapsed),
+      camera,
+      transport,
+      distance(1),
+      canvas.clientHeight,
+    )
+    renderer.render(scene, transport)
+    if (elapsed >= flightDuration) {
+      transit.hide()
+      flight = undefined
+      placeInOrbit()
+      rig.enabled = true
+      lastInput = now
+      view = 'orbit'
+      onView(view, active?.id)
+    }
+  }
   function drawView(now: number) {
-    const { scale, offset, sunScreen, overview } = sky.uniforms
+    if (flight && (elapsed >= recoverEnd || flight.skip || reduced.matches)) {
+      drawFlight(flight, now)
+      return
+    }
+    const { offset, sunScreen, overview } = sky.uniforms
     let progress = 0
-    if (view !== 'orbit') {
+    if (flight) progress = 1 - elapsed / recoverEnd
+    else if (view !== 'orbit') {
       const outbound = view === 'outbound'
       const duration = dissolve ? 300 : outbound ? 2000 : approach
       if (view !== 'system' && view !== 'loading' && elapsed >= duration) {
@@ -263,12 +331,7 @@ export async function createWorld(
       renderer.render(scene, system.camera)
       return
     }
-    const disk = sunScreen.value.copy(sun).multiplyScalar(48).project(camera)
-    disk.set(
-      disk.x * 0.5 * scale.value.x,
-      disk.y * 0.5 * scale.value.y,
-      Number(disk.z < 1 && disk.z > 0) * (1 - frame.departure),
-    )
+    sky.orbitSun(camera, sun, 1 - frame.departure)
     if (progress > 0) {
       transport.copy(camera)
       transport.position.multiplyScalar(1 + frame.departure * 2 + frame.departure ** 4 * 180)
@@ -377,6 +440,9 @@ export async function createWorld(
   renderer.setAnimationLoop(render)
   return {
     navigate,
+    skip() {
+      if (flight) flight.skip = true
+    },
     reset,
     nudge,
     zoomBy,
@@ -402,6 +468,7 @@ export async function createWorld(
       canvas.removeEventListener('lostpointercapture', release)
       disposed = true
       active?.dispose()
+      transit.dispose()
       system.dispose()
       observer.disconnect()
       rig.dispose()

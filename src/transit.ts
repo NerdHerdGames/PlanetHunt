@@ -1,0 +1,216 @@
+import {
+  AdditiveBlending,
+  Color,
+  Group,
+  MathUtils,
+  Mesh,
+  ShaderMaterial,
+  Vector3,
+  type PerspectiveCamera,
+  type Scene,
+} from 'three'
+import { makeDust } from './dust'
+import { flightFrame, makeRoute, releaseAt, type Flight } from './flight'
+import { planets, type PlanetId } from './planets'
+import type { makeSystem } from './system'
+import type { makeSky } from './sky'
+
+type System = ReturnType<typeof makeSystem>
+const origin = new Vector3(),
+  axis = new Vector3(0, 1, 0)
+
+export function makeTransit(
+  scene: Scene,
+  system: System,
+  sky: ReturnType<typeof makeSky>,
+  low: boolean,
+  sun: Vector3,
+) {
+  // A camera-relative group lets distant flybys use the same depth buffer
+  // as a unit-radius detailed globe, without huge world coordinates.
+  const group = new Group()
+  group.visible = false
+  scene.add(group)
+  const dust = makeDust(low)
+  const star = system.sun.clone()
+  star.material = system.sun.material.clone()
+  star.quaternion.identity()
+  // Keep the approaching dot distinguishable from the star field through
+  // the thumbnail handoff. The halo fades as the terrain becomes readable.
+  const glint = new Mesh(
+    star.geometry,
+    new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: { tint: { value: new Color() }, strength: { value: 0 } },
+      vertexShader: star.material.vertexShader,
+      fragmentShader: `varying vec2 tex;
+      uniform vec3 tint;
+      uniform float strength;
+      void main(){
+        vec2 p=abs(tex-.5)*2.;
+        float d=length(p);
+        float halo=exp(-5.*d)+.35*exp(-32.*p.y-3.*p.x);
+        gl_FragColor=vec4(tint,halo*strength*(1.-smoothstep(.7,1.,d)));
+      }`,
+    }),
+  )
+  glint.renderOrder = 3
+  group.add(star, dust, glint)
+  const bodies = system.planets.map(({ body, mesh }) => {
+    const proxy = mesh.clone()
+    // Borrow geometry, ring children and preview textures from the map.
+    // Keep projection, light and fade independent of the map's uniforms.
+    proxy.material = mesh.material.clone()
+    proxy.material.uniforms.day = mesh.material.uniforms.day
+    proxy.material.uniforms.style = mesh.material.uniforms.style
+    proxy.material.transparent = true
+    proxy.renderOrder = 1
+    group.add(proxy)
+    return { body, mesh, proxy, position: new Vector3() }
+  })
+  function start(from: PlanetId, to: PlanetId): Flight {
+    for (const planet of bodies)
+      planet.position.copy(planet.mesh.position).applyQuaternion(system.root.quaternion)
+    const position = (id: PlanetId) => bodies.find((p) => p.body.destination === id)!.position
+    glint.material.uniforms.tint.value
+      .set(bodies.find((p) => p.body.destination === to)!.body.color)
+      .convertLinearToSRGB()
+    return { from, to, route: makeRoute(position(from), position(to)), skip: false, loading: false }
+  }
+  const departure = new Vector3(),
+    solar = new Vector3(),
+    light = new Vector3()
+  function draw(
+    trip: Flight,
+    ms: number,
+    rig: PerspectiveCamera,
+    camera: PerspectiveCamera,
+    home: number,
+    height: number,
+  ) {
+    const { route, from, to } = trip
+    const f = flightFrame(ms)
+    const spec = planets[to]
+    camera.copy(rig)
+    camera.fov += 14 * f.cruise
+    camera.far = 4000
+    camera.updateProjectionMatrix()
+    const aspect = camera.aspect
+    const tan = Math.tan((camera.fov * Math.PI) / 360)
+    const departing = ms < releaseAt
+    const distance = Math.hypot(1, Math.sqrt(home * home - 1) / f.size)
+    if (departing) {
+      // Translate across the original silhouette, even when the saved orbit
+      // is zoomed right in. Clear the complete frustum before unloading.
+      const span = rig.position.length() * tan * aspect + Math.hypot(1, tan * aspect)
+      camera.translateX(route.hand * f.launch * span * 1.05)
+      camera.translateY(f.launch * 0.65)
+    } else {
+      camera.position
+        .copy(spec.eye)
+        .applyAxisAngle(axis, -route.hand * 0.72 * f.turn)
+        .multiplyScalar(distance)
+      camera.lookAt(origin)
+    }
+    camera.updateMatrixWorld()
+    group.visible = true
+    group.position.copy(camera.position)
+    group.quaternion.copy(camera.quaternion)
+    // Off-axis composition during cruise. At arrival the view exactly
+    // inherits the orbit camera's original projection, including safe areas.
+    const sweep = MathUtils.smoothstep(ms, 1150, 2440)
+    const offX = route.hand * (-0.22 + 0.58 * sweep) * (1 - f.approach)
+    const offY = (0.19 - 0.4 * sweep) * (1 - f.approach)
+    if (!departing) {
+      camera.projectionMatrix.elements[8] -= offX
+      camera.projectionMatrix.elements[9] -= offY
+    }
+    const { offset, overview, sunScreen } = sky.uniforms
+    overview.value = 0
+    departure.copy(rig.position).normalize().lerp(spec.eye, f.approach)
+    offset.value.set(
+      0.1 * departure.x + route.hand * (0.36 * f.launch + 0.11 * f.cruise) * (1 - f.approach),
+      0.1 * departure.y + 0.12 * f.cruise,
+    )
+    if (departing) sky.orbitSun(camera, sun, 1 - f.launch)
+    else sunScreen.value.set(0, 0, 0)
+    const dustUniforms = dust.material.uniforms
+    dustUniforms.energy.value = f.cruise
+    dustUniforms.time.value = ms * 0.001
+    dustUniforms.aspect.value = aspect
+    dust.visible = f.cruise > 0
+    // Compress all route depths by the same factor as the target. A body
+    // behind the target must still be behind it as the camera brakes.
+    const remaining = route.advance(f.path)
+    const units = departing ? 1 : distance / Math.max(remaining, 0.01)
+    route.project(origin, solar).multiplyScalar(units)
+    star.visible = f.context > 0 && solar.z < -0.1
+    if (star.visible) {
+      star.position.copy(solar)
+      if (departing) {
+        star.position.x -= solar.z * tan * aspect * offX
+        star.position.y -= solar.z * tan * offY
+      }
+      // The borrowed map plane already spans 108 display units.
+      star.scale.setScalar(Math.min(16 * units, -solar.z * 1.8) / star.geometry.parameters.width)
+      star.material.uniforms.fade.value = f.context
+    }
+    const px = (2 * tan) / height
+    glint.visible = f.target > 0 && f.size < 0.21
+    if (glint.visible) {
+      glint.position.set(0, 0, -distance)
+      glint.scale.setScalar(
+        (distance * px * Math.max(66, height * 0.15)) / star.geometry.parameters.width,
+      )
+      glint.material.uniforms.strength.value =
+        f.target * (1 - MathUtils.smoothstep(f.size, 0.035, 0.21)) * 0.78
+    }
+    for (const { body, proxy, position } of bodies) {
+      const target = body.destination === to
+      const alpha = target ? f.target * (1 - f.detail) : f.context
+      proxy.visible = false
+      if (body.destination === from || alpha <= 0) continue
+      let radius = body.radius * 0.083 * units
+      if (target) {
+        // Overlay the lit thumbnail on the first detailed frames at the
+        // same apparent diameter. A small shell avoids depth fighting.
+        proxy.position.set(0, 0, -distance)
+        radius = 1.01
+      } else {
+        route.project(position, proxy.position).multiplyScalar(units)
+        if (proxy.position.z >= -radius * 1.5) continue
+        if (departing) {
+          proxy.position.x -= proxy.position.z * tan * aspect * offX
+          proxy.position.y -= proxy.position.z * tan * offY
+        }
+      }
+      const unit = -proxy.position.z * px
+      const pixels = radius / unit
+      proxy.scale.setScalar(Math.max(radius, unit * (target ? 2.4 : 1.25)))
+      if (body.id === 'haumea') proxy.scale.x *= 1.6
+      const u = proxy.material.uniforms
+      u.pointMix.value = 1 - MathUtils.smoothstep(pixels, 1.3, 5)
+      u.fade.value = alpha
+      u.lightDir.value.subVectors(solar, proxy.position).normalize()
+      if (target)
+        u.lightDir.value
+          .lerp(light.copy(sun).transformDirection(camera.matrixWorldInverse), f.detail)
+          .normalize()
+      proxy.visible = true
+    }
+  }
+  function hide() {
+    group.visible = false
+  }
+  function dispose() {
+    group.removeFromParent()
+    for (const { proxy } of bodies) proxy.material.dispose()
+    star.material.dispose()
+    glint.material.dispose()
+    dust.geometry.dispose()
+    dust.material.dispose()
+  }
+  return { start, draw, hide, dispose }
+}

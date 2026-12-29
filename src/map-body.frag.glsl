@@ -3,6 +3,7 @@ varying vec2 tex;
 uniform vec3 lightDir, base;
 uniform sampler2D day;
 uniform int style;
+uniform float pointMix, fade;
 
 float hash(vec2 p){
     vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -38,5 +39,6 @@ void main(){
     float fill=style==1?.62:.32;
     vec3 c=albedo*(fill+(1.08-fill)*sqrt(max(lambert,0.)))+vec3(.012,.02,.052);
     c+=rim*(base*(style==1?.82:.32));
-    gl_FragColor=vec4(c,1.);
+    vec3 point=mix(base,vec3(1.),.52)*(.7+.5*n.z);
+    gl_FragColor=vec4(mix(c,point,pointMix),fade);
 }

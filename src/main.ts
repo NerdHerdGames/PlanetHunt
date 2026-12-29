@@ -17,6 +17,7 @@ import {
   CircleCheck,
   Hand,
   ArrowLeft,
+  FastForward,
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
@@ -41,6 +42,7 @@ createIcons({
     MoveHorizontal,
     X,
     ArrowLeft,
+    FastForward,
   },
 })
 function setIcon(id: string, icon: IconNode, label: string) {
@@ -109,8 +111,12 @@ async function launch() {
     el('map').append(button)
     markers.set(destination, button)
   }
-  const hideGuide = () => el(view === 'system' ? 'mapGuide' : 'guide').classList.add('done')
+  const hideGuide = () => {
+    el('arrival').hidden = true
+    el(view === 'system' ? 'mapGuide' : 'guide').classList.add('done')
+  }
   function tell(line: { cue: string; text: string }, icon: IconNode) {
+    el('arrival').hidden = true
     el('message').hidden = false
     el('guide').hidden = true
     el('symbol').replaceChildren(createElement(icon))
@@ -140,6 +146,11 @@ async function launch() {
     celebrate,
     markers,
     (next, id, error) => {
+      const arriving = view === 'flight' && next === 'orbit'
+      el('skip').hidden = next !== 'flight'
+      el('skip').querySelector('span')!.textContent = 'Skip'
+      el('arrival').hidden = !arriving
+      el('guide').hidden = arriving
       if (id !== current) {
         current = id
         index = -1
@@ -173,6 +184,7 @@ async function launch() {
         }
       }
       if (inOrbit) {
+        if (arriving) el('arrival').textContent = selected().content.arrival
         el('facts').querySelector('span')!.textContent = selected().content.name + ' facts'
         huntLabel(selected().hunt, Search)
       }
@@ -193,6 +205,7 @@ async function launch() {
   enableTouchButtons()
   loading.hidden = true
   function dismiss() {
+    el('arrival').hidden = true
     world.stopSearch()
     voice.stop()
     state = 'idle'
@@ -201,6 +214,10 @@ async function launch() {
     huntLabel(selected().hunt, Search)
   }
   el('dismiss').onclick = dismiss
+  el('skip').onclick = () => {
+    world.skip()
+    el('skip').querySelector('span')!.textContent = 'Arriving…'
+  }
   el('sol').onclick = () => {
     if (view !== 'orbit') return
     dismiss()
@@ -270,6 +287,7 @@ async function launch() {
   document.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     if (view !== 'orbit') {
+      if (view === 'flight' && e.key === 'Escape') el('skip').click()
       if (view === 'system' && e.key === 'Escape') world.navigate()
       return
     }

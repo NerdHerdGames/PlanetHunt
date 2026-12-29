@@ -1,5 +1,6 @@
 {
   "name": "Mars",
+  "arrival": "Mars is about half as wide as Earth.",
   "axialTilt": 25,
   "source": "https://science.nasa.gov/mars/facts/",
   "facts": [

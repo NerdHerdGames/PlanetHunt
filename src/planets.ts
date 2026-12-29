@@ -18,6 +18,7 @@ type Target = (sun: Vector3, eye: Vector3, guide: boolean) => Vector3 | undefine
 type Planet = {
   content: {
     name: string
+    arrival: string
     axialTilt: number
     source: string
     facts: Cue[]

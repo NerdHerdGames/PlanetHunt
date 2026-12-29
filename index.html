@@ -16,6 +16,7 @@
         tabindex="0"
       ></canvas>
       <div id="veil"></div>
+      <button id="skip" hidden><span>Skip</span><i data-lucide="fast-forward"></i></button>
       <header>
         <button id="sol" hidden><img width="48" src="/planet.svg" alt="" />Sol System</button>
         <button id="back" hidden><i data-lucide="arrow-left"></i>Back</button>
@@ -48,6 +49,7 @@
       </aside>
       <footer>
         <div id="guide"><i data-lucide="move-horizontal"></i> Drag to spin</div>
+        <div id="arrival" hidden></div>
         <div id="message" hidden>
           <span id="symbol"></span><span role="status" id="caption"></span
           ><button id="dismiss" aria-label="Close"><i data-lucide="x"></i></button>

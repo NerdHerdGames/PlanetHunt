@@ -24,7 +24,7 @@ Add the author, URL, license, dataset ID where applicable, modifications and sci
 
 ## 3. Register the world and set the opening shot
 
-Copy [mars.json](../src/mars.json) into `src/<id>.json`. Set `name`, `axialTilt` in degrees, a reliable `source`, three `facts`, a `challenge` and a `success` line. Each line needs a unique `cue` and exact caption `text`. Include a simple numerical comparison. Verify each statement, as in [NASA’s Mars facts](https://science.nasa.gov/mars/facts/).
+Copy [mars.json](../src/mars.json) into `src/<id>.json`. Set `name`, `axialTilt` in degrees, a reliable `source`, a short, silent `arrival` fact that fits on one line in portrait, three `facts`, a `challenge` and a `success` line. Each line needs a unique `cue` and exact caption `text`. Include a simple numerical comparison. Verify each statement, as in [NASA’s Mars facts](https://science.nasa.gov/mars/facts/).
 
 Import the JSON in `src/planets.ts` and add a typed entry. The Mars entry uses these settings.
 
@@ -54,9 +54,11 @@ Record the three facts, prompt and congratulations using the established narrati
 
 ## 5. Keep loading and disposal shared
 
-[world.ts](../src/world.ts) owns the sky, map and one orbit rig. [planet.ts](../src/planet.ts) decodes a detail set off scene, tries low resolution if the standard set fails, and releases partial textures. The previous planet stays available for Back until the incoming set succeeds. Decoded images may overlap briefly in CPU memory. The renderer disposes the outgoing geometry, materials and textures before rendering the incoming globe. Include new owned resources in disposal. Keep map previews independent of close-up maps.
+[world.ts](../src/world.ts) owns the sky, map and one orbit rig. [planet.ts](../src/planet.ts) decodes a detail set off scene, tries low resolution if the standard set fails, and releases partial textures. On a flight, the orbit camera stays parked. The renderer saves spin and cloud drift, releases the previous globe after its limb leaves view and then requests detail. Back can reload the saved world after a failure. Reduced-motion switches decode before swapping, so decoded images may overlap briefly in CPU memory. Include new owned resources in disposal. Keep map previews independent of close-up maps.
 
 Use `import.meta.env.BASE_URL` for runtime URLs so assets resolve under the Pages repository path. Avoid remote runtime requests. A routine addition changes the content JSON, registry, textures, recordings, credits and browser tests. Change `sol.ts` for placement as needed. The shared UI and camera need no per-planet branches.
+
+[Flight timing](../src/flight.ts) and [transit rendering](../src/transit.ts) work in either direction from map positions. Reuse them for new destinations. Check that the lit preview hands off cleanly, the arrival view matches reset, and any rings fit the final shot. A map ring mesh alone only covers the flyby. A ringed destination needs corresponding detail geometry.
 
 ## 6. Verify
 

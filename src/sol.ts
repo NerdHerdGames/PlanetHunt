@@ -55,7 +55,7 @@ export function mapLayout(width: number, height: number) {
   const tilt = Math.asin(Math.min(0.93, halfHeight * 0.0067))
   return { size, tilt, center: portrait ? 0.546 : 0.538 }
 }
-export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound'
+export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound' | 'flight'
 
 // Reuse the same choreography in reverse, with a shorter journey home.
 export function navigationFrame(progress: number, reduced: boolean) {
