@@ -1,11 +1,25 @@
 import { expect, it } from 'vitest'
 import { Euler, Quaternion, Vector3 } from 'three'
 import { existsSync } from 'node:fs'
-import { planets } from '../src/planets'
+import { planets, sunspots } from '../src/planets'
 import { textureFile } from '../src/planet'
 import { sol, mapLayout } from '../src/sol'
 import { mapLabels } from '../src/labels'
 import queue from '../docs/voice-lines-to-generate.json'
+
+it('guides to the nearest sunspot and accepts any of the three groups after a turn', () => {
+  const { eye, discovery } = planets.sun
+  const target = discovery()
+  const light = new Vector3()
+  expect(target(light, eye, false)).toBeUndefined()
+  expect(target(light, eye, true)).toEqual(sunspots[0])
+  expect(sunspots).toHaveLength(3)
+  for (const site of sunspots) {
+    expect(site.length()).toBeCloseTo(1)
+    expect(target(light, site, false)).toEqual(site)
+    expect(target(light, site, true)).toEqual(site)
+  }
+})
 
 it('keeps the outer discoveries visible and requires a turn from the arrival pose', () => {
   for (const spec of [planets.jupiter, planets.saturn, planets.uranus, planets.neptune]) {
@@ -57,10 +71,10 @@ it.each([
   [600, 960],
   [420, 670],
   [360, 720],
-])('keeps all 13 worlds and labels reachable through a full spin at %ix%i', (width, height) => {
-  const { size, tilt, center, tall } = mapLayout(width, height)
+])('keeps all 14 destinations reachable through a full spin at %ix%i', (width, height) => {
+  const { size, tilt, center, tall, sunRadius, sunRing } = mapLayout(width, height)
   const bodies = sol.filter((b) => b.destination)
-  expect(bodies).toHaveLength(13)
+  expect(bodies).toHaveLength(14)
   for (let angle = 0; angle < 360; angle++) {
     const markers = bodies.map(({ name, band, degrees, radius }) => {
       const a = ((degrees - angle) * Math.PI) / 180
@@ -68,7 +82,10 @@ it.each([
         name,
         x: width / 2 + size * band * Math.cos(a) * (tall ? Math.sin(tilt) : 1),
         y: height * center + size * band * Math.sin(a) * (tall ? 1 : Math.sin(tilt)),
-        radius: Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
+        radius:
+          name === 'Sun'
+            ? sunRing
+            : Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
       }
     })
     const labels = mapLabels(markers, width, height, height * center)
@@ -78,6 +95,8 @@ it.each([
         x + w <= width &&
         y >= h &&
         y + h <= height &&
+        (Math.abs(x - width / 2) >= sunRadius + w ||
+          Math.abs(y - height * center) >= sunRadius + h) &&
         labels.every(
           (other, j) =>
             i === j || Math.abs(x - other.x) >= w + other.w || Math.abs(y - other.y) >= h + other.h,
@@ -110,7 +129,7 @@ it('provides map, textures and unique local cues for every destination', () => {
     expect(sol.filter((body) => body.destination === id).map((body) => body.name)).toEqual([
       content.name,
     ])
-    expect(existsSync('public/textures/' + id + '_preview.webp')).toBe(true)
+    if (id !== 'sun') expect(existsSync('public/textures/' + id + '_preview.webp')).toBe(true)
     expect(content.facts).toHaveLength(3)
     expect(icons).toHaveLength(content.facts.length)
     expect(content.source).toMatch(/^https:/)

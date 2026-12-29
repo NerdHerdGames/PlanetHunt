@@ -107,6 +107,7 @@ async function launch() {
     const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
     button.id = destination
     button.classList.toggle('dwarf', kind === 'dwarf')
+    button.classList.toggle('star', kind === 'star')
     button.querySelector('.tag')!.textContent = name
     button.onclick = () => world.navigate(destination)
     el('map').append(button)
@@ -168,8 +169,9 @@ async function launch() {
         inOrbit &&
         current &&
         sol.some((body) => body.destination === current && body.kind === 'dwarf')
-      el('worldKind').hidden = !dwarf
-      if (dwarf)
+      el('worldKind').hidden = !dwarf && !(inOrbit && current === 'sun')
+      if (inOrbit && current === 'sun') el('worldKind').textContent = 'Star · Artist’s impression'
+      else if (dwarf)
         el('worldKind').textContent = definition(current!).illustrated
           ? 'Dwarf planet · Artist’s impression'
           : 'Dwarf planet'
@@ -191,9 +193,11 @@ async function launch() {
             planets[key].content.name +
               (key === current
                 ? ', current location. Return to orbit'
-                : button.classList.contains('dwarf')
-                  ? '. Visit dwarf planet'
-                  : '. Visit planet'),
+                : key === 'sun'
+                  ? '. Visit our star'
+                  : button.classList.contains('dwarf')
+                    ? '. Visit dwarf planet'
+                    : '. Visit planet'),
           )
         }
       }
@@ -210,7 +214,7 @@ async function launch() {
         canvas.setAttribute(
           'aria-label',
           inSystem
-            ? 'Sol System. Drag to spin. Select a planet to visit.'
+            ? 'Sol System. Drag to spin. Select the Sun, a planet or a dwarf planet to visit.'
             : title + '. Drag to spin, or use the arrow keys.',
         )
         if (inSystem) el('mapGuide').classList.remove('done')

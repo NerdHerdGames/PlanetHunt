@@ -19,7 +19,11 @@ void main(){
     color*=1.-overview*.62*smoothstep(.02,.34,-band.y);
     vec2 s=p-sunScreen.xy;
     float d=length(s);
-    color+=sunScreen.z*(vec3(1.,.58,.25)*(.16*exp(-d*4.)+.74*exp(-d*25.)+.33*exp(-abs(s.y)*400.-abs(s.x)*7.))+
-        vec3(1.,.92,.8)*(1.-smoothstep(.023,.028,d)+.56*exp(-d*46.)));
+    if(sunScreen.z>0.){
+        float h=max(0.,d-.024);
+        vec3 glow=vec3(1.,.46,.13)*(.16*exp(-h*5.)+.54*exp(-h*31.));
+        glow+=vec3(1.,.79,.44)*(.72*exp(-h*128.)+.36*exp(-abs(s.y)*370.-abs(s.x)*8.));
+        color+=sunScreen.z*mix(vec3(1.,.95,.79),glow,smoothstep(.022,.026,d));
+    }
     gl_FragColor=vec4(color,1.);
 }

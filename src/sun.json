@@ -1,0 +1,28 @@
+{
+  "name": "Sun",
+  "arrival": "The Sun is our star.",
+  "axialTilt": 7.25,
+  "source": "https://science.nasa.gov/sun/facts/",
+  "facts": [
+    {
+      "cue": "sun-star",
+      "text": "The Sun is a star! Its gravity keeps Earth and all the other planets moving around it."
+    },
+    {
+      "cue": "sun-size",
+      "text": "The Sun is so big that more than a million Earths could fit inside it!"
+    },
+    {
+      "cue": "sun-spin",
+      "text": "The Sun spins too! Its middle takes about 25 Earth days to turn all the way around."
+    }
+  ],
+  "challenge": {
+    "cue": "sun-find",
+    "text": "Can you find the dark sunspots? Turn our pretend Sun to bring a spot to the middle."
+  },
+  "success": {
+    "cue": "sun-found",
+    "text": "You found a sunspot! It looks darker because it’s a little cooler than the bright parts around it."
+  }
+}

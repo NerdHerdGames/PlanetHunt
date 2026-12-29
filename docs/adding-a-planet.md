@@ -50,6 +50,10 @@ Use [giant.frag.glsl](../src/giant.frag.glsl) for opaque cloud decks. The four g
 
 Jupiter and Neptune share a storm coordinate between the color shader and discovery. Recheck the positions on a 512×256 preview if the image changes. Neptune shows its historical Great Dark Spot. Saturn’s challenge checks for a nearly edge-on view of its rings, and Uranus checks for a view near either pole. Test guide and manual success, then return to Earth to check that the ring meshes and textures were released.
 
+### The Sun
+
+The Sun is the central `'star'` at band zero. Keep it out of the planet preview and orbit path loops. It uses `maps: {}` and a procedural surface with a corona. Edit `sunspots` in `src/planets.ts` to move a group in both views and its discovery target together. Check the gold ring and label through a full turn, then test flights to and from the Sun. Its five caption cues follow the same queue workflow as the planets.
+
 ### Dwarf planets
 
 Set the Sol entry’s kind to `'dwarf'` for purple targets and a dwarf planet caption in orbit. Use `dwarfSurface(id)` for the shaded local color and normal maps. Mark imagined surfaces with `illustrated: true` so the app displays “Artist’s impression”. Describe any missing data, fill and derived terrain in the credits. Only use real landmarks for a feature hunt. Ceres and Pluto use `mapSite` with image coordinates measured from a 640×320 copy of the source. Preserve the alignment and recheck these landmarks when changing maps.
@@ -72,7 +76,7 @@ When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the
 
 ### Match the Earth narrator
 
-Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All 12 other worlds are caption-only pending recording. The following guidance is for a future recording session.
+Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All other destinations are caption-only pending recording. The following guidance is for a future recording session.
 
 - The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.

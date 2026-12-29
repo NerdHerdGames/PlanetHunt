@@ -32,8 +32,10 @@ export function makeTransit(
   group.visible = false
   scene.add(group)
   const dust = makeDust(low)
-  const star = system.sun.clone()
-  star.material = system.sun.material.clone()
+  // Only the distant disk and glare are needed in the flight camera.
+  const star = system.corona.clone()
+  star.material = system.corona.material.clone()
+  star.material.uniforms.radius.value = 0.085
   star.quaternion.identity()
   // Keep the approaching dot distinguishable from the star field through
   // the thumbnail handoff. The halo fades as the terrain becomes readable.
@@ -77,10 +79,11 @@ export function makeTransit(
   })
   function start(from: PlanetId, to: PlanetId): Flight {
     for (const planet of bodies)
-      planet.position.copy(planet.mesh.position).applyQuaternion(system.root.quaternion)
-    const position = (id: PlanetId) => bodies.find((p) => p.body.destination === id)!.position
+      planet.position.copy(planet.mesh.position).applyQuaternion(system.orbits.quaternion)
+    const position = (id: PlanetId) =>
+      id === 'sun' ? origin : bodies.find((p) => p.body.destination === id)!.position
     glint.material.uniforms.tint.value
-      .set(bodies.find((p) => p.body.destination === to)!.body.color)
+      .set(to === 'sun' ? '#ffbc48' : bodies.find((p) => p.body.destination === to)!.body.color)
       .convertLinearToSRGB()
     return { from, to, route: makeRoute(position(from), position(to)), skip: false, loading: false }
   }
@@ -141,7 +144,7 @@ export function makeTransit(
       0.1 * departure.x + route.hand * (0.36 * f.launch + 0.11 * f.cruise) * (1 - f.approach),
       0.1 * departure.y + 0.12 * f.cruise,
     )
-    if (departing) sky.orbitSun(camera, sun, 1 - f.launch)
+    if (departing && from !== 'sun') sky.orbitSun(camera, sun, 1 - f.launch)
     else sunScreen.value.set(0, 0, 0)
     const dustUniforms = dust.material.uniforms
     dustUniforms.energy.value = f.cruise
@@ -153,19 +156,29 @@ export function makeTransit(
     const remaining = route.advance(f.path)
     const units = departing ? 1 : distance / Math.max(remaining, 0.01)
     route.project(origin, solar).multiplyScalar(units)
-    star.visible = f.context > 0 && solar.z < -0.1
-    if (star.visible) {
+    // On a solar approach the distant disk is the destination itself. Match
+    // its radius to the unit sphere before the detailed surface takes over.
+    const solarTarget = to === 'sun'
+    star.visible = from !== 'sun' && f.context > 0 && solar.z < -0.1
+    if (solarTarget) {
+      star.visible = f.context > 0 && f.detail < 1
+      star.position.set(0, 0, -distance)
+      star.scale.setScalar(
+        2 / (star.geometry.parameters.width * star.material.uniforms.radius.value),
+      )
+      star.material.uniforms.fade.value = f.context * (1 - f.detail)
+    } else if (star.visible) {
       star.position.copy(solar)
-      if (departing) {
-        star.position.x -= solar.z * tan * aspect * offX
-        star.position.y -= solar.z * tan * offY
-      }
       // The borrowed map plane already spans 108 display units.
       star.scale.setScalar(Math.min(16 * units, -solar.z * 1.8) / star.geometry.parameters.width)
       star.material.uniforms.fade.value = f.context
     }
+    if (departing && star.visible) {
+      star.position.x -= star.position.z * tan * aspect * offX
+      star.position.y -= star.position.z * tan * offY
+    }
     const px = (2 * tan) / height
-    glint.visible = f.target > 0 && f.size < 0.21
+    glint.visible = !solarTarget && f.target > 0 && f.size < 0.21
     if (glint.visible) {
       glint.position.set(0, 0, -distance)
       glint.scale.setScalar(

@@ -36,6 +36,8 @@ NASA Science, Pluto Facts — https://science.nasa.gov/dwarf-planets/pluto/facts
 NASA Science, Haumea — https://science.nasa.gov/dwarf-planets/haumea/
 NASA Science, Makemake — https://science.nasa.gov/dwarf-planets/makemake/
 NASA Science, Eris — https://science.nasa.gov/dwarf-planets/eris/
+NASA Science, Sun Facts — https://science.nasa.gov/sun/facts/
+PlanetHunt renders the Sun procedurally. Colors, granulation, sunspot groups, corona and rotation speed are illustrative.
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
 
 Three.js — https://threejs.org/ — licenses/three.txt

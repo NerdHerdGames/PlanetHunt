@@ -11,7 +11,7 @@ import {
   Vector3,
 } from 'three'
 import { makeRings } from './rings'
-import { definition, type PlanetId } from './planets'
+import { definition, sunspots, type PlanetId } from './planets'
 import vertexShader from './sphere.vert.glsl?raw'
 import atmosphere from './glow.frag.glsl?raw'
 
@@ -46,6 +46,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
   const uniforms = {
     ...Object.fromEntries(Object.entries(maps).map(([key, value]) => [key, { value }])),
     sun: { value: sun },
+    spots: { value: sunspots },
     axis: { value: new Vector3(-Math.sin(tilt), Math.cos(tilt), 0) },
     storm: { value: spec.storm },
     limits: { value: spec.rings && [spec.rings.inner, spec.rings.outer] },
@@ -61,7 +62,11 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       vertexShader,
       fragmentShader: spec.shader,
       uniforms,
-      defines: { [id.toUpperCase()]: 1, ...(spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {}) },
+      defines: {
+        [id.toUpperCase()]: 1,
+        ...(spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {}),
+        ...(low ? { LOW: 1 } : {}),
+      },
     }),
   )
   globe.rotation.order = 'ZXY'
@@ -75,11 +80,13 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       fragmentShader: atmosphere,
       uniforms,
       defines:
-        spec.atmosphere === 'dusty'
-          ? { DUSTY: 1 }
-          : spec.atmosphere === 'golden'
-            ? { GOLDEN: 1 }
-            : {},
+        spec.atmosphere === 'corona'
+          ? { CORONA: 1 }
+          : spec.atmosphere === 'dusty'
+            ? { DUSTY: 1 }
+            : spec.atmosphere === 'golden'
+              ? { GOLDEN: 1 }
+              : {},
       side: BackSide,
       depthWrite: false,
       transparent: true,
@@ -112,6 +119,6 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
     target: spec.discovery(maps),
     reset,
     dispose,
-    low: (maps.dayMap.image as HTMLImageElement).width <= 1024,
+    low: maps.dayMap ? (maps.dayMap.image as HTMLImageElement).width <= 1024 : low,
   }
 }

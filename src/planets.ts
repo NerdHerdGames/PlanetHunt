@@ -31,6 +31,8 @@ import pluto from './pluto.json'
 import haumea from './haumea.json'
 import makemake from './makemake.json'
 import eris from './eris.json'
+import sun from './sun.json'
+import solarSurface from './solar-surface.frag.glsl?raw'
 import dwarf from './dwarf.frag.glsl?raw'
 import giant from './giant.frag.glsl?raw'
 import cloudDeck from './venus.frag.glsl?raw'
@@ -40,7 +42,7 @@ import rocky from './rocky.frag.glsl?raw'
 
 type Cue = { cue: string; text: string }
 type Surface = {
-  dayMap: string
+  dayMap?: string
   terrain?: string
   nightMap?: string
   clouds?: string
@@ -61,7 +63,7 @@ type Planet = {
   icons: IconNode[]
   hunt: string
   shader: string
-  atmosphere: 'blue' | 'dusty' | 'airless' | 'golden'
+  atmosphere: 'blue' | 'dusty' | 'airless' | 'golden' | 'corona'
   maps: Surface
   rings?: { inner: number; outer: number }
   // Relative globe size at arrival. Reserve room for prominent rings.
@@ -124,7 +126,30 @@ function ringView(round: boolean): Target {
   }
 }
 
+// Illustrative active regions, fixed to the same rotating surface in both views.
+export const sunspots = [
+  new Vector3(-0.58, 0.21, 0.79).normalize(),
+  new Vector3(0.81, -0.32, 0.49).normalize(),
+  new Vector3(0.12, 0.3, -0.95).normalize(),
+]
+
 export const planets = {
+  sun: {
+    content: sun,
+    icons: [Sun, Earth, RotateCcw],
+    hunt: 'Find spots',
+    shader: solarSurface,
+    atmosphere: 'corona',
+    maps: {},
+    tiltDirection: 1,
+    yaw: 0,
+    eye: new Vector3(0, 0, 1),
+    spin: 0.025,
+    discovery: () => (_light: Vector3, eye: Vector3, guide: boolean) => {
+      const closest = sunspots.reduce((best, site) => (site.dot(eye) > best.dot(eye) ? site : best))
+      return guide || closest.dot(eye) > 0.93 ? closest : undefined
+    },
+  },
   mercury: {
     content: mercury,
     icons: [Ruler, Orbit, CircleDot],

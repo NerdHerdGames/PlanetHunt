@@ -256,7 +256,7 @@ export async function createWorld(
   }
   function move(event: PointerEvent) {
     if (pointer !== event.pointerId) return
-    system.root.rotation.y += ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
+    system.orbits.rotation.y += ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
     previousX = event.clientX
     onDrag()
   }
@@ -347,11 +347,12 @@ export async function createWorld(
     offset.value.y -= frame.skyTurn * 0.24
     if (system.root.visible) {
       sunScreen.value.set(0, 0, 0)
-      system.draw(frame.reveal, frame.lines, renderer.getPixelRatio())
+      system.draw(frame.reveal, frame.lines, renderer.getPixelRatio(), reduced.matches ? 0 : now)
       renderer.render(scene, system.camera)
       return
     }
-    sky.orbitSun(camera, sun, 1 - frame.departure)
+    if (active?.id === 'sun') sunScreen.value.set(0, 0, 0)
+    else sky.orbitSun(camera, sun, 1 - frame.departure)
     if (progress > 0) {
       transport.copy(camera)
       transport.position.multiplyScalar(1 + frame.departure * 2 + frame.departure ** 4 * 180)

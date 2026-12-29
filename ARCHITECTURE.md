@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2D in progress. All 13 worlds are playable. The five dwarf planets are ready for manual review.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Sun refinement and the final map review remain.
+**Status — Phase 2D implemented.** The Sol map has 14 playable destinations including the Sun. See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open.
 
 ## Phase 1 · Explore Earth
 
@@ -52,7 +52,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 **Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a ten-second flight between planets. Reduced motion uses a dissolve. Mercury adds a crater-ray discovery. Venus uses the viewing angle to teach crescent phases. Jupiter and Neptune have storm discoveries, while Saturn and Uranus use ring viewing angles.
 
-**Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
+**Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Enable visits to the Sun, all eight planets and five dwarf planets. Keep moons, other stars and the Milky Way map for later phases.
 
 ### 2A · Sol view and quick pullback
 
@@ -106,10 +106,14 @@ Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-syste
 | 1 | Mercury and Venus (complete) | Airless rocky terrain and a cloud-covered planet can use the same orbit experience. |
 | 2 | Jupiter, Saturn (complete) | Gas bands, distinctive storms, rings, ring shadows and wider arrival framing work in orbit and flybys. |
 | 3 | Uranus, Neptune (complete) | Extreme tilt, subtle rings and distinct ice giant colors remain readable on small screens. |
-| 4 | Ceres, Pluto, Haumea, Makemake, Eris (awaiting review) | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |
-| 5 | Sun and final map pass | Tune the luminous disk, corona, distant glare and lighting across views. Keep the Sun visible in the overview and when flight geometry permits. Check all 13 destination markers together. |
+| 4 | Ceres, Pluto, Haumea, Makemake, Eris (implemented) | Belt and distant destinations remain easy to tap. Haumea has an elongated body and a circular ring. Illustrated surfaces carry a visible label. |
+| 5 | Sun and final map pass (implemented) | The Sun turns with the map and has a gold target, close-up orbit and sunspot discovery. Planet lighting follows the Sun and orbit lines stay behind the worlds. |
 
-**Review 2D** — Each of 13 worlds opens from the map and returns to it. Validate all 156 directed routes in data and sample short, long, ringed and dwarf-planet trips visually. Confirm every destination has working captions, discovery, help and reset. Check that every spoken cue has a recording or a matching queue entry. Verify the child can find Earth from any world without reading.
+The map has a fixed center and a separate rotating group for the worlds, asteroid belt and paths. Flight routes use the group’s current orientation. The Sun’s sphere turns with the same drag angle about a tilted axis relative to the camera. Its glow faces the camera, and its size leaves room for Mercury. Reduced motion stops idle rotation and keeps manual turns.
+
+The Sun is a star at the origin. Both views use the same procedural shader and three illustrative sunspot groups. The low profile omits the finest granulation. On approach, the distant glow fades into the full surface. Solar orbit and departure hide the background Sun to avoid a duplicate.
+
+**Review 2D** — Each of 14 destinations opens from the map and returns to it. Validate all 182 directed routes in data and sample short, long, ringed, solar and dwarf-planet trips visually. Confirm every destination has working captions, discovery, help and reset. Check that every spoken cue has a recording or a matching queue entry. Verify the child can find Earth from any world without reading.
 
 ### Release checks for every step
 

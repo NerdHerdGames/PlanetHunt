@@ -7,6 +7,49 @@ import process from 'node:process'
 import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
 import { verifyFlights } from './flights.mjs'
 
+// A rotating plane used to go edge-on, then vanish for half a turn. Sample
+// the rendered light across the disk, including after a half turn.
+async function verifyMapSun(page) {
+  const { width, height } = page.viewportSize()
+  const centerY = Math.round(height * (width < height ? 0.56 : 0.523))
+  const earth = () => page.locator('#earth').boundingBox()
+  const initial = await earth()
+  let previous
+  for (let i = 1; i <= 4; i++) {
+    await page.mouse.move(9, height * 0.35)
+    await page.mouse.down()
+    await page.mouse.move(9 + width / 2, height * 0.35)
+    await page.mouse.up()
+    const png = await page.screenshot({
+      clip: { x: width / 2 - 10, y: centerY - 10, width: 20, height: 20 },
+    })
+    const { lit, green } = await page.evaluate(
+      async (src) => {
+        const image = document.createElement('img')
+        image.src = src
+        await image.decode()
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        const data = ctx.getImageData(0, 0, 20, 20).data
+        let count = 0
+        for (let j = 0; j < data.length; j += 4)
+          if (data[j] > 220 && data[j + 1] > 95 && data[j + 2] < 235) count++
+        return { lit: count, green: Array.from(data.filter((_, i) => i % 4 === 1)) }
+      },
+      'data:image/png;base64,' + png.toString('base64'),
+    )
+    assert.ok(lit > 265, `Sun missing or squashed at ${i * 90} degrees: ${lit} warm pixels`)
+    if (previous) {
+      const change = green.reduce((sum, g, j) => sum + Math.abs(g - previous[j]), 0) / green.length
+      assert.ok(change > 10, `Sun surface did not turn at ${i * 90} degrees: ${change}`)
+    }
+    previous = green
+    const current = await earth()
+    const moved = Math.hypot(initial.x - current.x, initial.y - current.y)
+    assert.ok(i === 4 ? moved < 2 : moved > 20, 'Map must actually turn around the Sun')
+  }
+}
+
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
 const errors = []
@@ -57,7 +100,7 @@ try {
     await at('system')
     assert.equal(await page.isVisible('#back'), false)
     assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
-    assert.equal(await page.locator('#map button.destination').count(), 13)
+    assert.equal(await page.locator('#map button.destination').count(), 14)
     assert.equal(await page.locator('#map .destination.dwarf').count(), 5)
     for (const button of await page.locator('#map button.destination').all()) {
       const rect = await button.boundingBox()
@@ -78,6 +121,7 @@ try {
     const marsBox = await page.locator('#mars').boundingBox()
     assert.ok(marsBox.width >= 56 && marsBox.height >= 56)
     await shot('landing')
+    await verifyMapSun(page)
     assert.ok(!downloads.some((name) => /^[12]k_(?!stars_milky_way)/.test(name)))
     await tap('earth')
     await at('orbit')
@@ -337,6 +381,7 @@ try {
       ['haumea', 0.23, -0.06],
       ['makemake', -0.21, 0],
       ['eris', 0.31, 0.09],
+      ['sun', 0.18, 0.04],
     ]) {
       await tap('sol')
       await at('system')
@@ -347,9 +392,9 @@ try {
       await shot(id)
       assert.equal(
         await page.isVisible('#worldKind'),
-        ['ceres', 'pluto', 'haumea', 'makemake', 'eris'].includes(id),
+        ['ceres', 'pluto', 'haumea', 'makemake', 'eris', 'sun'].includes(id),
       )
-      if (['haumea', 'makemake', 'eris'].includes(id))
+      if (['haumea', 'makemake', 'eris', 'sun'].includes(id))
         assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
       const checkLine = async (suffix) => {
         const cue = queue.find((line) => line.cue === id + '-' + suffix)

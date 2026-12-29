@@ -151,6 +151,7 @@ export async function verifyFlights(browser, url, low) {
     'haumea',
     'makemake',
     'eris',
+    'sun',
     'earth',
   ]) {
     await click('sol')
@@ -161,7 +162,8 @@ export async function verifyFlights(browser, url, low) {
     await advanceFlight(1600)
     await advanceFlight(1050)
     await advanceFlight(1400)
-    if (id === 'saturn' || id === 'uranus' || id === 'haumea') await snap(id + '-approach')
+    if (id === 'saturn' || id === 'uranus' || id === 'haumea' || id === 'sun')
+      await snap(id + '-approach')
     for (let step = 0; step < 6 && (await page.isVisible('#skip')); step++) await advanceFlight(950)
     await at('orbit')
     assert.equal((await page.textContent('#title')).toLowerCase(), id)

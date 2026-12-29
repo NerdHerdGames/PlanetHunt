@@ -3,7 +3,7 @@ import { isPlanet, type PlanetId } from './planets'
 export type MapBody = {
   id: string
   name: string
-  kind: 'planet' | 'dwarf'
+  kind: 'planet' | 'dwarf' | 'star'
   band: number
   degrees: number
   radius: number
@@ -31,7 +31,9 @@ function body(
   }
 }
 
+const sun = body('Sun', 0, 0, 7.25, '#ffbc48', 'star')
 export const sol = [
+  sun,
   body('Mercury', 27, 50, 2.1, '#d2bcb0'),
   body('Venus', 34, 274, 2.6, '#ffc57d'),
   body('Earth', 41, 165, 3.9, '#348eff'),
@@ -60,7 +62,13 @@ export function mapLayout(width: number, height: number) {
   const tilt = Math.asin(
     Math.min(0.9999, Math.max(0.1, (tall ? horizontal : vertical / 116) / size)),
   )
-  return { size, tilt, tall, center: portrait ? 0.56 : 0.523 }
+  // Leave room for Mercury's touch ring along the short axis of its orbit.
+  const nearest =
+    Math.min(...sol.filter((body) => body.kind !== 'star').map((body) => body.band)) *
+    size *
+    Math.sin(tilt)
+  const sunRadius = Math.max(10, Math.min(sun.radius * size, nearest - 27))
+  return { size, tilt, tall, sunRadius, sunRing: sunRadius + 5, center: portrait ? 0.56 : 0.523 }
 }
 export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound' | 'flight'
 

@@ -233,6 +233,17 @@ footer {
     0 0 12px #a97eff,
     inset 0 0 9px #906eff95;
 }
+.star .target {
+  border-color: #ffe6a5;
+  box-shadow:
+    0 0 10px #ff9227,
+    inset 0 0 7px #ffb938;
+}
+.star .tag {
+  background: #381b0bf5;
+  color: #ffedc0;
+  border-color: #ffc86a;
+}
 .dwarf .tag {
   background: #221942f2;
   color: #f3eaff;

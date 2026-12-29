@@ -36,9 +36,9 @@ void main(){
        albedo*=.76+.34*noise(n.xy*7.)+.17*noise(n.xy*24.);
     }
     float lambert=dot(lightDir,n);
-    float fill=style==1?.62:.32;
-    vec3 c=albedo*(fill+(1.08-fill)*sqrt(max(lambert,0.)))+vec3(.012,.02,.052);
-    c+=rim*(base*(style==1?.82:.32));
+    float fill=style==1?.5:.32;
+    vec3 c=albedo*(fill+(1.14-fill)*sqrt(max(lambert,0.)))+vec3(.012,.02,.052);
+    c+=rim*(base*(style==1?.56:.32)+vec3(.52,.34,.16)*smoothstep(-.3,.65,lambert));
     vec3 point=mix(base,vec3(1.),.52)*(.7+.5*n.z);
     gl_FragColor=vec4(mix(c,point,pointMix),fade);
 }

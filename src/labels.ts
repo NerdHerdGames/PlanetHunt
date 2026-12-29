@@ -11,7 +11,6 @@ export function mapLabels(markers: Marker[], width: number, height: number, cent
     w: radius,
     h: radius,
   }))
-  occupied.push({ x: width / 2, y: center, w: 20, h: 20 })
   const top =
     width / height <= 0.9
       ? 0.18 * height + font * 1.9
@@ -39,6 +38,13 @@ export function mapLabels(markers: Marker[], width: number, height: number, cent
         [0.5, -0.5, 1, -1].flatMap((t) => [
           [t * w, sign * dy],
           [sign * dx, t * dy],
+        ]),
+      ),
+      // On narrow screens try a tighter gap before accepting overlap.
+      ...[1, -1].flatMap((sign) =>
+        [0, 0.5, -0.5, 1, -1].flatMap((t) => [
+          [w * t, sign * (radius + h + 2)],
+          [sign * (radius + w + 2), t * dy],
         ]),
       ),
     ]) {

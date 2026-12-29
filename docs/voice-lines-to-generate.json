@@ -400,6 +400,46 @@
     "output": "public/voice/saturn-found.wav"
   },
   {
+    "planet": "Sun",
+    "cue": "sun-star",
+    "text": "The Sun is a star! Its gravity keeps Earth and all the other planets moving around it.",
+    "source": "src/sun.json",
+    "field": "facts[0].text",
+    "output": "public/voice/sun-star.wav"
+  },
+  {
+    "planet": "Sun",
+    "cue": "sun-size",
+    "text": "The Sun is so big that more than a million Earths could fit inside it!",
+    "source": "src/sun.json",
+    "field": "facts[1].text",
+    "output": "public/voice/sun-size.wav"
+  },
+  {
+    "planet": "Sun",
+    "cue": "sun-spin",
+    "text": "The Sun spins too! Its middle takes about 25 Earth days to turn all the way around.",
+    "source": "src/sun.json",
+    "field": "facts[2].text",
+    "output": "public/voice/sun-spin.wav"
+  },
+  {
+    "planet": "Sun",
+    "cue": "sun-find",
+    "text": "Can you find the dark sunspots? Turn our pretend Sun to bring a spot to the middle.",
+    "source": "src/sun.json",
+    "field": "challenge.text",
+    "output": "public/voice/sun-find.wav"
+  },
+  {
+    "planet": "Sun",
+    "cue": "sun-found",
+    "text": "You found a sunspot! It looks darker because it’s a little cooler than the bright parts around it.",
+    "source": "src/sun.json",
+    "field": "success.text",
+    "output": "public/voice/sun-found.wav"
+  },
+  {
     "planet": "Uranus",
     "cue": "uranus-tilt",
     "text": "Uranus spins on its side, like a ball rolling along the floor!",
