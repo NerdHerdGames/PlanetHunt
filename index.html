@@ -9,14 +9,16 @@
     <title>Earth • PlanetHunt</title>
   </head>
   <body>
-    <main>
+    <main data-view="earth">
       <canvas
         id="space"
         aria-label="Earth. Drag to spin, or use the arrow keys."
         tabindex="0"
       ></canvas>
+      <div id="veil"></div>
       <header>
-        <div class="brand"><img width="58" src="/planet.svg" alt="" />Planet<span>Hunt</span></div>
+        <button id="sol"><img width="48" src="/planet.svg" alt="" />Sol System</button>
+        <button id="back" hidden><i data-lucide="arrow-left"></i>Back</button>
         <div class="tools">
           <button id="sound" aria-label="Mute narration" title="Mute narration">
             <i data-lucide="volume-2"></i>
@@ -26,7 +28,14 @@
           </button>
         </div>
       </header>
-      <h1><b></b>Earth<b></b></h1>
+      <h1><b></b><span id="title">Earth</span><b></b></h1>
+      <section id="map" aria-label="Sol System" hidden>
+        <button id="earth" aria-label="Earth, current location. Return to orbit">
+          <span class="target"></span><span class="tag">Earth</span>
+        </button>
+        <div id="mapGuide"><i data-lucide="move-horizontal"></i> Drag to spin</div>
+        <small>Distances simplified</small>
+      </section>
       <aside aria-label="View controls">
         <button id="closer" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
         <button id="farther" aria-label="Zoom out" title="Zoom out">

@@ -33,6 +33,7 @@ try {
       globalThis.played = []
       const play = HTMLMediaElement.prototype.play
       HTMLMediaElement.prototype.play = function () {
+        globalThis.narration = this
         this.onplaying = () => globalThis.played.push(this.src.split('/').pop())
         return play.call(this)
       }
@@ -89,6 +90,73 @@ try {
     await touch('touchMove', [width * 0.32, width * 0.68])
     await touch('touchEnd', [])
     assert.equal(await page.isVisible('#message'), false)
+    await tap('reset')
+    const at = (view) => page.waitForSelector('main[data-view="' + view + '"]')
+    await tap('facts')
+    await page.waitForFunction(() => !globalThis.narration.paused)
+    await tap('sol')
+    await page.evaluate(() => document.querySelector('#sol').click())
+    await at('system')
+    assert.ok(await page.evaluate(() => globalThis.narration.paused))
+    assert.equal(await page.isVisible('#message'), false)
+    assert.equal(await page.locator('#map button').count(), 1)
+    await page.waitForTimeout(350)
+    await shot('sol')
+    const marker = () => page.locator('#earth').boundingBox()
+    const first = await marker()
+    assert.ok(first.width >= 56 && first.height >= 56)
+    const overEarth = { x: first.x + first.width / 2, y: first.y + 20, id: 0 }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [overEarth] })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ ...overEarth, x: overEarth.x + 120 }],
+    })
+    await touch('touchEnd', [])
+    assert.equal(await page.getAttribute('main', 'data-view'), 'system')
+    await touch('touchStart', [width * 0.7])
+    await touch('touchMove', [width * 0.39])
+    await touch('touchEnd', [])
+    const moved = await marker()
+    assert.ok(Math.hypot(first.x - moved.x, first.y - moved.y) > 20)
+    await page.locator('#earth .tag').tap()
+    await at('earth')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await tap('sound')
+    // Compare the rendered globe before and after Back at each zoom limit.
+    const sample = async () => {
+      const png = await page.screenshot()
+      return page.evaluate(
+        async (src) => {
+          const img = document.createElement('img')
+          img.src = src
+          await img.decode()
+          const ctx = document.createElement('canvas').getContext('2d')
+          ctx.drawImage(img, 0, 0, 64, 64)
+          return Array.from(ctx.getImageData(16, 16, 32, 32).data)
+        },
+        'data:image/png;base64,' + png.toString('base64'),
+      )
+    }
+    for (const key of ['closer', 'farther']) {
+      await page.evaluate((id) => {
+        for (let i = 0; i < 7; i++) document.getElementById(id).click()
+      }, key)
+      await touch('touchStart', [width * 0.8])
+      await touch('touchMove', [width * 0.8 - height * 0.34])
+      await touch('touchEnd', [])
+      await page.waitForTimeout(800)
+      const before = await sample()
+      await tap('sol')
+      await at('system')
+      await tap('back')
+      await at('earth')
+      await page.waitForTimeout(400)
+      const after = await sample()
+      const mean = before.reduce((sum, c, i) => sum + Math.abs(c - after[i]), 0) / before.length
+      assert.ok(mean < 4, 'Earth view changed during map visit by ' + mean)
+      assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Unmute narration')
+    }
+    await tap('sound')
     await tap('reset')
     if (!low) {
       await page.setViewportSize({ width: 800, height: 480 })

@@ -19,19 +19,32 @@ import {
   Stars,
   CircleCheck,
   Hand,
+  ArrowLeft,
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
 import earth from './earth.json'
 import { factIndex } from './logic'
 import { Narrator } from './narration'
+import type { View } from './sol'
 
 const el = (id: string) => document.getElementById(id)!
 const canvas = el('space') as HTMLCanvasElement
 const loading = el('loading')
 const voice = new Narrator()
 createIcons({
-  icons: { Volume2, Maximize, Plus, Minus, RotateCcw, AudioLines, Search, MoveHorizontal, X },
+  icons: {
+    Volume2,
+    Maximize,
+    Plus,
+    Minus,
+    RotateCcw,
+    AudioLines,
+    Search,
+    MoveHorizontal,
+    X,
+    ArrowLeft,
+  },
 })
 function setIcon(id: string, icon: IconNode, label: string) {
   const button = el(id)
@@ -46,10 +59,46 @@ function failure(message: string) {
   retry.onclick = () => location.reload()
   loading.replaceChildren(message, retry)
 }
+// A browser can swallow the first synthetic click after a quick touch drag.
+// Keep native click handling for keyboard, mouse and assistive technology.
+function enableTouchButtons() {
+  for (const button of document.querySelectorAll('button')) {
+    let press: PointerEvent | undefined
+    button.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return
+      press = event
+      button.setPointerCapture(event.pointerId)
+    })
+    button.addEventListener('pointermove', (event) => {
+      if (
+        press?.pointerId === event.pointerId &&
+        Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) > 14
+      )
+        press = undefined
+    })
+    button.addEventListener('pointercancel', () => {
+      press = undefined
+    })
+    button.addEventListener('pointerup', (event) => {
+      if (press?.pointerId !== event.pointerId) return
+      press = undefined
+      button.click()
+    })
+    button.addEventListener(
+      'click',
+      (event) => {
+        if (event instanceof PointerEvent && event.pointerType === 'touch')
+          event.stopImmediatePropagation()
+      },
+      true,
+    )
+  }
+}
 async function launch() {
   let index = -1
   let state: 'idle' | 'fact' | 'search' | 'won' = 'idle'
-  const hideGuide = () => el('guide').classList.add('done')
+  let view: View = 'earth'
+  const hideGuide = () => el(view === 'system' ? 'mapGuide' : 'guide').classList.add('done')
   function tell(line: { cue: string; text: string }, icon: IconNode) {
     el('message').hidden = false
     el('guide').hidden = true
@@ -73,7 +122,35 @@ async function launch() {
     failure('Restoring Earth…')
   })
   canvas.addEventListener('webglcontextrestored', () => location.reload())
-  const world = await createWorld(canvas, el('message'), hideGuide, celebrate)
+  const world = await createWorld(
+    canvas,
+    el('message'),
+    hideGuide,
+    celebrate,
+    el('earth'),
+    (next) => {
+      view = next
+      const inOrbit = view === 'earth',
+        inSystem = view === 'system'
+      document.querySelector('main')!.dataset.view = view
+      el('sol').hidden = !inOrbit
+      el('back').hidden = el('map').hidden = !inSystem
+      document.querySelector('aside')!.inert = document.querySelector('footer')!.inert = !inOrbit
+      if (inSystem || inOrbit) {
+        const title = inSystem ? 'Sol System' : 'Earth'
+        el('title').textContent = title
+        document.title = title + ' • PlanetHunt'
+        canvas.setAttribute(
+          'aria-label',
+          inSystem
+            ? 'Sol System. Drag to spin. Select Earth to return.'
+            : 'Earth. Drag to spin, or use the arrow keys.',
+        )
+        if (inSystem) el('mapGuide').classList.remove('done')
+      }
+    },
+  )
+  enableTouchButtons()
   loading.hidden = true
   function dismiss() {
     world.stopSearch()
@@ -84,6 +161,14 @@ async function launch() {
     huntLabel('Find lights', Search)
   }
   el('dismiss').onclick = dismiss
+  el('sol').onclick = () => {
+    if (view !== 'earth') return
+    dismiss()
+    world.navigate()
+  }
+  el('earth').onclick = el('back').onclick = () => {
+    if (view === 'system') world.navigate()
+  }
   el('facts').onclick = () => {
     const replay = state === 'fact' && !!voice.playing
     dismiss()
@@ -143,6 +228,10 @@ async function launch() {
   }
   document.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (view !== 'earth') {
+      if (view === 'system' && e.key === 'Escape') world.navigate()
+      return
+    }
     switch (e.key) {
       case 'ArrowLeft':
         world.nudge(-0.2, 0)

@@ -20,6 +20,8 @@ import atmosphere from './glow.frag.glsl?raw'
 import earth from './earth.json'
 import { citySamples, findLights, framing, zoom } from './logic'
 import { makeSky } from './sky'
+import { makeSystem } from './system'
+import { navigationFrame, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
@@ -55,6 +57,8 @@ export async function createWorld(
   caption: HTMLElement,
   onDrag: () => void,
   onSuccess: () => void,
+  marker: HTMLElement,
+  onView: (view: View) => void,
 ) {
   const context = canvas.getContext('webgl2', {
     alpha: false,
@@ -115,6 +119,14 @@ export async function createWorld(
     }),
   )
   scene.add(sky.sky, sky.stars, globe, glow)
+  const system = makeSystem(scene, day, clouds, low, marker)
+  const transport = camera.clone()
+  const veil = document.getElementById('veil')!
+  let view: View = 'earth'
+  let elapsed = 0
+  let dissolve = false
+  let pointer: number | undefined
+  let previousX = 0
   const stats = document.querySelector<HTMLOutputElement>('#stats')!
   stats.hidden = !params.has('debug')
   let pixelRatio = low ? Math.min(1, devicePixelRatio) : Math.min(1.6, devicePixelRatio)
@@ -143,6 +155,7 @@ export async function createWorld(
     rig.maxDistance = distance(zoom(0))
     const ratio = Math.min(pixelRatio, Math.sqrt((low ? 1000000 : 2400000) / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
+    system.resize(width, height)
     sky.uniforms.scale.value.set(width, height).divideScalar(Math.max(height, width / 2.4))
   }
   const observer = new ResizeObserver(resize)
@@ -211,6 +224,97 @@ export async function createWorld(
     goalZoom = 1
   }
   const searchOrigin = new Vector3()
+  function navigate() {
+    if (view !== 'earth' && view !== 'system') return
+    const leaving = view === 'earth'
+    if (leaving) {
+      // Drain control inertia without moving the saved eye. The transport camera
+      // handles the pullback while the orbit rig and the globe are frozen.
+      const eye = camera.position.clone()
+      clearInertia()
+      camera.position.copy(eye)
+      rig.update()
+      motion = undefined
+      goalZoom = undefined
+      dragging = false
+    }
+    pointer = undefined
+    rig.enabled = false
+    dissolve = reduced.matches
+    elapsed = 0
+    view = leaving ? 'outbound' : 'inbound'
+    onView(view)
+  }
+  function down(event: PointerEvent) {
+    if (view !== 'system' || pointer !== undefined) return
+    canvas.setPointerCapture(event.pointerId)
+    pointer = event.pointerId
+    previousX = event.clientX
+  }
+  function move(event: PointerEvent) {
+    if (pointer !== event.pointerId) return
+    system.root.rotation.y += ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
+    previousX = event.clientX
+    onDrag()
+  }
+  function release(event: PointerEvent) {
+    if (pointer === event.pointerId) pointer = undefined
+  }
+  canvas.addEventListener('pointerdown', down)
+  canvas.addEventListener('pointermove', move)
+  canvas.addEventListener('lostpointercapture', release)
+
+  function drawView(now: number) {
+    const { scale, offset, sunScreen, overview } = sky.uniforms
+    let progress = 0
+    if (view !== 'earth') {
+      const outbound = view === 'outbound'
+      const duration = dissolve ? 300 : outbound ? 2000 : 1450
+      if (view !== 'system' && elapsed >= duration) {
+        view = outbound ? 'system' : 'earth'
+        rig.enabled = !outbound
+        lastInput = now
+        onView(view)
+      }
+      progress =
+        view === 'system'
+          ? 1
+          : view === 'earth'
+            ? 0
+            : outbound
+              ? elapsed / duration
+              : 1 - elapsed / duration
+    }
+    const frame = navigationFrame(progress, dissolve)
+    system.root.visible = progress >= 0.5
+    globe.visible = glow.visible = progress < 0.5 && frame.departure < 1
+    if (dissolve) veil.style.opacity = String(frame.cover)
+    overview.value = dissolve ? Number(system.root.visible) : frame.skyTurn
+    offset.value
+      .set(camera.position.x, camera.position.y)
+      .multiplyScalar((0.1 * (1 - overview.value)) / camera.position.length())
+    offset.value.x += frame.skyTurn * 0.42
+    offset.value.y -= frame.skyTurn * 0.24
+    if (system.root.visible) {
+      sunScreen.value.set(0, 0, 0)
+      system.draw(frame.reveal, frame.lines, renderer.getPixelRatio())
+      renderer.render(scene, system.camera)
+      return
+    }
+    const disk = sunScreen.value.copy(sun).multiplyScalar(48).project(camera)
+    disk.set(
+      disk.x * 0.5 * scale.value.x,
+      disk.y * 0.5 * scale.value.y,
+      Number(disk.z < 1 && disk.z > 0) * (1 - frame.departure),
+    )
+    if (progress > 0) {
+      transport.copy(camera)
+      transport.position.multiplyScalar(1 + frame.departure * 2 + frame.departure ** 4 * 180)
+      transport.far = 4000
+      transport.updateProjectionMatrix()
+      renderer.render(scene, transport)
+    } else renderer.render(scene, camera)
+  }
   let last = 0,
     start = 0,
     frames = 0,
@@ -218,9 +322,16 @@ export async function createWorld(
     worst = 0
   function render(now: number) {
     if (document.hidden || context!.isContextLost()) return
-    const dt = Math.min((now - last) / 1000, 0.05)
+    const delta = last ? now - last : 0
+    const dt = Math.min(delta / 1000, 0.05)
     if (last) worst = Math.max(worst, now - last)
     last = now
+    if (view === 'earth') updateOrbit(now, dt)
+    else elapsed += delta
+    drawView(now)
+    measure(now)
+  }
+  function updateOrbit(now: number, dt: number) {
     const smooth = reduced.matches ? 1 : 1 - Math.exp(-dt * 6)
     if (
       !dragging &&
@@ -267,18 +378,8 @@ export async function createWorld(
       }
     }
     uniforms.celebration.value = Math.max(0, 1 - (now - successTime) / 4500)
-    const { scale, offset, sunScreen } = sky.uniforms
-    offset.value
-      .set(camera.position.x, camera.position.y)
-      .divideScalar(camera.position.length())
-      .multiplyScalar(0.1)
-    const disk = sunScreen.value.copy(sun).multiplyScalar(48).project(camera)
-    disk.set(
-      disk.x * 0.5 * scale.value.x,
-      disk.y * 0.5 * scale.value.y,
-      Number(disk.z < 1 && disk.z > 0),
-    )
-    renderer.render(scene, camera)
+  }
+  function measure(now: number) {
     frames++
     if (now - start > 2000) {
       const fps = (frames * 1000) / (now - start)
@@ -311,6 +412,7 @@ export async function createWorld(
   document.addEventListener('visibilitychange', resume)
   renderer.setAnimationLoop(render)
   return {
+    navigate,
     reset,
     nudge,
     zoomBy,
@@ -328,6 +430,10 @@ export async function createWorld(
     },
     dispose() {
       document.removeEventListener('visibilitychange', resume)
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('lostpointercapture', release)
+      system.dispose()
       observer.disconnect()
       rig.dispose()
       renderer.setAnimationLoop(null)

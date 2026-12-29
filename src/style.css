@@ -54,7 +54,7 @@ button,
 }
 header,
 .tools,
-.brand,
+#mapGuide,
 aside,
 footer,
 .actions,
@@ -75,20 +75,139 @@ header {
   right: max(var(--edge), env(safe-area-inset-right));
   justify-content: space-between;
 }
-.brand {
-  font-size: clamp(23px, 3.6vmin, 39px);
+#sol,
+#back {
+  font-size: clamp(17px, 2.75vmin, 28px);
   font-weight: 1000;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   text-shadow: 0 3px 6px #080b28;
+  width: auto;
+  padding: 0 0.95em 0 0.48em;
+  border-radius: 99px;
+  gap: 0.36em;
 }
-.brand img {
-  width: 1.9em;
-  margin-right: 0.24em;
+#sol img {
+  width: calc(var(--size) * 0.82);
 }
-.brand span {
-  color: #ffcf58;
+#back svg {
+  width: 1.45em;
+  color: #ffda78;
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #101938;
+}
+main:not([data-view='earth']) :is(aside, footer),
+main:is([data-view='outbound'], [data-view='inbound']) h1 {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.13s,
+    visibility 0s 0.13s;
+}
+main:not([data-view='earth']) :is(aside, footer) * {
+  pointer-events: none;
+}
+main:is([data-view='outbound'], [data-view='inbound']) #space {
+  cursor: default;
+}
+h1,
+aside,
+footer {
+  transition: opacity 0.2s;
+}
+#map {
+  position: absolute;
+  inset: 0;
+  animation: appear 0.26s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#earth {
+  position: absolute;
+  translate: -50% calc(var(--diameter) / -2);
+  flex-direction: column;
+  gap: 5px;
+  touch-action: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  width: max-content;
+  min-width: 72px;
+  height: auto;
+  border-radius: 16px;
+}
+.target {
+  width: var(--diameter);
+  height: var(--diameter);
+  border: 2px solid #aeffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 12px #35d9ff,
+    inset 0 0 9px #37e7ff95;
+  position: relative;
+}
+.target::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  translate: -50% 0;
+  width: 16px;
+  height: 11px;
+  background: #ffda68;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.tag {
+  font-weight: 1000;
+  font-size: clamp(16px, 2.6vmin, 26px);
+  background: #0b1b3aeb;
+  color: #e5fdff;
+  padding: 1px 12px;
+  border-radius: 18px;
+  border: 1px solid #75dbff99;
+}
+#mapGuide,
+#map small {
+  position: absolute;
+  bottom: var(--bottom);
+  text-shadow: 0 1px 6px black;
+  color: #dce5ff;
+}
+#mapGuide {
+  font-weight: 800;
+  font-size: clamp(16px, 2.25vmin, 24px);
+  gap: 9px;
+  left: 50%;
+  translate: -50%;
+}
+#mapGuide.done {
+  opacity: 0;
+}
+#map small {
+  right: var(--edge);
+  font-weight: 700;
+  opacity: 0.78;
+}
+#earth.above {
+  translate: -50% calc(-100% + var(--diameter) / 2);
+  flex-direction: column-reverse;
+}
+#earth.above .target::before {
+  top: auto;
+  bottom: -14px;
+  rotate: 180deg;
 }
 h1 {
+  white-space: nowrap;
   position: absolute;
   top: calc(max(var(--edge), env(safe-area-inset-top)) + var(--size) / 2);
   left: 50%;
@@ -311,12 +430,21 @@ footer {
   }
 }
 @media (max-width: 600px) {
+  h1 {
+    font-size: clamp(26px, 8.4vw, 44px);
+  }
   :root {
     --edge: 12px;
     --bottom: max(20px, env(safe-area-inset-bottom));
   }
-  .brand {
-    font-size: 20px;
+  #map small {
+    right: 50%;
+    translate: 50%;
+    bottom: 4px;
+    font-size: 11px;
+  }
+  #mapGuide {
+    bottom: 24px;
   }
   .actions button {
     width: 45%;
@@ -340,8 +468,8 @@ footer {
   #guide {
     display: none;
   }
-  .brand {
-    font-size: 18px;
+  #sol img {
+    width: 36px;
   }
   aside {
     gap: 4px;
@@ -357,8 +485,22 @@ footer {
     max-width: 75%;
   }
 }
+@media (max-width: 550px) and (orientation: landscape) {
+  #sol,
+  #back {
+    font-size: 14px;
+    padding: 0 6px;
+  }
+  #sol img {
+    width: 29px;
+  }
+  h1 {
+    font-size: clamp(16px, 4vw, 24px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation: none !important;
     transition: none !important;
   }
 }

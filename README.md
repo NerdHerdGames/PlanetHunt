@@ -1,6 +1,6 @@
 # PlanetHunt • Explore Earth
 
-A local Three.js planet viewer with a rotating Earth, drifting clouds, night lights, three narrated facts and a guided search. Phase 1 opens on Earth. The [architecture plan](ARCHITECTURE.md) covers later destinations.
+PlanetHunt opens in Earth orbit. Explore the globe, listen to three facts, find city lights and pull back to a 3D map of our Solar System. The [architecture plan](ARCHITECTURE.md) covers later destinations.
 
 ## Start on this PC
 
@@ -29,6 +29,8 @@ All play assets are served locally. No account, external CDN or runtime internet
 
 ## Play
 
+- Tap **Sol System** in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the highlighted Earth, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
+- The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Only Earth is visitable in Phase 2A. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
 - Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
 - Tap **Earth facts**. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
 - Tap **Find lights** and bring some golden lights toward the middle of Earth. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
@@ -44,7 +46,7 @@ All play assets are served locally. No account, external CDN or runtime internet
 | `npm run smoke` | Exercise the latest build in installed Chrome with Playwright and software WebGL. Build first. Screenshots go to .local. |
 | `npm run format` | Run Prettier |
 
-The smoke test uses touch emulation and checks both texture sets, the five recordings, assisted and unassisted discovery, reset, pinch, and context recovery. It checks for unexpected off-origin requests. It cannot establish real mobile GPU performance.
+The smoke test uses touch emulation and checks both texture sets, the five recordings, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks for unexpected off-origin requests. It cannot establish real mobile GPU performance.
 
 ### On-device checklist
 
@@ -59,6 +61,7 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 
 ## Source map
 
+- `src/sol.ts` defines the display catalog, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions the Earth control.
 - `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, Earth and atmosphere.
 - `src/logic.ts` maps bright pixels in the night texture to globe coordinates. Discovery checks the camera and Sun directions in that same coordinate space.
 - `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json` resolves to `public/voice/<cue>.wav`.

@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 1 implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. The two-system prototype below is future work.
+**Status — Phase 2A implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Mars and interplanetary travel are future work.
 
 ## Phase 1 · Explore Earth
 
@@ -50,11 +50,13 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ## Phase 2 · Explore the Sol System
 
-**Planning status** — Proposed work in four independently playable steps. Finish and review each step before starting the next. The first complete trip is Earth → Sol map → Mars → Sol map → Earth.
+**Planning status** — The map and Earth round trip are available for review. Steps 2B–2D remain planned. The first complete interplanetary trip will be Earth → Sol map → Mars → Sol map → Earth.
 
 **Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
 ### 2A · Sol view and quick pullback
+
+**Implementation notes** — The orbit rig pauses in place while a temporary camera pulls back. The map uses an orthographic camera, a shared star field and small shaded spheres. One-finger horizontal drag rotates the orbital plane. The Earth label switches sides as the marker passes behind the Sun’s horizontal axis. Group expansion becomes relevant when more than one body is selectable.
 
 1. **Establish the map layout.** Use the supplied screenshot for framing. Look obliquely across a tilted orbital plane with the bright Sun slightly below center, a soft horizontal flare, fine cyan orbit lines, a diffuse asteroid belt between Mars and Jupiter and a wide expanse of starry sky above. Keep PlanetHunt’s typography and icons. Use simple lit spheres with recognizable colors and just enough surface detail to distinguish them.
 2. **Create a lightweight Sol catalog.** Define stable IDs, body kind, display names, map appearance, orbit band, starting angle and availability. Keep real distances separate from compressed display spacing. Lay out all future bodies early to test crowding. During 2A only Earth has a destination ring. Unavailable bodies remain scenery. Show the Sun even when the detailed Earth scene is unloaded.
