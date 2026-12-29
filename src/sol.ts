@@ -32,7 +32,7 @@ function body(
 }
 
 export const sol = [
-  body('Mercury', 12, 27, 1.35, '#d2bcb0'),
+  body('Mercury', 13, 50, 2.1, '#d2bcb0'),
   body('Venus', 19, 237, 2.25, '#ffc57d'),
   body('Earth', 29, 143, 3.9, '#348eff'),
   body('Mars', 39, 318, 2.85, '#ef7952'),
@@ -49,10 +49,10 @@ export const sol = [
 
 export function mapLayout(width: number, height: number) {
   const portrait = width / height <= 0.9
-  const size = Math.min(width / 218, height * 0.011)
+  const size = Math.min(Math.max(width / 218, Math.min(width / 114, 3.8)), height * 0.011)
   const halfHeight = height / size / 2
   // A steeper angle on tall screens preserves the space between the inner orbits.
-  const tilt = Math.asin(Math.min(0.93, halfHeight * 0.0067))
+  const tilt = Math.asin(Math.min(0.93, Math.max(Math.min(0.56, 2.65 / size), halfHeight * 0.0067)))
   return { size, tilt, center: portrait ? 0.546 : 0.538 }
 }
 export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound' | 'flight'

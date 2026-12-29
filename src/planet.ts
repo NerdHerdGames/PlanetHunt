@@ -49,7 +49,12 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
   }
   const globe = new Mesh(
     new SphereGeometry(1, 128, 80),
-    new ShaderMaterial({ vertexShader, fragmentShader: spec.shader, uniforms }),
+    new ShaderMaterial({
+      vertexShader,
+      fragmentShader: spec.shader,
+      uniforms,
+      defines: spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {},
+    }),
   )
   globe.rotation.order = 'ZXY'
   globe.rotation.z = spec.tiltDirection * MathUtils.degToRad(spec.content.axialTilt)
@@ -59,7 +64,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       vertexShader,
       fragmentShader: atmosphere,
       uniforms,
-      defines: spec.dusty ? { DUSTY: 1 } : {},
+      defines: spec.atmosphere === 'dusty' ? { DUSTY: 1 } : {},
       side: BackSide,
       depthWrite: false,
       transparent: true,

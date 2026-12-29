@@ -38,5 +38,45 @@
     "source": "src/mars.json",
     "field": "success.text",
     "output": "public/voice/mars-found.wav"
+  },
+  {
+    "planet": "Mercury",
+    "cue": "mercury-size",
+    "text": "Mercury is the smallest planet in our solar system. It’s just a little bigger than our Moon!",
+    "source": "src/mercury.json",
+    "field": "facts[0].text",
+    "output": "public/voice/mercury-size.wav"
+  },
+  {
+    "planet": "Mercury",
+    "cue": "mercury-year",
+    "text": "Mercury races around the Sun in only 88 Earth days. That’s a whole year on Mercury!",
+    "source": "src/mercury.json",
+    "field": "facts[1].text",
+    "output": "public/voice/mercury-year.wav"
+  },
+  {
+    "planet": "Mercury",
+    "cue": "mercury-craters",
+    "text": "See all those round holes? They’re craters, made when space rocks hit Mercury.",
+    "source": "src/mercury.json",
+    "field": "facts[2].text",
+    "output": "public/voice/mercury-craters.wav"
+  },
+  {
+    "planet": "Mercury",
+    "cue": "mercury-find",
+    "text": "Can you find the bright rays? Turn Mercury to bring a star-shaped splash of light rock into the middle.",
+    "source": "src/mercury.json",
+    "field": "challenge.text",
+    "output": "public/voice/mercury-find.wav"
+  },
+  {
+    "planet": "Mercury",
+    "cue": "mercury-found",
+    "text": "You found the rays! A big crash scattered bright bits of rock around a crater.",
+    "source": "src/mercury.json",
+    "field": "success.text",
+    "output": "public/voice/mercury-found.wav"
   }
 ]

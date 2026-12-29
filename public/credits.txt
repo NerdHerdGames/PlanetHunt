@@ -1,16 +1,17 @@
 PlanetHunt • Sol System
 
-Earth day, night, cloud, normal and specular maps, Mars surface and Stars + Milky Way maps
+Earth day, night, cloud, normal and specular maps, Mars and Mercury surfaces and Stars + Milky Way maps
 © Solar System Scope, https://www.solarsystemscope.com/textures/
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
-The normal and specular maps were converted from TIFF to PNG. The 1K editions were resized and encoded to WebP. The map previews are resized WebP derivatives. Earth's preview combines a color adjustment with clouds. PlanetHunt applies original shading, color and lighting in the browser.
+Mercury's normal maps use surface brightness gradients for artistic relief. They do not measure elevation. The Earth normal and specular maps were converted from TIFF to PNG. The 1K editions were resized and encoded to WebP. The map previews are resized WebP derivatives. Earth's preview combines a color adjustment with clouds. PlanetHunt applies original shading, color and lighting in the browser.
 
 Mars terrain — David E. Smith and the Mars Global Surveyor MOLA team, NASA Goddard Space Flight Center. NASA Planetary Data System, MGS-M-MOLA-5-MEGDR-L3-V1.0, MEGT90N000EB.IMG, version 2.0.
 https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/
 PlanetHunt shifted the longitude seam, averaged elevations into 2K and 1K grids, exaggerated slopes and encoded the resulting tangent-space normals as WebP.
 
 Science references for the original scripts
+NASA Science, Mercury Facts — https://science.nasa.gov/mercury/facts/
 NASA Science, Earth Facts — https://science.nasa.gov/earth/facts/
 NASA Science, Mars Facts — https://science.nasa.gov/mars/facts/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.

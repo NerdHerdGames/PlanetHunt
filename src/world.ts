@@ -275,8 +275,10 @@ export async function createWorld(
       if (pending) renderer.initTexture(pending)
     }
     system.root.visible = false
-    if (active)
-      active.globe.visible = active.glow.visible = elapsed < releaseAt || elapsed >= holdAt
+    if (active) {
+      active.globe.visible = elapsed < releaseAt || elapsed >= holdAt
+      active.glow.visible = active.globe.visible && active.spec.atmosphere !== 'airless'
+    }
     transit.draw(
       trip,
       Math.min(flightDuration, elapsed),
@@ -324,7 +326,10 @@ export async function createWorld(
     }
     const frame = navigationFrame(progress, dissolve)
     system.root.visible = progress >= 0.5
-    if (active) active.globe.visible = active.glow.visible = progress < 0.5 && frame.departure < 1
+    if (active) {
+      active.globe.visible = progress < 0.5 && frame.departure < 1
+      active.glow.visible = active.globe.visible && active.spec.atmosphere !== 'airless'
+    }
     if (dissolve) veil.style.opacity = String(frame.cover)
     overview.value = dissolve ? Number(system.root.visible) : frame.skyTurn
     offset.value

@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2C implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Earth and Mars support travel in either direction. The rest of Sol is planned for 2D.
+**Status — Phase 2D in progress. Mercury is ready for manual review.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Mercury, Earth and Mars support travel in any direction.
 
 ## Phase 1 · Explore Earth
 
@@ -50,7 +50,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ## Phase 2 · Explore the Sol System
 
-**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a ten-second flight between planets. Reduced motion uses a dissolve. Phase 2D remains planned.
+**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a ten-second flight between planets. Reduced motion uses a dissolve. Mercury adds a third destination with a guided crater-ray discovery.
 
 **Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
@@ -99,11 +99,11 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ### 2D · Complete Sol
 
-Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including a discovery and five queued voice lines per new world. Review each batch on the populated map.
+Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including a discovery and five queued voice lines per new world. Implement one world at a time and pause for manual review before starting the next. The batches below group related features.
 
 | Batch | New bodies | What the batch proves |
 | --- | --- | --- |
-| 1 | Mercury, Venus | Airless rocky terrain and a cloud-covered planet can use the same orbit experience. |
+| 1 | Mercury (awaiting review), Venus (planned) | Airless rocky terrain and a cloud-covered planet can use the same orbit experience. |
 | 2 | Jupiter, Saturn | Gas bands, distinctive storms, rings, ring shadows and wider arrival framing work in orbit and flybys. |
 | 3 | Uranus, Neptune | Extreme tilt, subtle rings and distinct ice giant colors remain readable on small screens. |
 | 4 | Ceres, Pluto, Haumea, Makemake, Eris | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |

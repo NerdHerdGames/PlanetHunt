@@ -13,6 +13,16 @@ void main(){
     vec3 bump=texture2D(terrain,tex).rgb*2.-1.;
     vec3 relief=normalize(normal+.92*(E*bump.x+cross(normal,E)*bump.y));
     vec3 rock=texture2D(dayMap,tex).rgb;
+    #ifdef AIRLESS
+    // Sunlit regolith with a narrow terminator and no atmospheric scattering.
+    float albedo=clamp((rock.r-.46)*1.62+.54,.08,1.);
+    float light=max(0.,dot(relief,sun));
+    float daylight=smoothstep(-.035,.055,lit);
+    vec3 day=albedo*vec3(1.08,1.02,.96)*(.22+.96*sqrt(light));
+    vec3 night=vec3(.012,.018,.038)+albedo*vec3(.145,.16,.2);
+    vec3 color=mix(night,day,daylight);
+    color+=vec3(.23,.35,.44)*celebration*daylight*smoothstep(.63,.88,albedo);
+    #else
     float ice=smoothstep(.57,.84,rock.b);
     rock=mix(rock*vec3(1.05,1.13,1.1),rock*vec3(.94,.98,1.),ice);
     float light=sqrt(max(0.,dot(relief,sun)));
@@ -23,5 +33,6 @@ void main(){
     color+=vec3(1.,.34,.1)*.068*exp(-abs(lit)*13.);
     color+=vec3(1.,.54,.28)*pow(edge,3.)*(.11+.42*daylight);
     color+=vec3(.25,.62,1.)*ice*celebration*.4;
+    #endif
     gl_FragColor=vec4(color,1.);
 }

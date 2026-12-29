@@ -1,7 +1,18 @@
-import { Earth, Waves, SunMoon, Ruler, Mountain, Moon, type IconNode } from 'lucide'
+import {
+  Earth,
+  Waves,
+  SunMoon,
+  Ruler,
+  Mountain,
+  Moon,
+  Orbit,
+  CircleDot,
+  type IconNode,
+} from 'lucide'
 import { Vector3, type Texture } from 'three'
 import earth from './earth.json'
 import mars from './mars.json'
+import mercury from './mercury.json'
 import { citySamples, findLights } from './logic'
 import terrestrial from './planet.frag.glsl?raw'
 import rocky from './rocky.frag.glsl?raw'
@@ -28,7 +39,7 @@ type Planet = {
   icons: IconNode[]
   hunt: string
   shader: string
-  dusty?: boolean
+  atmosphere: 'blue' | 'dusty' | 'airless'
   maps: Surface
   tiltDirection: 1 | -1
   yaw: number
@@ -42,7 +53,39 @@ export function fixedSite(site: Vector3, threshold: number): Target {
 }
 
 export const planets = {
+  mercury: {
+    content: mercury,
+    icons: [Ruler, Orbit, CircleDot],
+    hunt: 'Find rays',
+    shader: rocky,
+    atmosphere: 'airless',
+    maps: { dayMap: 'mercury.jpg', terrain: 'mercury_normal.webp' },
+    tiltDirection: 1,
+    yaw: -2.4,
+    eye: new Vector3(0, -0.08, 1).normalize(),
+    spin: 0.004,
+    discovery: () => {
+      // Centers of bright ray systems in the 1024 x 512 surface map.
+      const sites = [
+        [425, 289],
+        [548, 353],
+        [863, 224],
+        [694, 154],
+        [157, 256],
+      ].map(([x, y]) => {
+        const a = (x * Math.PI) / 512,
+          b = (y * Math.PI) / 512
+        return new Vector3(-Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b))
+      })
+      return (sun: Vector3, eye: Vector3, guide: boolean) => {
+        const lit = sites.filter((site) => site.dot(sun) > 0.14)
+        if (guide) return lit.sort((a, b) => b.dot(sun) - a.dot(sun))[0]
+        return lit.find((site) => site.dot(eye) > 0.9)
+      }
+    },
+  },
   earth: {
+    atmosphere: 'blue',
     content: earth,
     icons: [Earth, Waves, SunMoon],
     hunt: 'Find lights',
@@ -68,7 +111,7 @@ export const planets = {
     icons: [Ruler, Mountain, Moon],
     hunt: 'Find ice',
     shader: rocky,
-    dusty: true,
+    atmosphere: 'dusty',
     maps: { dayMap: 'mars.jpg', terrain: 'mars_normal.webp' },
     tiltDirection: 1,
     yaw: 0.04,

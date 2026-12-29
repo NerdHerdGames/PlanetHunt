@@ -43,3 +43,13 @@ it('guides toward the north cap and accepts a broad view after turning', () => {
   expect(target(sun, new Vector3(0.6, 0.8, 0), false)).toEqual(north)
   expect(target(sun, planets.mars.eye, true)).toEqual(north)
 })
+it('keeps a ray system reachable throughout Mercury’s spin', () => {
+  const target = planets.mercury.discovery()
+  for (let i = 0; i < 360; i++) {
+    const a = (i * Math.PI) / 180
+    const sun = new Vector3(Math.sin(a), 0.43, Math.cos(a)).normalize()
+    const site = target(sun, planets.mercury.eye, true)!
+    expect(site.dot(sun)).toBeGreaterThan(0.14)
+    expect(target(sun, site, false)).toBeDefined()
+  }
+})

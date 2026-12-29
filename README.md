@@ -1,6 +1,6 @@
-# PlanetHunt • Explore Earth and Mars
+# PlanetHunt • Explore Mercury, Earth and Mars
 
-PlanetHunt opens on the Sol System map. Tap Earth or Mars to visit, explore three facts and try a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
+PlanetHunt opens on the Sol System map. Tap Mercury, Earth or Mars to visit, explore three facts and try a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
 
 ## Start on this PC
 
@@ -30,10 +30,10 @@ All play assets are served locally. No account, external CDN or runtime internet
 ## Play
 
 - Tap **Sol System** in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the current planet, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
-- The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Earth is highlighted on first open. Tap either glowing ring or label. The first visit uses a short approach. Choose the other planet for a ten-second flight. Tap **Skip** or press Escape to arrive as soon as the destination is ready. Reduced motion uses a short fade. The arrival caption is silent so the player can choose when to hear a fact. If loading fails, use **Retry** or choose another destination. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
+- The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Earth is highlighted on first open. Tap any glowing ring or label. The first visit uses a short approach. Choose a different planet for a ten-second flight. Tap **Skip** or press Escape to arrive as soon as the destination is ready. Reduced motion uses a short fade. The arrival caption is silent so the player can choose when to hear a fact. If loading fails, use **Retry** or choose another destination. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
 - Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
-- Tap **Earth facts** or **Mars facts**. Earth has narration. Mars is caption-only while its five lines await recording. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
-- Tap **Find lights** and bring some golden lights toward the middle of Earth. On Mars tap **Find ice** and drag down to see the white north polar cap. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
+- Tap the planet’s **facts** button. Earth has narration. Mars and Mercury are caption-only while their ten lines await recording. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- Tap **Find lights** and bring some golden lights toward the middle of Earth. On Mars tap **Find ice** and drag down to see the white north polar cap. On Mercury tap **Find rays** and center a bright star-shaped splash around a crater. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
 - Desktop shortcuts include the arrow keys, + and −, Home to reset and Escape to dismiss. The browser's reduced motion setting disables idle rotation and shortens guided movements.
 
 ## Adjust flight speed
@@ -52,7 +52,7 @@ Change `flightSpeed` near the top of [src/flight.ts](src/flight.ts). It multipli
 | `npm run smoke` | Exercise the latest build in installed Chrome with Playwright and software WebGL. Build first. Screenshots go to .local. |
 | `npm run format` | Run Prettier |
 
-The smoke test uses touch emulation and checks both texture sets, the five Earth recordings, silent Mars captions, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks repeated Earth and Mars switches, broken texture recovery with Retry and unexpected off-origin requests. The flight suite steps the animation clock through 20 round trips across the two profiles, compares texture counts at matching map views and exercises Skip, delayed downloads, failed arrivals and resume. Its simulated frame times do not measure mobile GPU performance.
+The smoke test uses touch emulation and checks both texture sets, the five Earth recordings, silent Mars and Mercury captions, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks repeated Earth and Mars switches, broken texture recovery with Retry and unexpected off-origin requests. The flight suite steps the animation clock through 20 round trips across the two profiles, compares texture counts at matching map views and exercises Skip, delayed downloads, failed arrivals and resume. Its simulated frame times do not measure mobile GPU performance.
 
 ### On-device checklist
 
@@ -72,5 +72,5 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 - `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, planets and atmospheres.
 - `src/planets.ts` defines each planet’s appearance, discovery and content. `src/planet.ts` loads and disposes the detailed meshes and textures.
 - `src/logic.ts` maps bright pixels in the night texture to globe coordinates. Discovery checks the camera and Sun directions in that same coordinate space.
-- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json` and `src/mars.json` either plays `public/voice/<cue>.wav` or appears in the recording queue.
+- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json`, `src/mars.json` and `src/mercury.json` either plays `public/voice/<cue>.wav` or appears in the recording queue.
 - See [asset credits and licenses](public/credits.txt). Original reference footage and development scratch files are excluded from the app and repository.

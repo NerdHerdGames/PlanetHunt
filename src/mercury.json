@@ -1,0 +1,28 @@
+{
+  "name": "Mercury",
+  "arrival": "Mercury is closest to the Sun.",
+  "axialTilt": 2,
+  "source": "https://science.nasa.gov/mercury/facts/",
+  "facts": [
+    {
+      "cue": "mercury-size",
+      "text": "Mercury is the smallest planet in our solar system. It’s just a little bigger than our Moon!"
+    },
+    {
+      "cue": "mercury-year",
+      "text": "Mercury races around the Sun in only 88 Earth days. That’s a whole year on Mercury!"
+    },
+    {
+      "cue": "mercury-craters",
+      "text": "See all those round holes? They’re craters, made when space rocks hit Mercury."
+    }
+  ],
+  "challenge": {
+    "cue": "mercury-find",
+    "text": "Can you find the bright rays? Turn Mercury to bring a star-shaped splash of light rock into the middle."
+  },
+  "success": {
+    "cue": "mercury-found",
+    "text": "You found the rays! A big crash scattered bright bits of rock around a crater."
+  }
+}
