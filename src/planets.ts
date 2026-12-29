@@ -36,6 +36,37 @@ import sun from './sun.json'
 import proxima from './proxima.json'
 import proximab from './proximab.json'
 import proximad from './proximad.json'
+import trappist1 from './trappist-1.json'
+import trappist1b from './trappist-1b.json'
+import trappist1c from './trappist-1c.json'
+import trappist1d from './trappist-1d.json'
+import trappist1e from './trappist-1e.json'
+import trappist1f from './trappist-1f.json'
+import trappist1g from './trappist-1g.json'
+import trappist1h from './trappist-1h.json'
+import kepler90 from './kepler-90.json'
+import kepler90b from './kepler-90b.json'
+import kepler90c from './kepler-90c.json'
+import kepler90i from './kepler-90i.json'
+import kepler90d from './kepler-90d.json'
+import kepler90e from './kepler-90e.json'
+import kepler90f from './kepler-90f.json'
+import kepler90g from './kepler-90g.json'
+import kepler90h from './kepler-90h.json'
+import kepler186 from './kepler-186.json'
+import kepler186b from './kepler-186b.json'
+import kepler186c from './kepler-186c.json'
+import kepler186d from './kepler-186d.json'
+import kepler186e from './kepler-186e.json'
+import kepler186f from './kepler-186f.json'
+import kepler452 from './kepler-452.json'
+import kepler452b from './kepler-452b.json'
+import cancri55 from './55cancri.json'
+import cancri55e from './55cancrie.json'
+import cancri55b from './55cancrib.json'
+import cancri55c from './55cancric.json'
+import cancri55f from './55cancrif.json'
+import cancri55d from './55cancrid.json'
 import solarSurface from './solar-surface.frag.glsl?raw'
 import dwarf from './dwarf.frag.glsl?raw'
 import giant from './giant.frag.glsl?raw'
@@ -75,6 +106,8 @@ type Planet = {
   storm?: Vector3
   shape?: [number, number, number]
   illustrated?: boolean
+  stellar?: 'red' | 'ultracool' | 'white' | 'gold' | 'amber'
+  surface?: 'wet' | 'rock' | 'frost' | 'lava' | 'gas'
   tiltDirection: 1 | -1
   tiltAxis?: 'x' | 'z'
   yaw: number
@@ -143,8 +176,90 @@ function findRegion(): Target {
     return guide || closest.dot(eye) > 0.93 ? closest : undefined
   }
 }
+function hostStar(content: Planet['content'], stellar: NonNullable<Planet['stellar']>): Planet {
+  const red = stellar === 'red' || stellar === 'ultracool'
+  return {
+    content,
+    stellar,
+    icons: [Sun, Orbit, Stars],
+    hunt: red ? 'Find sparks' : 'Find spots',
+    shader: solarSurface,
+    atmosphere: 'corona',
+    maps: {},
+    illustrated: true,
+    tiltDirection: 1,
+    yaw: 0,
+    eye: new Vector3(0, 0, 1),
+    spin: 0.018,
+    discovery: findRegion,
+  }
+}
+
+const phases = {
+  day: { label: 'Find day', fraction: 1, tolerance: 0.12 },
+  half: { label: 'Find half', fraction: 0.5, tolerance: 0.18 },
+  crescent: { label: 'Crescent', fraction: 0.25, tolerance: 0.14 },
+}
+
+function exoplanet(
+  content: Planet['content'],
+  surface: NonNullable<Planet['surface']>,
+  phase: keyof typeof phases,
+): Planet {
+  const id = content.name.toLowerCase().replaceAll(' ', '')
+  const gas = surface === 'gas'
+  const { label, fraction, tolerance } = phases[phase]
+  return {
+    content,
+    surface,
+    illustrated: true,
+    icons: [Clock, Ruler, Orbit],
+    hunt: label,
+    shader: gas ? giant : rocky,
+    atmosphere: gas || surface === 'wet' ? 'blue' : surface === 'lava' ? 'dusty' : 'airless',
+    maps: { dayMap: id + '.jpg', ...(gas ? {} : { terrain: id + '_normal.webp' }) },
+    tiltDirection: 1,
+    yaw: 0,
+    eye: new Vector3(-0.08, 0.08, 1).normalize(),
+    spin: gas ? 0.044 : 0.015,
+    discovery: () => phaseView(fraction, tolerance),
+  }
+}
+
 export const planets = {
+  'trappist-1': hostStar(trappist1, 'ultracool'),
+  'trappist-1b': exoplanet(trappist1b, 'rock', 'half'),
+  'trappist-1c': exoplanet(trappist1c, 'rock', 'crescent'),
+  'trappist-1d': exoplanet(trappist1d, 'rock', 'day'),
+  'trappist-1e': exoplanet(trappist1e, 'wet', 'half'),
+  'trappist-1f': exoplanet(trappist1f, 'frost', 'crescent'),
+  'trappist-1g': exoplanet(trappist1g, 'frost', 'day'),
+  'trappist-1h': exoplanet(trappist1h, 'frost', 'half'),
+  'kepler-90': hostStar(kepler90, 'white'),
+  'kepler-90b': exoplanet(kepler90b, 'rock', 'crescent'),
+  'kepler-90c': exoplanet(kepler90c, 'rock', 'day'),
+  'kepler-90i': exoplanet(kepler90i, 'rock', 'half'),
+  'kepler-90d': exoplanet(kepler90d, 'gas', 'crescent'),
+  'kepler-90e': exoplanet(kepler90e, 'gas', 'day'),
+  'kepler-90f': exoplanet(kepler90f, 'gas', 'half'),
+  'kepler-90g': exoplanet(kepler90g, 'gas', 'crescent'),
+  'kepler-90h': exoplanet(kepler90h, 'gas', 'day'),
+  'kepler-186': hostStar(kepler186, 'red'),
+  'kepler-186b': exoplanet(kepler186b, 'rock', 'day'),
+  'kepler-186c': exoplanet(kepler186c, 'rock', 'half'),
+  'kepler-186d': exoplanet(kepler186d, 'rock', 'crescent'),
+  'kepler-186e': exoplanet(kepler186e, 'rock', 'day'),
+  'kepler-186f': exoplanet(kepler186f, 'wet', 'half'),
+  'kepler-452': hostStar(kepler452, 'gold'),
+  'kepler-452b': exoplanet(kepler452b, 'wet', 'half'),
+  '55cancri': hostStar(cancri55, 'amber'),
+  '55cancrie': exoplanet(cancri55e, 'lava', 'crescent'),
+  '55cancrib': exoplanet(cancri55b, 'gas', 'day'),
+  '55cancric': exoplanet(cancri55c, 'gas', 'half'),
+  '55cancrif': exoplanet(cancri55f, 'gas', 'crescent'),
+  '55cancrid': exoplanet(cancri55d, 'gas', 'day'),
   proxima: {
+    stellar: 'red',
     content: proxima,
     icons: [Clock, Sun, Stars],
     hunt: 'Find sparks',
@@ -413,4 +528,18 @@ export function isPlanet(id: string): id is PlanetId {
 }
 export function definition(id: PlanetId): Planet {
   return planets[id]
+}
+
+export function isRedDwarf(id: PlanetId) {
+  const { stellar } = definition(id)
+  return stellar === 'red' || stellar === 'ultracool'
+}
+
+// Catalog names may begin with a digit or contain hyphens. Use the
+// rendering family for new worlds instead of compiling one program per ID.
+export function shaderDefines(id: PlanetId): Record<string, number> {
+  const { stellar, surface } = definition(id)
+  if (stellar) return { [stellar.toUpperCase() + '_STAR']: 1 }
+  if (surface) return { EXOPLANET: 1, [surface.toUpperCase() + '_WORLD']: 1 }
+  return { [id.toUpperCase()]: 1 }
 }

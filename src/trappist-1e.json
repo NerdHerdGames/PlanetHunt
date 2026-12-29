@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 e",
+  "arrival": "A year shorter than a week!",
+  "axialTilt": 16,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1e-year",
+      "text": "TRAPPIST-1 e makes a trip around its star in about six Earth days."
+    },
+    {
+      "cue": "trappist-1e-family",
+      "text": "Three planets go around closer in and three go around farther out. This one is in the middle!"
+    },
+    {
+      "cue": "trappist-1e-discovery",
+      "text": "With the right air, water could stay liquid here. We don’t know if there are oceans."
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1e-find",
+    "text": "Can you turn TRAPPIST-1 e until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "trappist-1e-found",
+    "text": "You found the line between day and night!"
+  }
+}

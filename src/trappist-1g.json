@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 g",
+  "arrival": "The widest planet in this family!",
+  "axialTilt": 19,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1g-year",
+      "text": "TRAPPIST-1 g goes around its star in just over twelve Earth days."
+    },
+    {
+      "cue": "trappist-1g-family",
+      "text": "Of these seven rocky planets, g is the widest. It’s only a little wider than Earth!"
+    },
+    {
+      "cue": "trappist-1g-discovery",
+      "text": "Planet h circles even farther out. Can you find it on the map?"
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1g-find",
+    "text": "Can you turn TRAPPIST-1 g until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "trappist-1g-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

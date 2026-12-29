@@ -19,8 +19,12 @@ void main(){
     // photosphere in front of this plane supplies the visible surface.
     float edge=min(radius*.6,max(.002,fwidth(d)));
     glow=mix(vec3(1.,.92,.67),glow,smoothstep(radius-edge,radius+edge,d));
-    #ifdef PROXIMA
+    #if defined(RED_STAR) || defined(ULTRACOOL_STAR)
     glow*=vec3(1.,.24,.34);
+    #elif defined(WHITE_STAR)
+    glow*=vec3(.94,1.44,2.8);
+    #elif defined(AMBER_STAR)
+    glow*=vec3(1.,.7,.48);
     #endif
     gl_FragColor=vec4(glow*(1.-smoothstep(.72,1.,d)),fade);
 }

@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 e",
+  "arrival": "The fifth planet from its star!",
+  "axialTilt": 5,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90e-year",
+      "text": "Kepler-90 e circles its star in about ninety-two Earth days."
+    },
+    {
+      "cue": "kepler-90e-family",
+      "text": "It’s more than twice as wide as our Earth."
+    },
+    {
+      "cue": "kepler-90e-discovery",
+      "text": "Its neighbors d and f are both a little wider. We imagined purple clouds for e!"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90e-find",
+    "text": "Can you turn Kepler-90 e until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "kepler-90e-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

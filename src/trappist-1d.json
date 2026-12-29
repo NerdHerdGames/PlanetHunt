@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 d",
+  "arrival": "Smaller than Earth!",
+  "axialTilt": 12,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1d-year",
+      "text": "Four Earth days make a year on TRAPPIST-1 d."
+    },
+    {
+      "cue": "trappist-1d-family",
+      "text": "This world is about four fifths as wide as Earth."
+    },
+    {
+      "cue": "trappist-1d-discovery",
+      "text": "It travels between planets c and e. Look for its path on the star map!"
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1d-find",
+    "text": "Can you turn TRAPPIST-1 d until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "trappist-1d-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

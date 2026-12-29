@@ -13,7 +13,21 @@ void main(){
     vec3 bump=texture2D(terrain,tex).rgb*2.-1.;
     vec3 relief=normalize(normal+.92*(E*bump.x+cross(normal,E)*bump.y));
     vec3 rock=texture2D(dayMap,tex).rgb;
-    #ifdef PROXIMAD
+    #ifdef EXOPLANET
+    float daylight=smoothstep(-.065,.08,lit);
+    float light=sqrt(max(0.,dot(relief,sun)));
+    vec3 day=rock*(.27+.92*light);
+    vec3 night=vec3(.01,.016,.042)+rock*vec3(.12,.13,.19);
+    vec3 color=mix(night,day,daylight);
+    vec3 rim=vec3(1.,.61,.32);
+    #if defined(FROST_WORLD) || defined(WET_WORLD)
+    rim=vec3(.49,.8,1.);
+    #elif defined(LAVA_WORLD)
+    // The bright lava channels continue to emit light on the night side.
+    color+=smoothstep(.44,.95,rock.r)*vec3(1.,.34,.038)*(.9+.12*sin(tex.x*630.));
+    #endif
+    color+=rim*pow(edge,3.)*(.085+.3*daylight+.6*celebration);
+    #elif defined(PROXIMAD)
     // Imagined basalt and ochre highlands under a red dwarf.
     float daylight=smoothstep(-.05,.07,lit);
     float light=sqrt(max(0.,dot(relief,sun)));

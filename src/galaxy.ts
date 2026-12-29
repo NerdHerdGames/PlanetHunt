@@ -12,11 +12,21 @@ import {
 import { mapLabels } from './labels'
 import { makeMapStar } from './system'
 import { definition } from './planets'
-import { systems } from './sol'
+import { systems, systemIds, type SystemId } from './sol'
 import blackHole from './black-hole.frag.glsl?raw'
 
-// Sol and Proxima share one location at galactic scale. Turn that point
-// with the disk, then separate the targets in screen space for little fingers.
+// Positions are schematic. Keep the two nearest systems together, with
+// TRAPPIST-1 and 55 Cancri flanking them and the Kepler stars farther out.
+const slots: Record<SystemId, number> = {
+  sol: 0,
+  proxima: 0,
+  'trappist-1': 1,
+  'kepler-186': 2,
+  'kepler-90': 3,
+  'kepler-452': 4,
+  '55cancri': 5,
+}
+
 export function galaxyLayout(width: number, height: number, yaw: number) {
   const tall = width / height <= 0.9
   const major = tall
@@ -24,41 +34,30 @@ export function galaxyLayout(width: number, height: number, yaw: number) {
     : Math.min(width * 0.275, height * 0.54)
   const minor = tall ? width * 0.265 : Math.min(height * 0.242, width * 0.224)
   const tilt = tall ? 1.09 : 0.27
-  const radius = Math.min(65, Math.max(20, Math.min(width, height) * 0.06))
-  const halfGap = radius + 13
-  const verticalRoom = MathUtils.smoothstep(height, 320, 460)
-  const rise = radius * 0.55 * verticalRoom
-  const shadow = radius * 0.92
+  const short = Math.min(width, height)
+  const radius = MathUtils.clamp(short * 0.044, 17, 45)
+  const shadow = MathUtils.clamp(short * 0.054, 18, 56)
   const center = height * (tall ? 0.55 : 0.522)
-  const cos = Math.cos(tilt),
-    sin = Math.sin(tilt)
-  // Fit the entire path, so neither star stops moving at a screen edge.
-  const font = Math.min(25, Math.max(15, Math.min(width, height) * 0.028))
-  const top = tall ? Math.max(116, height * 0.19) : Math.max(68, height * 0.115)
-  const margin = rise + radius + 8 + font * verticalRoom
-  const orbitX = Math.min(
-    1.15,
-    (width / 2 - halfGap - radius - 9) / Math.hypot(major * cos, minor * sin),
+  const font = short <= 350 || height <= 360 ? 12 : MathUtils.clamp(short * 0.024, 13, 22)
+  const top = tall ? Math.max(116, height * 0.2) : Math.max(68, height * 0.115)
+  const margin = Math.max(28, radius + 8) + 9
+  const rx = Math.min(width * 0.37, width / 2 - margin)
+  const ry = Math.max(
+    height * 0.256,
+    Math.min(height * 0.303, Math.min(center - top, height - center - 52) - margin),
   )
-  const orbitY = Math.min(
-    1.18,
-    (Math.min(center - top, height - center - 52) - margin) / Math.hypot(major * sin, minor * cos),
-  )
-  const x = major * Math.cos(yaw),
-    y = minor * Math.sin(yaw)
-  return {
-    major,
-    minor,
-    tilt,
-    center,
-    radius,
-    font,
-    shadow,
-    halfGap,
-    rise,
-    dx: (-x * cos + y * sin) * orbitX,
-    dy: (-x * sin - y * cos) * orbitY,
+  const skew = tall ? 0.25 : height < 360 ? 0 : 0.32
+  const angle = 2.73 - yaw
+  // The length of a chord through the pair is twice the local tangent
+  // length times sin(offset). Keep their touch rings separated on a turn.
+  const tangent = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle - skew))
+  const offset = Math.asin(Math.min(0.5, (margin - 3) / tangent))
+  function position(id: SystemId) {
+    const a =
+      angle + (slots[id] * Math.PI) / 3 + (id === 'sol' ? offset : id === 'proxima' ? -offset : 0)
+    return { x: rx * Math.cos(a), y: -ry * Math.sin(a - skew) }
   }
+  return { major, minor, tilt, center, radius, font, shadow, position }
 }
 
 export function makeGalaxy(scene: Scene) {
@@ -117,7 +116,7 @@ export function makeGalaxy(scene: Scene) {
   disk.add(spiral)
   root.add(disk)
   root.visible = false
-  const stars = (['sol', 'proxima'] as const).map((id) => {
+  const stars = systemIds.map((id) => {
     const { sun, corona } = makeMapStar(id)
     const spec = definition(systems[id].star.destination!)
     sun.rotation.z = (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180
@@ -127,7 +126,7 @@ export function makeGalaxy(scene: Scene) {
       corona,
       spin: spec.spin,
       button: document.getElementById('to-' + id)!,
-      side: id === 'sol' ? -1 : 1,
+      id,
     }
   })
   let azimuth = 0,
@@ -169,8 +168,11 @@ export function makeGalaxy(scene: Scene) {
     previousYaw = yaw
     previousReveal = reveal
     previousFocus = focus
-    const { major, minor, tilt, center, dx, dy, radius, halfGap, rise, shadow, font } =
-      galaxyLayout(width, height, yaw)
+    const { major, minor, tilt, center, position, radius, shadow, font } = galaxyLayout(
+      width,
+      height,
+      yaw,
+    )
     root.position.set(width / 2, height - MathUtils.lerp(center, height * 0.535, focus), 0)
     const scale = 0.65 + 0.35 * reveal
     root.scale.setScalar(scale)
@@ -202,9 +204,11 @@ export function makeGalaxy(scene: Scene) {
     disk.scale.set(major * spread, minor * spread, 1)
     spiral.rotation.z = yaw
     spiral.material.uniforms.strength.value = reveal * 0.88 * (1 - focus)
-    for (const { sun, corona, button, side } of stars) {
-      const size = radius * (side < 0 ? 1 : 0.78)
-      sun.position.set((dx + side * halfGap) * (1 + focus), (dy + side * rise) * (1 + focus), 0)
+    for (const { sun, corona, button, id } of stars) {
+      const { x, y } = position(id)
+      const size =
+        radius * (id === 'proxima' || id === 'trappist-1' ? 0.78 : id === 'kepler-186' ? 0.88 : 1)
+      sun.position.set(x * (1 + focus), y * (1 + focus), 0)
       sun.scale.setScalar(size * starScale)
       corona.position.copy(sun.position)
       corona.scale.setScalar(
@@ -216,13 +220,12 @@ export function makeGalaxy(scene: Scene) {
         x: width / 2 + sun.position.x * scale,
         y: center - sun.position.y * scale,
         radius: Math.max(28, size * reveal * scale + 8),
-        name: side < 0 ? 'Sol' : width < 410 ? 'Proxima' : 'Proxima Centauri',
+        name: id === 'sol' ? 'Sol' : systems[id].star.name,
         button,
       })
     }
-    // Place the longer star name first. The black hole's label has room
-    // on either side of the disk as the stars pass above or below it.
-    markers.reverse()
+    // Give the longest labels the first choice of open space.
+    markers.sort((a, b) => b.name.length - a.name.length)
     const tags = mapLabels(markers, width, height, center, { font })
     markers.forEach(({ x, y, radius, button }, i) => {
       const tag = tags[i]

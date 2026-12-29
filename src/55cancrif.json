@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri f",
+  "arrival": "A year shorter than an Earth year!",
+  "axialTilt": 16,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancrif-year",
+      "text": "55 Cancri f goes around its star in about two hundred and sixty Earth days."
+    },
+    {
+      "cue": "55cancrif-family",
+      "text": "It’s a gas giant. We imagined swirls of green and cream in its clouds."
+    },
+    {
+      "cue": "55cancrif-discovery",
+      "text": "Planet f travels between c and d. Only d has a longer year among these five."
+    }
+  ],
+  "challenge": {
+    "cue": "55cancrif-find",
+    "text": "Turn 55 Cancri f until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "55cancrif-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 h",
+  "arrival": "The longest year in this family!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90h-year",
+      "text": "Kepler-90 h takes about three hundred and thirty-two days to orbit its star. A little less than an Earth year!"
+    },
+    {
+      "cue": "kepler-90h-family",
+      "text": "This giant has more than two hundred times the mass of Earth."
+    },
+    {
+      "cue": "kepler-90h-discovery",
+      "text": "Look at all those paths inside this one! Seven planets go around closer in."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90h-find",
+    "text": "Can you turn Kepler-90 h until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "kepler-90h-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

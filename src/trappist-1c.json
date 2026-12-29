@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 c",
+  "arrival": "One trip around takes just over two days!",
+  "axialTilt": 3,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1c-year",
+      "text": "TRAPPIST-1 c circles its little red star in about two and a half Earth days."
+    },
+    {
+      "cue": "trappist-1c-family",
+      "text": "It’s a little wider than Earth. Imagine trying to wrap a ribbon around it!"
+    },
+    {
+      "cue": "trappist-1c-discovery",
+      "text": "Only one planet here orbits closer to the star. Can you spot b on the map?"
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1c-find",
+    "text": "Turn TRAPPIST-1 c until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "trappist-1c-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

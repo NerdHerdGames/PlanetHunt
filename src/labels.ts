@@ -29,7 +29,10 @@ export function mapLabels(
   const bottom = height - (width <= (galaxy ? 860 : 600) ? 51 : Math.max(45, height * 0.07))
   return markers.map(({ x, y, name, radius }) => {
     const w =
-      Math.ceil((name.length * 0.61 + (galaxy ? 1.65 : width < 500 ? 0.95 : 1.45)) * font) / 2
+      Math.ceil(
+        (name.length * 0.61 + (galaxy ? (font === 12 ? 0.85 : 1.65) : width < 500 ? 0.95 : 1.45)) *
+          font,
+      ) / 2
     const h = Math.ceil(galaxy ? font * 1.48 + 2 : font * 1.3 + 4) / 2
     const dy = (radius + h + (galaxy ? 10 : 5)) * (y < center ? -1 : 1)
     const dx = (radius + w + 5) * (x < width / 2 ? -1 : 1)

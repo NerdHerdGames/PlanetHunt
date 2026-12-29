@@ -11,7 +11,7 @@ import {
   Vector3,
 } from 'three'
 import { makeRings } from './rings'
-import { definition, sunspots, type PlanetId } from './planets'
+import { definition, shaderDefines, sunspots, type PlanetId } from './planets'
 import vertexShader from './sphere.vert.glsl?raw'
 import atmosphere from './glow.frag.glsl?raw'
 
@@ -63,7 +63,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       fragmentShader: spec.shader,
       uniforms,
       defines: {
-        [id.toUpperCase()]: 1,
+        ...shaderDefines(id),
         ...(spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {}),
         ...(low ? { LOW: 1 } : {}),
       },
@@ -81,7 +81,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       uniforms,
       defines:
         spec.atmosphere === 'corona'
-          ? { CORONA: 1, [id.toUpperCase()]: 1 }
+          ? { CORONA: 1, ...shaderDefines(id) }
           : spec.atmosphere === 'dusty'
             ? { DUSTY: 1 }
             : spec.atmosphere === 'golden'

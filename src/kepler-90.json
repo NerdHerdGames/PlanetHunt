@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90",
+  "arrival": "Eight planets, just like home!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90-star",
+      "text": "Kepler-90 is a star like our Sun. Eight known planets go around it!"
+    },
+    {
+      "cue": "kepler-90-family",
+      "text": "All eight fit roughly inside the path Earth takes around our Sun. What a snug family!"
+    },
+    {
+      "cue": "kepler-90-discovery",
+      "text": "A computer helped astronomers spot tiny dips in the starlight and find the eighth planet."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?"
+  },
+  "success": {
+    "cue": "kepler-90-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas."
+  }
+}

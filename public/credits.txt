@@ -1,4 +1,24 @@
-PlanetHunt • Sol and Proxima Centauri
+PlanetHunt • Seven systems in the Milky Way
+
+TRAPPIST-1, Kepler-90, Kepler-186, Kepler-452 and 55 Cancri
+PlanetHunt created the surface, relief and preview maps for these 26 exoplanets procedurally. The colors, clouds, terrain, ice, water, lava, rotation, axial tilts and star details are artistic interpretations. Marker positions and sizes are for navigation. Orbital order follows the catalog. The 55 Cancri map covers the primary star A and its five planets.
+
+NASA Exoplanet Archive, system membership and orbital data
+https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1
+https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90
+https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186
+https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-452
+https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc
+
+NASA Science and discovery releases
+TRAPPIST-1 and its seven planets — https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/
+Kepler-90 i and the eight-planet system — https://www.nasa.gov/news-release/artificial-intelligence-nasa-data-used-to-discover-eighth-planet-circling-distant-star/
+Kepler-186 f and the habitable zone — https://science.nasa.gov/resource/kepler-186-and-the-solar-system/
+Kepler-452 b and its Sun-like star — https://www.nasa.gov/news-release/nasas-kepler-mission-discovers-bigger-older-cousin-to-earth/
+55 Cancri e — https://science.nasa.gov/exoplanet-catalog/55-cancri-e/
+55 Cancri c — https://science.nasa.gov/exoplanet-catalog/55-cancri-c/
+55 Cancri f — https://science.nasa.gov/exoplanet-catalog/55-cancri-f/
+The demo uses rounded distances. Kepler-90 and Kepler-452 use estimates from the discovery era. The archive lists newer distance measurements.
 
 Nearby stars
 The spiral galaxy map (milky-way.webp) and the color maps, relief and previews of Proxima b and d are original procedural illustrations for PlanetHunt. The spiral structure, star placement, Proxima’s active regions, axial tilts, Proxima b’s ice and atmosphere, and Proxima d’s airless, cratered ochre landscape are imagined. The star tunnel samples the shared Solar System Scope sky credited below.

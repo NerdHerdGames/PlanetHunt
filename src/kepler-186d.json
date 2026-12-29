@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186 d",
+  "arrival": "The widest of these five!",
+  "axialTilt": 12,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186d-year",
+      "text": "A year on Kepler-186 d lasts a little over thirteen Earth days."
+    },
+    {
+      "cue": "kepler-186d-family",
+      "text": "Planet d is the widest of these five worlds. It’s about one and a half Earths across."
+    },
+    {
+      "cue": "kepler-186d-discovery",
+      "text": "Two planets circle closer to the star. Two more circle farther out."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186d-find",
+    "text": "Turn Kepler-186 d until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "kepler-186d-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

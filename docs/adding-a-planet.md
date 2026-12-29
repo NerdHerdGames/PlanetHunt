@@ -54,7 +54,14 @@ Jupiter and Neptune share a storm coordinate between the color shader and discov
 
 The Sun is Sol’s central `'star'` at band zero. Keep it out of the planet preview and orbit path loops. It uses `maps: {}` and a procedural surface with a corona. Edit `sunspots` in `src/planets.ts` to move a group in both views and its discovery target together. Check the gold ring and label through a full turn, then test flights to and from the Sun. Its five caption cues follow the same queue workflow as the planets.
 
-The Proxima system uses the same star geometry and surface coordinates with bright active patches. Both planets use original color and relief maps. Proxima d has a sharp day-night boundary and Proxima b has a glowing twilight band. Treat all three as illustrations. For a new system, select a unique central star, an initial destination and a galaxy marker. Check outgoing resource counts and failure recovery with [the jump suite](../tests/jumps.mjs).
+The Proxima system uses the same star geometry and surface coordinates with bright active patches. Both planets use original color and relief maps. Proxima d has a sharp day-night boundary and Proxima b has a glowing twilight band. Treat all three as illustrations.
+
+### Adding another star system
+
+1. Check the host star, planet list, orbital periods and distance against a primary catalog. Record the sources in [credits.txt](../public/credits.txt) and the destination JSON. Preserve inner-to-outer order. For example, Kepler-90 i travels between c and d.
+2. Register the star with `hostStar` and its planets with `exoplanet` in [planets.ts](../src/planets.ts). Pick a stellar color, a surface type per planet and a matching discovery (day, half or crescent). Use the shared `shaderDefines` so names containing hyphens or starting with digits work in GLSL. Match the captions to the challenge and make clear which features are imagined. Queue all five cues for each star and planet.
+3. Use `planetarySystem` in [sol.ts](../src/sol.ts) to set the name, distance in light-years, highlighted planet, star color and list of bodies. Add a position in `slots` in [galaxy.ts](../src/galaxy.ts). Adjust the angular spacing if adding a slot. Keep the Sol and Proxima pair together and check the center, controls and labels through a full turn in both orientations.
+4. The game generates galaxy buttons from `systemIds`. Add the new system to [the jump suite](../tests/jumps.mjs) and check the marker count, ordered destinations, outgoing resource counts, Home and failure recovery. Use a quoted attribute selector for IDs that begin with a number.
 
 ### Dwarf planets
 

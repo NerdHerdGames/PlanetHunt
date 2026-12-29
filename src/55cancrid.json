@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri d",
+  "arrival": "One orbit takes about thirteen years!",
+  "axialTilt": 5,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancrid-year",
+      "text": "55 Cancri d needs about thirteen Earth years for one trip around its star."
+    },
+    {
+      "cue": "55cancrid-family",
+      "text": "This gas giant has more than three times the mass of Jupiter!"
+    },
+    {
+      "cue": "55cancrid-discovery",
+      "text": "Of the five planets around this star, d travels farthest out. The other four have much shorter years."
+    }
+  ],
+  "challenge": {
+    "cue": "55cancrid-find",
+    "text": "Can you turn 55 Cancri d until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "55cancrid-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

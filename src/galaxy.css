@@ -42,24 +42,50 @@ main:is([data-view='jump'], [data-view='pullback'], [data-view='return']) h1 {
 main:is([data-view='jump'], [data-view='pullback'], [data-view='return']) #space {
   cursor: default;
 }
-:is(main[data-system='proxima'] #map .star, #to-proxima) .target {
+.star.red .target {
   border-color: #ffb99a;
   box-shadow:
     0 0 18px #ff4426,
     inset 0 0 9px #ff461c;
 }
-:is(main[data-system='proxima'] #map .star, #to-proxima) .tag {
+.star.red .tag {
   background: #401627;
   color: #ffe1cd;
   border-color: #ff9d83;
 }
-main[data-system='proxima'] #facts.long-name {
+main:not([data-system='sol']) #facts.long-name {
   font-size: clamp(15px, 2.25vmin, 22px);
   line-height: 1.1;
   padding: 0 12px;
 }
-main[data-system='proxima'] #facts.long-name svg {
+main:not([data-system='sol']) #facts.long-name svg {
   flex-shrink: 0;
+}
+main:not([data-system='sol']) #map small {
+  width: max-content;
+}
+@media (max-width: 860px) {
+  main:not([data-system='sol']) #map small {
+    right: 50%;
+    translate: 50%;
+    bottom: 4px;
+    font-size: 11px;
+  }
+  main:not([data-system='sol']) #mapGuide {
+    bottom: 24px;
+  }
+}
+@media (orientation: landscape) and (max-width: 940px) {
+  main:not([data-system='sol']) #sol span {
+    display: none;
+  }
+  main:not([data-system='sol']) #sol {
+    width: var(--size);
+    padding: 0;
+  }
+  main:not([data-system='sol']) #sol img {
+    display: block;
+  }
 }
 #galaxy {
   position: absolute;
@@ -78,11 +104,6 @@ main[data-system='proxima'] #facts.long-name svg {
 #sagittarius .target {
   border: none;
   box-shadow: none;
-}
-@media (width < 410px) {
-  #to-proxima .tag span {
-    display: none;
-  }
 }
 #sagittarius .tag {
   background: #211530f5;
@@ -131,9 +152,15 @@ main[data-view='core'] #worldKind {
 }
 #galaxy .tag {
   width: max-content;
-  font-size: clamp(15px, 2.8vmin, 25px);
+  font-size: clamp(13px, 2.4vmin, 22px);
   padding: 0.09em 0.76em;
   border-radius: 99px;
+}
+@media (max-width: 350px), (max-height: 360px) {
+  #galaxy .tag {
+    padding-inline: 0.35em;
+    font-size: 12px;
+  }
 }
 #galaxyGuide,
 #galaxy small {
@@ -177,11 +204,11 @@ main[data-view='core'] #worldKind {
     font-size: min(5.4vmin, 4.35vw);
   }
   main:is([data-view='system'], [data-view='loading']) #back span,
-  main[data-system='proxima'] #home span {
+  main:not([data-system='sol']) #home span {
     display: none;
   }
   main:is([data-view='system'], [data-view='loading']) #back,
-  main[data-system='proxima'] #home {
+  main:not([data-system='sol']) #home {
     width: var(--size);
     padding: 0;
   }
@@ -214,10 +241,10 @@ main[data-view='core'] #worldKind {
     width: var(--size);
     padding: 0;
   }
-  main[data-system='proxima'] #milky span {
+  main:not([data-system='sol']) #milky span {
     display: none;
   }
-  main[data-system='proxima'] #milky {
+  main:not([data-system='sol']) #milky {
     width: var(--size);
     padding: 0;
   }
@@ -235,7 +262,7 @@ main[data-view='core'] #worldKind {
   #milky svg {
     width: 20px;
   }
-  main[data-system='proxima'] #sol img {
+  main:not([data-system='sol']) #sol img {
     display: none;
   }
   #jumpName {
@@ -260,10 +287,10 @@ main[data-view='core'] #worldKind {
 
 @media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 1.5),
   (orientation: landscape) and (max-width: 960px) {
-  main[data-system='proxima'] #milky span {
+  main:not([data-system='sol']) #milky span {
     display: none;
   }
-  main[data-system='proxima'] #milky {
+  main:not([data-system='sol']) #milky {
     width: var(--size);
     padding: 0;
   }

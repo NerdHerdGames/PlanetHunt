@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-452 b",
+  "arrival": "A year a little longer than ours!",
+  "axialTilt": 9,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-452",
+  "facts": [
+    {
+      "cue": "kepler-452b-year",
+      "text": "A year on Kepler-452 b lasts about three hundred and eighty-five Earth days. That’s about twenty extra days!"
+    },
+    {
+      "cue": "kepler-452b-family",
+      "text": "It’s about one and a half Earths wide. It might be rocky, but we’re still learning what it’s made of."
+    },
+    {
+      "cue": "kepler-452b-discovery",
+      "text": "This planet circles a star like our Sun. It could have liquid water with the right air, but the seas here are imagined."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-452b-find",
+    "text": "Can you turn Kepler-452 b until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "kepler-452b-found",
+    "text": "You found the line between day and night!"
+  }
+}

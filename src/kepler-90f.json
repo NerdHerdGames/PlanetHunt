@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 f",
+  "arrival": "A year is about four Earth months!",
+  "axialTilt": 19,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90f-year",
+      "text": "Kepler-90 f goes around once in about one hundred and twenty-five Earth days."
+    },
+    {
+      "cue": "kepler-90f-family",
+      "text": "Imagine three Earths side by side. That’s nearly how wide this planet is!"
+    },
+    {
+      "cue": "kepler-90f-discovery",
+      "text": "Only two of the eight planets orbit farther out. Their letters are g and h."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90f-find",
+    "text": "Can you turn Kepler-90 f until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "kepler-90f-found",
+    "text": "You found the line between day and night!"
+  }
+}

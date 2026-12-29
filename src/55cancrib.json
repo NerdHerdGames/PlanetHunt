@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri b",
+  "arrival": "A giant with a two-week year!",
+  "axialTilt": 3,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancrib-year",
+      "text": "55 Cancri b orbits its star in just under fifteen Earth days."
+    },
+    {
+      "cue": "55cancrib-family",
+      "text": "This is a gas giant, like Jupiter. There’s no hard ground to stand on at the tops of its clouds."
+    },
+    {
+      "cue": "55cancrib-discovery",
+      "text": "The smaller planet e is even closer to the star. Planet b is on the second path."
+    }
+  ],
+  "challenge": {
+    "cue": "55cancrib-find",
+    "text": "Can you turn 55 Cancri b until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "55cancrib-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

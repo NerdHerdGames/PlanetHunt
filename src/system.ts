@@ -20,7 +20,7 @@ import {
   type Scene,
 } from 'three'
 import { makeRings } from './rings'
-import { definition, sunspots, type PlanetId } from './planets'
+import { definition, shaderDefines, sunspots, type PlanetId } from './planets'
 import { mapLayout, systems, type SystemId } from './sol'
 import { mapLabels } from './labels'
 import bodyFragment from './map-body.frag.glsl?raw'
@@ -81,13 +81,13 @@ function makeBelt(low: boolean) {
 // Both maps use these small procedural stars. Only the central star of
 // the active system has an associated orbit scene.
 export function makeMapStar(id: SystemId) {
-  const red = id === 'proxima'
+  const defines = shaderDefines(systems[id].star.destination!)
   const sun = new Mesh(
     new SphereGeometry(1, 48, 32),
     new ShaderMaterial({
       vertexShader: sphereVertex,
       fragmentShader: surfaceFragment,
-      defines: { OVERVIEW: 1, ...(red ? { PROXIMA: 1 } : {}) },
+      defines: { OVERVIEW: 1, ...defines },
       uniforms: { spots: { value: sunspots } },
     }),
   )
@@ -96,7 +96,7 @@ export function makeMapStar(id: SystemId) {
     new ShaderMaterial({
       vertexShader,
       fragmentShader: sunFragment,
-      defines: red ? { PROXIMA: 1 } : {},
+      defines,
       uniforms: { fade: { value: 1 }, radius: { value: 0.12 } },
       transparent: true,
       depthWrite: false,
@@ -135,7 +135,6 @@ export function makeSystem(
 ) {
   const { star, bodies } = systems[id]
   const starId = star.destination!
-  const red = id === 'proxima'
   // Rotate the surface separately so the corona always faces the camera.
   const map = new Group()
   const orbits = new Group()
@@ -143,7 +142,7 @@ export function makeSystem(
   scene.add(map)
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 700)
   const sphere = new SphereGeometry(1, 40, 24)
-  const belt = red ? undefined : makeBelt(low)
+  const belt = id === 'sol' ? makeBelt(low) : undefined
   const fade = { value: 0 }
   const paths = new Group()
   const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')

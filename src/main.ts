@@ -24,10 +24,10 @@ import {
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
-import { definition, planets, type PlanetId } from './planets'
+import { definition, planets, isRedDwarf, type PlanetId } from './planets'
 import { factIndex } from './logic'
 import { Narrator } from './narration'
-import { systems, type SystemId, type View } from './sol'
+import { systems, systemIds, type SystemId, type View } from './sol'
 
 const el = (id: string) => document.getElementById(id)!
 const canvas = el('space') as HTMLCanvasElement
@@ -123,12 +123,24 @@ async function launch() {
   const selected = () => planets[current!]
   const markers = new Map<PlanetId, HTMLButtonElement>()
   const template = el('marker') as HTMLTemplateElement
+  for (const key of systemIds) {
+    const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
+    const { name, star } = systems[key]
+    button.id = 'to-' + key
+    button.classList.add('star')
+    button.classList.toggle('red', isRedDwarf(star.destination!))
+    button.querySelector('.tag')!.textContent = key === 'sol' ? 'Sol' : star.name
+    button.setAttribute('aria-label', 'Visit ' + name)
+    button.onclick = () => world.visit(key)
+    el('galaxy').append(button)
+  }
   for (const { destination, name, kind } of Object.values(systems).flatMap((s) => s.bodies)) {
     if (!destination) continue
     const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
     button.id = destination
     button.classList.toggle('dwarf', kind === 'dwarf')
     button.classList.toggle('star', kind === 'star')
+    button.classList.toggle('red', isRedDwarf(destination))
     button.querySelector('.tag')!.textContent = name
     button.onclick = () => world.navigate(destination)
     el('reserve').append(button)
@@ -192,7 +204,7 @@ async function launch() {
       el('jumpName').hidden = next !== 'jump'
       if (next === 'jump' && trip) el('jumpName').textContent = systems[trip].name
       if (inGalaxy) el('galaxyGuide').classList.remove('done')
-      for (const key of ['sol', 'proxima']) {
+      for (const key of systemIds) {
         const button = el('to-' + key)
         button.setAttribute('aria-current', String(key === systemId))
         button.classList.toggle('current', inGalaxy && key === systemId)
@@ -216,9 +228,9 @@ async function launch() {
       el('sol').hidden = !inOrbit
       if (catalog) el('sol').setAttribute('aria-label', catalog.name + ' map')
       el('sol').querySelector('span')!.textContent =
-        systemId === 'proxima' ? 'Proxima' : 'Sol System'
+        catalog && systemId !== 'sol' ? catalog.star.name : 'Sol System'
       el('milky').hidden = !inSystem
-      el('home').hidden = !(inGalaxy || inCore || ((inSystem || inOrbit) && systemId === 'proxima'))
+      el('home').hidden = !(inGalaxy || inCore || ((inSystem || inOrbit) && systemId !== 'sol'))
       const kind = catalog?.bodies.find((b) => b.destination === current)?.kind
       const illustrated = current && definition(current).illustrated
       el('worldKind').hidden =
@@ -227,7 +239,7 @@ async function launch() {
       if (inOrbit) {
         const type =
           kind === 'star'
-            ? systemId === 'proxima'
+            ? isRedDwarf(current!)
               ? 'Red dwarf'
               : 'Star'
             : kind === 'dwarf'
@@ -250,6 +262,9 @@ async function launch() {
       document.querySelector('aside')!.inert = document.querySelector('footer')!.inert = !inOrbit
       if (inSystem && catalog) {
         el('map').setAttribute('aria-label', catalog.name)
+        el('map').querySelector('small')!.textContent = catalog.distance
+          ? 'About ' + catalog.distance.toLocaleString('en-US') + ' light-years away · Not to scale'
+          : 'Distances simplified'
         for (const [key, button] of markers) {
           const body = catalog.bodies.find((b) => b.destination === key)
           const holder = el(body ? 'map' : 'reserve')
@@ -291,7 +306,7 @@ async function launch() {
           inCore
             ? 'Sagittarius A*. Drag to turn and tilt the disk of hot gas.'
             : inGalaxy
-              ? 'Milky Way. Drag to spin. Choose Sol, Proxima Centauri or Sagittarius A*.'
+              ? 'Milky Way. Drag to spin. Choose a star or Sagittarius A*.'
               : inSystem
                 ? title + '. Drag to spin. Choose a destination.'
                 : title + '. Drag to spin, or use the arrow keys.',
@@ -323,8 +338,6 @@ async function launch() {
   }
   el('milky').onclick = world.openGalaxy
   el('sagittarius').onclick = () => world.focusCore(true)
-  el('to-sol').onclick = () => world.visit('sol')
-  el('to-proxima').onclick = () => world.visit('proxima')
   el('home').onclick = () => {
     if (view === 'core') world.focusCore(false)
     if (view === 'orbit') dismiss()

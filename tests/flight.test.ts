@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import { Vector3 } from 'three'
 import { flightFrame, makeRoute, duration, recoverEnd, releaseAt, holdAt } from '../src/flight'
-import { sol } from '../src/sol'
+import { systems, systemIds } from '../src/sol'
 
-it('approaches all 182 directed routes, approaching the Sun only on solar routes', () => {
-  const points = sol
+it.each(systemIds)('approaches every local destination in %s, avoiding the star en route', (id) => {
+  const points = systems[id].bodies
     .filter((body) => body.destination)
     .map(({ band, degrees }) => {
       const a = (degrees * Math.PI) / 180
@@ -27,7 +27,7 @@ it('approaches all 182 directed routes, approaching the Sun only on solar routes
       }
       routes++
     }
-  expect(routes).toBe(182)
+  expect(routes).toBe(points.length * (points.length - 1))
 })
 
 it('starts at the saved view, hides the departure before loading and ends at full orbit size', () => {

@@ -3,7 +3,7 @@ import { Euler, Quaternion, Vector3 } from 'three'
 import { existsSync } from 'node:fs'
 import { planets, sunspots } from '../src/planets'
 import { textureFile } from '../src/planet'
-import { systems, mapLayout } from '../src/sol'
+import { systems, mapLayout, systemIds } from '../src/sol'
 import { mapLabels } from '../src/labels'
 import queue from '../docs/voice-lines-to-generate.json'
 
@@ -65,7 +65,7 @@ it('starts dwarf discoveries off target and guides to a reachable view', () => {
   }
 })
 
-for (const id of ['sol', 'proxima'] as const)
+for (const id of systemIds)
   it.each([
     [1280, 800],
     [800, 480],
@@ -75,7 +75,17 @@ for (const id of ['sol', 'proxima'] as const)
   ])(id + ' keeps all destinations reachable through a full spin at %ix%i', (width, height) => {
     const { size, tilt, center, tall, sunRadius, sunRing } = mapLayout(width, height, id)
     const bodies = systems[id].bodies.filter((b) => b.destination)
-    expect(bodies).toHaveLength(id === 'sol' ? 14 : 3)
+    expect(bodies).toHaveLength(
+      {
+        sol: 14,
+        proxima: 3,
+        'trappist-1': 8,
+        'kepler-90': 9,
+        'kepler-186': 6,
+        'kepler-452': 2,
+        '55cancri': 6,
+      }[id],
+    )
     for (let angle = 0; angle < 360; angle++) {
       const markers = bodies.map(({ name, band, degrees, radius }) => {
         const a = ((degrees - angle) * Math.PI) / 180

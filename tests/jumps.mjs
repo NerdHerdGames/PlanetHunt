@@ -20,7 +20,7 @@ export async function verifyJumps(browser, url, low) {
     requests.push(path)
   })
   const at = (view) => page.waitForSelector('main[data-view="' + view + '"]')
-  const tap = (id) => page.locator('#' + id).tap()
+  const tap = (id) => page.locator('[id="' + id + '"]').tap()
   const click = (id) => page.evaluate((id) => document.getElementById(id).click(), id)
   const shot = (name) =>
     page.screenshot({ path: '.local/' + (low ? 'low-' : 'standard-') + name + '.png' })
@@ -69,7 +69,7 @@ export async function verifyJumps(browser, url, low) {
   await reveal()
   await shot('galaxy')
   const targets = page.locator('#galaxy .destination')
-  assert.equal(await targets.count(), 3)
+  assert.equal(await targets.count(), 8)
   const core = page.locator('#sagittarius')
   const center = await core.boundingBox()
   const solStar = page.locator('#to-sol')
@@ -84,7 +84,12 @@ export async function verifyJumps(browser, url, low) {
     await advance(16)
     const current = await solStar.boundingBox()
     const neighbor = await page.locator('#to-proxima').boundingBox()
-    const gap = neighbor.x - (current.x + current.width)
+    const gap =
+      Math.hypot(
+        neighbor.x + neighbor.width / 2 - current.x - current.width / 2,
+        neighbor.y + neighbor.height / 2 - current.y - current.height / 2,
+      ) -
+      (current.width + neighbor.width) / 2
     assert.ok(
       gap > 0 && gap < 56,
       'The neighboring stars should stay close with separate tap targets',
@@ -289,6 +294,56 @@ export async function verifyJumps(browser, url, low) {
   assert.equal(proxima.length, 2)
   assert.ok(parseInt(sol[0]) > parseInt(proxima[0]))
   assert.ok(!requests.some((p) => p.includes('/voice/proxima')))
+  // Check the order from the star outwards, including the two systems
+  // where discovery order and orbital order differ.
+  const families = {
+    'trappist-1': 'bcdefgh',
+    'kepler-90': 'bcidefgh',
+    'kepler-186': 'bcdef',
+    'kepler-452': 'b',
+    '55cancri': 'ebcfd',
+  }
+  for (const [host, letters] of Object.entries(families)) {
+    await reveal()
+    await tap('to-' + host)
+    await arrive()
+    assert.equal(await page.getAttribute('main', 'data-system'), host)
+    const ids = [host, ...Array.from(letters, (letter) => host + letter)]
+    assert.deepEqual(
+      await page.locator('#map .destination').evaluateAll((buttons) => buttons.map((b) => b.id)),
+      ids,
+    )
+    await shot(host + '-map')
+    for (const [i, id] of ids.entries()) {
+      if (i === 2) await page.emulateMedia({ reducedMotion: 'reduce' })
+      await tap(id)
+      await at(i === 1 ? 'flight' : 'inbound')
+      await arrive('orbit')
+      const lines = queue.filter((line) => line.cue.startsWith(id + '-'))
+      assert.equal(lines.length, 5, id)
+      assert.equal(await page.textContent('#title'), lines[0].planet)
+      assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
+      if (i === 1) await shot(id)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      for (const line of lines.slice(0, 3)) {
+        await click('facts')
+        assert.equal(await page.textContent('#caption'), line.text)
+      }
+      await click('hunt')
+      assert.equal(await page.textContent('#caption'), lines[3].text)
+      await click('hunt')
+      await page.waitForSelector('#hunt.won')
+      assert.equal(await page.textContent('#caption'), lines[4].text)
+      await click('sol')
+      await arrive()
+      assert.equal(await page.getAttribute('#map .current', 'id'), id)
+      if (i === 0) await page.emulateMedia({ reducedMotion: 'no-preference' })
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+  await tap('home')
+  await arrive()
+  assert.deepEqual(await checkMap('sol'), sol)
   assert.deepEqual(errors, [])
   console.log(low ? 'Low' : 'Standard', '10 star round trips, stable maps', { sol, proxima })
   await page.close()

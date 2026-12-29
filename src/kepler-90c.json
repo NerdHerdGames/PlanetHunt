@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 c",
+  "arrival": "The smallest of these eight planets!",
+  "axialTilt": 3,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90c-year",
+      "text": "Kepler-90 c takes almost nine Earth days to orbit its star."
+    },
+    {
+      "cue": "kepler-90c-family",
+      "text": "This planet is a little wider than Earth. It’s the smallest across in this group."
+    },
+    {
+      "cue": "kepler-90c-discovery",
+      "text": "Look between b and i on the map. That’s where c travels!"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90c-find",
+    "text": "Can you turn Kepler-90 c until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "kepler-90c-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

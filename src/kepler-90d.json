@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 d",
+  "arrival": "Nearly three Earths wide!",
+  "axialTilt": 16,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90d-year",
+      "text": "A year on Kepler-90 d lasts about sixty Earth days."
+    },
+    {
+      "cue": "kepler-90d-family",
+      "text": "This world is almost three times as wide as Earth."
+    },
+    {
+      "cue": "kepler-90d-discovery",
+      "text": "Three small planets circle closer to the star. Look for b, c and i!"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90d-find",
+    "text": "Turn Kepler-90 d until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "kepler-90d-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

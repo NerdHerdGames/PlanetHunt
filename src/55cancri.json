@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri A",
+  "arrival": "Five planets around this star!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancri-star",
+      "text": "This star is called 55 Cancri A. It has a smaller star companion called 55 Cancri B."
+    },
+    {
+      "cue": "55cancri-family",
+      "text": "Five known planets circle star A. The closest is a super-Earth, and the others are gas giants!"
+    },
+    {
+      "cue": "55cancri-discovery",
+      "text": "The innermost planet goes around in less than a day. The outermost takes about thirteen Earth years!"
+    }
+  ],
+  "challenge": {
+    "cue": "55cancri-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?"
+  },
+  "success": {
+    "cue": "55cancri-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas."
+  }
+}

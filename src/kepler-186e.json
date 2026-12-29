@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186 e",
+  "arrival": "A three-week trip around the star!",
+  "axialTilt": 16,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186e-year",
+      "text": "Kepler-186 e takes just over twenty-two Earth days to go around its star."
+    },
+    {
+      "cue": "kepler-186e-family",
+      "text": "It’s a little wider than planet c, but narrower than d."
+    },
+    {
+      "cue": "kepler-186e-discovery",
+      "text": "Planet e makes five whole trips around the star before planet f finishes one!"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186e-find",
+    "text": "Can you turn Kepler-186 e until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "kepler-186e-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

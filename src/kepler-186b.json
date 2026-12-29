@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186 b",
+  "arrival": "A year in under four days!",
+  "axialTilt": 9,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186b-year",
+      "text": "Kepler-186 b goes around its star in just under four Earth days."
+    },
+    {
+      "cue": "kepler-186b-family",
+      "text": "This planet is only a little wider than Earth."
+    },
+    {
+      "cue": "kepler-186b-discovery",
+      "text": "Planet b circles closest to this red dwarf. It gets more starlight than the other four."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186b-find",
+    "text": "Can you turn Kepler-186 b until the whole circle shines in the starlight?"
+  },
+  "success": {
+    "cue": "kepler-186b-found",
+    "text": "You found the sunny side! The night side is hiding behind it."
+  }
+}

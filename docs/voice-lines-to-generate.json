@@ -1,5 +1,245 @@
 [
   {
+    "planet": "55 Cancri A",
+    "cue": "55cancri-star",
+    "text": "This star is called 55 Cancri A. It has a smaller star companion called 55 Cancri B.",
+    "source": "src/55cancri.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancri-star.wav"
+  },
+  {
+    "planet": "55 Cancri A",
+    "cue": "55cancri-family",
+    "text": "Five known planets circle star A. The closest is a super-Earth, and the others are gas giants!",
+    "source": "src/55cancri.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancri-family.wav"
+  },
+  {
+    "planet": "55 Cancri A",
+    "cue": "55cancri-discovery",
+    "text": "The innermost planet goes around in less than a day. The outermost takes about thirteen Earth years!",
+    "source": "src/55cancri.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancri-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri A",
+    "cue": "55cancri-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?",
+    "source": "src/55cancri.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancri-find.wav"
+  },
+  {
+    "planet": "55 Cancri A",
+    "cue": "55cancri-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas.",
+    "source": "src/55cancri.json",
+    "field": "success.text",
+    "output": "public/voice/55cancri-found.wav"
+  },
+  {
+    "planet": "55 Cancri b",
+    "cue": "55cancrib-year",
+    "text": "55 Cancri b orbits its star in just under fifteen Earth days.",
+    "source": "src/55cancrib.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancrib-year.wav"
+  },
+  {
+    "planet": "55 Cancri b",
+    "cue": "55cancrib-family",
+    "text": "This is a gas giant, like Jupiter. There’s no hard ground to stand on at the tops of its clouds.",
+    "source": "src/55cancrib.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancrib-family.wav"
+  },
+  {
+    "planet": "55 Cancri b",
+    "cue": "55cancrib-discovery",
+    "text": "The smaller planet e is even closer to the star. Planet b is on the second path.",
+    "source": "src/55cancrib.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancrib-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri b",
+    "cue": "55cancrib-find",
+    "text": "Can you turn 55 Cancri b until the whole circle shines in the starlight?",
+    "source": "src/55cancrib.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancrib-find.wav"
+  },
+  {
+    "planet": "55 Cancri b",
+    "cue": "55cancrib-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/55cancrib.json",
+    "field": "success.text",
+    "output": "public/voice/55cancrib-found.wav"
+  },
+  {
+    "planet": "55 Cancri c",
+    "cue": "55cancric-year",
+    "text": "55 Cancri c takes about forty-four Earth days to circle its star.",
+    "source": "src/55cancric.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancric-year.wav"
+  },
+  {
+    "planet": "55 Cancri c",
+    "cue": "55cancric-family",
+    "text": "This gas giant has more than fifty times the mass of Earth!",
+    "source": "src/55cancric.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancric-family.wav"
+  },
+  {
+    "planet": "55 Cancri c",
+    "cue": "55cancric-discovery",
+    "text": "It takes about three times as long to go around as its inner neighbor, planet b.",
+    "source": "src/55cancric.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancric-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri c",
+    "cue": "55cancric-find",
+    "text": "Can you turn 55 Cancri c until half the circle is bright and half is dark?",
+    "source": "src/55cancric.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancric-find.wav"
+  },
+  {
+    "planet": "55 Cancri c",
+    "cue": "55cancric-found",
+    "text": "You found the line between day and night!",
+    "source": "src/55cancric.json",
+    "field": "success.text",
+    "output": "public/voice/55cancric-found.wav"
+  },
+  {
+    "planet": "55 Cancri d",
+    "cue": "55cancrid-year",
+    "text": "55 Cancri d needs about thirteen Earth years for one trip around its star.",
+    "source": "src/55cancrid.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancrid-year.wav"
+  },
+  {
+    "planet": "55 Cancri d",
+    "cue": "55cancrid-family",
+    "text": "This gas giant has more than three times the mass of Jupiter!",
+    "source": "src/55cancrid.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancrid-family.wav"
+  },
+  {
+    "planet": "55 Cancri d",
+    "cue": "55cancrid-discovery",
+    "text": "Of the five planets around this star, d travels farthest out. The other four have much shorter years.",
+    "source": "src/55cancrid.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancrid-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri d",
+    "cue": "55cancrid-find",
+    "text": "Can you turn 55 Cancri d until the whole circle shines in the starlight?",
+    "source": "src/55cancrid.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancrid-find.wav"
+  },
+  {
+    "planet": "55 Cancri d",
+    "cue": "55cancrid-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/55cancrid.json",
+    "field": "success.text",
+    "output": "public/voice/55cancrid-found.wav"
+  },
+  {
+    "planet": "55 Cancri e",
+    "cue": "55cancrie-year",
+    "text": "55 Cancri e goes around its star in about eighteen hours. That’s less than one Earth day!",
+    "source": "src/55cancrie.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancrie-year.wav"
+  },
+  {
+    "planet": "55 Cancri e",
+    "cue": "55cancrie-family",
+    "text": "This super-Earth is nearly twice as wide as our planet.",
+    "source": "src/55cancrie.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancrie-family.wav"
+  },
+  {
+    "planet": "55 Cancri e",
+    "cue": "55cancrie-discovery",
+    "text": "It’s so hot that rock can melt. Imagine an ocean made of glowing lava!",
+    "source": "src/55cancrie.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancrie-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri e",
+    "cue": "55cancrie-find",
+    "text": "Turn 55 Cancri e until you see a thin, bright curve, like a banana.",
+    "source": "src/55cancrie.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancrie-find.wav"
+  },
+  {
+    "planet": "55 Cancri e",
+    "cue": "55cancrie-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/55cancrie.json",
+    "field": "success.text",
+    "output": "public/voice/55cancrie-found.wav"
+  },
+  {
+    "planet": "55 Cancri f",
+    "cue": "55cancrif-year",
+    "text": "55 Cancri f goes around its star in about two hundred and sixty Earth days.",
+    "source": "src/55cancrif.json",
+    "field": "facts[0].text",
+    "output": "public/voice/55cancrif-year.wav"
+  },
+  {
+    "planet": "55 Cancri f",
+    "cue": "55cancrif-family",
+    "text": "It’s a gas giant. We imagined swirls of green and cream in its clouds.",
+    "source": "src/55cancrif.json",
+    "field": "facts[1].text",
+    "output": "public/voice/55cancrif-family.wav"
+  },
+  {
+    "planet": "55 Cancri f",
+    "cue": "55cancrif-discovery",
+    "text": "Planet f travels between c and d. Only d has a longer year among these five.",
+    "source": "src/55cancrif.json",
+    "field": "facts[2].text",
+    "output": "public/voice/55cancrif-discovery.wav"
+  },
+  {
+    "planet": "55 Cancri f",
+    "cue": "55cancrif-find",
+    "text": "Turn 55 Cancri f until you see a thin, bright curve, like a banana.",
+    "source": "src/55cancrif.json",
+    "field": "challenge.text",
+    "output": "public/voice/55cancrif-find.wav"
+  },
+  {
+    "planet": "55 Cancri f",
+    "cue": "55cancrif-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/55cancrif.json",
+    "field": "success.text",
+    "output": "public/voice/55cancrif-found.wav"
+  },
+  {
     "planet": "Ceres",
     "cue": "ceres-belt",
     "text": "Ceres is the biggest world in the asteroid belt, between Mars and Jupiter.",
@@ -158,6 +398,686 @@
     "source": "src/jupiter.json",
     "field": "success.text",
     "output": "public/voice/jupiter-found.wav"
+  },
+  {
+    "planet": "Kepler-186",
+    "cue": "kepler-186-star",
+    "text": "Kepler-186 is a red dwarf. It’s smaller and cooler than the Sun.",
+    "source": "src/kepler-186.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186-star.wav"
+  },
+  {
+    "planet": "Kepler-186",
+    "cue": "kepler-186-family",
+    "text": "Five known planets circle this star. All five are less than twice as wide as Earth.",
+    "source": "src/kepler-186.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186-family.wav"
+  },
+  {
+    "planet": "Kepler-186",
+    "cue": "kepler-186-discovery",
+    "text": "The four inner planets travel close together. The fifth, planet f, circles much farther out.",
+    "source": "src/kepler-186.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186",
+    "cue": "kepler-186-find",
+    "text": "Can you turn the star to bring a bright patch to the middle?",
+    "source": "src/kepler-186.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186-find.wav"
+  },
+  {
+    "planet": "Kepler-186",
+    "cue": "kepler-186-found",
+    "text": "You found a bright patch! We drew those sparks to show how stars can shine more brightly in places.",
+    "source": "src/kepler-186.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186-found.wav"
+  },
+  {
+    "planet": "Kepler-186 b",
+    "cue": "kepler-186b-year",
+    "text": "Kepler-186 b goes around its star in just under four Earth days.",
+    "source": "src/kepler-186b.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186b-year.wav"
+  },
+  {
+    "planet": "Kepler-186 b",
+    "cue": "kepler-186b-family",
+    "text": "This planet is only a little wider than Earth.",
+    "source": "src/kepler-186b.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186b-family.wav"
+  },
+  {
+    "planet": "Kepler-186 b",
+    "cue": "kepler-186b-discovery",
+    "text": "Planet b circles closest to this red dwarf. It gets more starlight than the other four.",
+    "source": "src/kepler-186b.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186b-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186 b",
+    "cue": "kepler-186b-find",
+    "text": "Can you turn Kepler-186 b until the whole circle shines in the starlight?",
+    "source": "src/kepler-186b.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186b-find.wav"
+  },
+  {
+    "planet": "Kepler-186 b",
+    "cue": "kepler-186b-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/kepler-186b.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186b-found.wav"
+  },
+  {
+    "planet": "Kepler-186 c",
+    "cue": "kepler-186c-year",
+    "text": "Kepler-186 c takes just over seven Earth days to circle its star.",
+    "source": "src/kepler-186c.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186c-year.wav"
+  },
+  {
+    "planet": "Kepler-186 c",
+    "cue": "kepler-186c-family",
+    "text": "This world is about a quarter wider than Earth.",
+    "source": "src/kepler-186c.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186c-family.wav"
+  },
+  {
+    "planet": "Kepler-186 c",
+    "cue": "kepler-186c-discovery",
+    "text": "Its path is between b and d. All three pass in front of the star when seen from Earth.",
+    "source": "src/kepler-186c.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186c-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186 c",
+    "cue": "kepler-186c-find",
+    "text": "Can you turn Kepler-186 c until half the circle is bright and half is dark?",
+    "source": "src/kepler-186c.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186c-find.wav"
+  },
+  {
+    "planet": "Kepler-186 c",
+    "cue": "kepler-186c-found",
+    "text": "You found the line between day and night!",
+    "source": "src/kepler-186c.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186c-found.wav"
+  },
+  {
+    "planet": "Kepler-186 d",
+    "cue": "kepler-186d-year",
+    "text": "A year on Kepler-186 d lasts a little over thirteen Earth days.",
+    "source": "src/kepler-186d.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186d-year.wav"
+  },
+  {
+    "planet": "Kepler-186 d",
+    "cue": "kepler-186d-family",
+    "text": "Planet d is the widest of these five worlds. It’s about one and a half Earths across.",
+    "source": "src/kepler-186d.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186d-family.wav"
+  },
+  {
+    "planet": "Kepler-186 d",
+    "cue": "kepler-186d-discovery",
+    "text": "Two planets circle closer to the star. Two more circle farther out.",
+    "source": "src/kepler-186d.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186d-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186 d",
+    "cue": "kepler-186d-find",
+    "text": "Turn Kepler-186 d until you see a thin, bright curve, like a banana.",
+    "source": "src/kepler-186d.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186d-find.wav"
+  },
+  {
+    "planet": "Kepler-186 d",
+    "cue": "kepler-186d-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/kepler-186d.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186d-found.wav"
+  },
+  {
+    "planet": "Kepler-186 e",
+    "cue": "kepler-186e-year",
+    "text": "Kepler-186 e takes just over twenty-two Earth days to go around its star.",
+    "source": "src/kepler-186e.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186e-year.wav"
+  },
+  {
+    "planet": "Kepler-186 e",
+    "cue": "kepler-186e-family",
+    "text": "It’s a little wider than planet c, but narrower than d.",
+    "source": "src/kepler-186e.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186e-family.wav"
+  },
+  {
+    "planet": "Kepler-186 e",
+    "cue": "kepler-186e-discovery",
+    "text": "Planet e makes five whole trips around the star before planet f finishes one!",
+    "source": "src/kepler-186e.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186e-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186 e",
+    "cue": "kepler-186e-find",
+    "text": "Can you turn Kepler-186 e until the whole circle shines in the starlight?",
+    "source": "src/kepler-186e.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186e-find.wav"
+  },
+  {
+    "planet": "Kepler-186 e",
+    "cue": "kepler-186e-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/kepler-186e.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186e-found.wav"
+  },
+  {
+    "planet": "Kepler-186 f",
+    "cue": "kepler-186f-year",
+    "text": "Kepler-186 f takes about a hundred and thirty Earth days to go around its star.",
+    "source": "src/kepler-186f.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-186f-year.wav"
+  },
+  {
+    "planet": "Kepler-186 f",
+    "cue": "kepler-186f-family",
+    "text": "It’s close to Earth’s size. It was the first planet this small found in a star’s habitable zone!",
+    "source": "src/kepler-186f.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-186f-family.wav"
+  },
+  {
+    "planet": "Kepler-186 f",
+    "cue": "kepler-186f-discovery",
+    "text": "In that zone, water could stay liquid with the right air. We don’t know if there’s life here.",
+    "source": "src/kepler-186f.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-186f-discovery.wav"
+  },
+  {
+    "planet": "Kepler-186 f",
+    "cue": "kepler-186f-find",
+    "text": "Can you turn Kepler-186 f until half the circle is bright and half is dark?",
+    "source": "src/kepler-186f.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-186f-find.wav"
+  },
+  {
+    "planet": "Kepler-186 f",
+    "cue": "kepler-186f-found",
+    "text": "You found the line between day and night!",
+    "source": "src/kepler-186f.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-186f-found.wav"
+  },
+  {
+    "planet": "Kepler-452",
+    "cue": "kepler-452-star",
+    "text": "Kepler-452 is a star a lot like our Sun. They’re about the same temperature.",
+    "source": "src/kepler-452.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-452-star.wav"
+  },
+  {
+    "planet": "Kepler-452",
+    "cue": "kepler-452-family",
+    "text": "We know of one planet circling this star. It’s called Kepler-452 b.",
+    "source": "src/kepler-452.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-452-family.wav"
+  },
+  {
+    "planet": "Kepler-452",
+    "cue": "kepler-452-discovery",
+    "text": "From Earth, the planet passes in front of the star. Scientists saw the starlight dim just a little!",
+    "source": "src/kepler-452.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-452-discovery.wav"
+  },
+  {
+    "planet": "Kepler-452",
+    "cue": "kepler-452-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?",
+    "source": "src/kepler-452.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-452-find.wav"
+  },
+  {
+    "planet": "Kepler-452",
+    "cue": "kepler-452-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas.",
+    "source": "src/kepler-452.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-452-found.wav"
+  },
+  {
+    "planet": "Kepler-452 b",
+    "cue": "kepler-452b-year",
+    "text": "A year on Kepler-452 b lasts about three hundred and eighty-five Earth days. That’s about twenty extra days!",
+    "source": "src/kepler-452b.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-452b-year.wav"
+  },
+  {
+    "planet": "Kepler-452 b",
+    "cue": "kepler-452b-family",
+    "text": "It’s about one and a half Earths wide. It might be rocky, but we’re still learning what it’s made of.",
+    "source": "src/kepler-452b.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-452b-family.wav"
+  },
+  {
+    "planet": "Kepler-452 b",
+    "cue": "kepler-452b-discovery",
+    "text": "This planet circles a star like our Sun. It could have liquid water with the right air, but the seas here are imagined.",
+    "source": "src/kepler-452b.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-452b-discovery.wav"
+  },
+  {
+    "planet": "Kepler-452 b",
+    "cue": "kepler-452b-find",
+    "text": "Can you turn Kepler-452 b until half the circle is bright and half is dark?",
+    "source": "src/kepler-452b.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-452b-find.wav"
+  },
+  {
+    "planet": "Kepler-452 b",
+    "cue": "kepler-452b-found",
+    "text": "You found the line between day and night!",
+    "source": "src/kepler-452b.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-452b-found.wav"
+  },
+  {
+    "planet": "Kepler-90",
+    "cue": "kepler-90-star",
+    "text": "Kepler-90 is a star like our Sun. Eight known planets go around it!",
+    "source": "src/kepler-90.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90-star.wav"
+  },
+  {
+    "planet": "Kepler-90",
+    "cue": "kepler-90-family",
+    "text": "All eight fit roughly inside the path Earth takes around our Sun. What a snug family!",
+    "source": "src/kepler-90.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90-family.wav"
+  },
+  {
+    "planet": "Kepler-90",
+    "cue": "kepler-90-discovery",
+    "text": "A computer helped astronomers spot tiny dips in the starlight and find the eighth planet.",
+    "source": "src/kepler-90.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90",
+    "cue": "kepler-90-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?",
+    "source": "src/kepler-90.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90-find.wav"
+  },
+  {
+    "planet": "Kepler-90",
+    "cue": "kepler-90-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas.",
+    "source": "src/kepler-90.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90-found.wav"
+  },
+  {
+    "planet": "Kepler-90 b",
+    "cue": "kepler-90b-year",
+    "text": "A trip around Kepler-90 takes planet b about seven Earth days.",
+    "source": "src/kepler-90b.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90b-year.wav"
+  },
+  {
+    "planet": "Kepler-90 b",
+    "cue": "kepler-90b-family",
+    "text": "This is the innermost of the eight. It has the shortest year!",
+    "source": "src/kepler-90b.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90b-family.wav"
+  },
+  {
+    "planet": "Kepler-90 b",
+    "cue": "kepler-90b-discovery",
+    "text": "Planet b is about a third wider than Earth. Its neighbor c is smaller.",
+    "source": "src/kepler-90b.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90b-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 b",
+    "cue": "kepler-90b-find",
+    "text": "Turn Kepler-90 b until you see a thin, bright curve, like a banana.",
+    "source": "src/kepler-90b.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90b-find.wav"
+  },
+  {
+    "planet": "Kepler-90 b",
+    "cue": "kepler-90b-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/kepler-90b.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90b-found.wav"
+  },
+  {
+    "planet": "Kepler-90 c",
+    "cue": "kepler-90c-year",
+    "text": "Kepler-90 c takes almost nine Earth days to orbit its star.",
+    "source": "src/kepler-90c.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90c-year.wav"
+  },
+  {
+    "planet": "Kepler-90 c",
+    "cue": "kepler-90c-family",
+    "text": "This planet is a little wider than Earth. It’s the smallest across in this group.",
+    "source": "src/kepler-90c.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90c-family.wav"
+  },
+  {
+    "planet": "Kepler-90 c",
+    "cue": "kepler-90c-discovery",
+    "text": "Look between b and i on the map. That’s where c travels!",
+    "source": "src/kepler-90c.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90c-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 c",
+    "cue": "kepler-90c-find",
+    "text": "Can you turn Kepler-90 c until the whole circle shines in the starlight?",
+    "source": "src/kepler-90c.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90c-find.wav"
+  },
+  {
+    "planet": "Kepler-90 c",
+    "cue": "kepler-90c-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/kepler-90c.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90c-found.wav"
+  },
+  {
+    "planet": "Kepler-90 d",
+    "cue": "kepler-90d-year",
+    "text": "A year on Kepler-90 d lasts about sixty Earth days.",
+    "source": "src/kepler-90d.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90d-year.wav"
+  },
+  {
+    "planet": "Kepler-90 d",
+    "cue": "kepler-90d-family",
+    "text": "This world is almost three times as wide as Earth.",
+    "source": "src/kepler-90d.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90d-family.wav"
+  },
+  {
+    "planet": "Kepler-90 d",
+    "cue": "kepler-90d-discovery",
+    "text": "Three small planets circle closer to the star. Look for b, c and i!",
+    "source": "src/kepler-90d.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90d-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 d",
+    "cue": "kepler-90d-find",
+    "text": "Turn Kepler-90 d until you see a thin, bright curve, like a banana.",
+    "source": "src/kepler-90d.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90d-find.wav"
+  },
+  {
+    "planet": "Kepler-90 d",
+    "cue": "kepler-90d-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/kepler-90d.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90d-found.wav"
+  },
+  {
+    "planet": "Kepler-90 e",
+    "cue": "kepler-90e-year",
+    "text": "Kepler-90 e circles its star in about ninety-two Earth days.",
+    "source": "src/kepler-90e.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90e-year.wav"
+  },
+  {
+    "planet": "Kepler-90 e",
+    "cue": "kepler-90e-family",
+    "text": "It’s more than twice as wide as our Earth.",
+    "source": "src/kepler-90e.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90e-family.wav"
+  },
+  {
+    "planet": "Kepler-90 e",
+    "cue": "kepler-90e-discovery",
+    "text": "Its neighbors d and f are both a little wider. We imagined purple clouds for e!",
+    "source": "src/kepler-90e.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90e-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 e",
+    "cue": "kepler-90e-find",
+    "text": "Can you turn Kepler-90 e until the whole circle shines in the starlight?",
+    "source": "src/kepler-90e.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90e-find.wav"
+  },
+  {
+    "planet": "Kepler-90 e",
+    "cue": "kepler-90e-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/kepler-90e.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90e-found.wav"
+  },
+  {
+    "planet": "Kepler-90 f",
+    "cue": "kepler-90f-year",
+    "text": "Kepler-90 f goes around once in about one hundred and twenty-five Earth days.",
+    "source": "src/kepler-90f.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90f-year.wav"
+  },
+  {
+    "planet": "Kepler-90 f",
+    "cue": "kepler-90f-family",
+    "text": "Imagine three Earths side by side. That’s nearly how wide this planet is!",
+    "source": "src/kepler-90f.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90f-family.wav"
+  },
+  {
+    "planet": "Kepler-90 f",
+    "cue": "kepler-90f-discovery",
+    "text": "Only two of the eight planets orbit farther out. Their letters are g and h.",
+    "source": "src/kepler-90f.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90f-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 f",
+    "cue": "kepler-90f-find",
+    "text": "Can you turn Kepler-90 f until half the circle is bright and half is dark?",
+    "source": "src/kepler-90f.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90f-find.wav"
+  },
+  {
+    "planet": "Kepler-90 f",
+    "cue": "kepler-90f-found",
+    "text": "You found the line between day and night!",
+    "source": "src/kepler-90f.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90f-found.wav"
+  },
+  {
+    "planet": "Kepler-90 g",
+    "cue": "kepler-90g-year",
+    "text": "Kepler-90 g takes about two hundred and eleven Earth days to circle its star.",
+    "source": "src/kepler-90g.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90g-year.wav"
+  },
+  {
+    "planet": "Kepler-90 g",
+    "cue": "kepler-90g-family",
+    "text": "It has about fifteen times the mass of Earth. That’s a lot of planet!",
+    "source": "src/kepler-90g.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90g-family.wav"
+  },
+  {
+    "planet": "Kepler-90 g",
+    "cue": "kepler-90g-discovery",
+    "text": "Only h goes around farther out. Can you find both on the map?",
+    "source": "src/kepler-90g.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90g-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 g",
+    "cue": "kepler-90g-find",
+    "text": "Turn Kepler-90 g until you see a thin, bright curve, like a banana.",
+    "source": "src/kepler-90g.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90g-find.wav"
+  },
+  {
+    "planet": "Kepler-90 g",
+    "cue": "kepler-90g-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/kepler-90g.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90g-found.wav"
+  },
+  {
+    "planet": "Kepler-90 h",
+    "cue": "kepler-90h-year",
+    "text": "Kepler-90 h takes about three hundred and thirty-two days to orbit its star. A little less than an Earth year!",
+    "source": "src/kepler-90h.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90h-year.wav"
+  },
+  {
+    "planet": "Kepler-90 h",
+    "cue": "kepler-90h-family",
+    "text": "This giant has more than two hundred times the mass of Earth.",
+    "source": "src/kepler-90h.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90h-family.wav"
+  },
+  {
+    "planet": "Kepler-90 h",
+    "cue": "kepler-90h-discovery",
+    "text": "Look at all those paths inside this one! Seven planets go around closer in.",
+    "source": "src/kepler-90h.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90h-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 h",
+    "cue": "kepler-90h-find",
+    "text": "Can you turn Kepler-90 h until the whole circle shines in the starlight?",
+    "source": "src/kepler-90h.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90h-find.wav"
+  },
+  {
+    "planet": "Kepler-90 h",
+    "cue": "kepler-90h-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/kepler-90h.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90h-found.wav"
+  },
+  {
+    "planet": "Kepler-90 i",
+    "cue": "kepler-90i-year",
+    "text": "Kepler-90 i takes about two weeks to go around its star.",
+    "source": "src/kepler-90i.json",
+    "field": "facts[0].text",
+    "output": "public/voice/kepler-90i-year.wav"
+  },
+  {
+    "planet": "Kepler-90 i",
+    "cue": "kepler-90i-family",
+    "text": "A computer learned to recognize tiny dips in starlight. It helped people find this planet!",
+    "source": "src/kepler-90i.json",
+    "field": "facts[1].text",
+    "output": "public/voice/kepler-90i-family.wav"
+  },
+  {
+    "planet": "Kepler-90 i",
+    "cue": "kepler-90i-discovery",
+    "text": "It was the eighth planet found here, but it travels on the third path from the star.",
+    "source": "src/kepler-90i.json",
+    "field": "facts[2].text",
+    "output": "public/voice/kepler-90i-discovery.wav"
+  },
+  {
+    "planet": "Kepler-90 i",
+    "cue": "kepler-90i-find",
+    "text": "Can you turn Kepler-90 i until half the circle is bright and half is dark?",
+    "source": "src/kepler-90i.json",
+    "field": "challenge.text",
+    "output": "public/voice/kepler-90i-find.wav"
+  },
+  {
+    "planet": "Kepler-90 i",
+    "cue": "kepler-90i-found",
+    "text": "You found the line between day and night!",
+    "source": "src/kepler-90i.json",
+    "field": "success.text",
+    "output": "public/voice/kepler-90i-found.wav"
   },
   {
     "planet": "Makemake",
@@ -558,6 +1478,326 @@
     "source": "src/sun.json",
     "field": "success.text",
     "output": "public/voice/sun-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1",
+    "cue": "trappist-1-star",
+    "text": "TRAPPIST-1 is a tiny red star. It’s just a little wider than Jupiter!",
+    "source": "src/trappist-1.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1-star.wav"
+  },
+  {
+    "planet": "TRAPPIST-1",
+    "cue": "trappist-1-family",
+    "text": "Count the planets around this star. There are seven, all rocky and close to Earth’s size!",
+    "source": "src/trappist-1.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1",
+    "cue": "trappist-1-discovery",
+    "text": "When a planet crosses in front of the star, the light dips. That tiny dip helps us find planets.",
+    "source": "src/trappist-1.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1",
+    "cue": "trappist-1-find",
+    "text": "Can you turn the star to bring a bright patch to the middle?",
+    "source": "src/trappist-1.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1",
+    "cue": "trappist-1-found",
+    "text": "You found a bright patch! We drew those sparks to show how stars can shine more brightly in places.",
+    "source": "src/trappist-1.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 b",
+    "cue": "trappist-1b-year",
+    "text": "A year on TRAPPIST-1 b lasts about a day and a half on Earth.",
+    "source": "src/trappist-1b.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1b-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 b",
+    "cue": "trappist-1b-family",
+    "text": "This planet hugs the inside track. All six of its neighbors circle farther out.",
+    "source": "src/trappist-1b.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1b-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 b",
+    "cue": "trappist-1b-discovery",
+    "text": "It gets about four times as much energy from its star as Earth gets from the Sun.",
+    "source": "src/trappist-1b.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1b-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 b",
+    "cue": "trappist-1b-find",
+    "text": "Can you turn TRAPPIST-1 b until half the circle is bright and half is dark?",
+    "source": "src/trappist-1b.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1b-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 b",
+    "cue": "trappist-1b-found",
+    "text": "You found the line between day and night!",
+    "source": "src/trappist-1b.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1b-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 c",
+    "cue": "trappist-1c-year",
+    "text": "TRAPPIST-1 c circles its little red star in about two and a half Earth days.",
+    "source": "src/trappist-1c.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1c-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 c",
+    "cue": "trappist-1c-family",
+    "text": "It’s a little wider than Earth. Imagine trying to wrap a ribbon around it!",
+    "source": "src/trappist-1c.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1c-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 c",
+    "cue": "trappist-1c-discovery",
+    "text": "Only one planet here orbits closer to the star. Can you spot b on the map?",
+    "source": "src/trappist-1c.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1c-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 c",
+    "cue": "trappist-1c-find",
+    "text": "Turn TRAPPIST-1 c until you see a thin, bright curve, like a banana.",
+    "source": "src/trappist-1c.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1c-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 c",
+    "cue": "trappist-1c-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/trappist-1c.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1c-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 d",
+    "cue": "trappist-1d-year",
+    "text": "Four Earth days make a year on TRAPPIST-1 d.",
+    "source": "src/trappist-1d.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1d-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 d",
+    "cue": "trappist-1d-family",
+    "text": "This world is about four fifths as wide as Earth.",
+    "source": "src/trappist-1d.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1d-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 d",
+    "cue": "trappist-1d-discovery",
+    "text": "It travels between planets c and e. Look for its path on the star map!",
+    "source": "src/trappist-1d.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1d-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 d",
+    "cue": "trappist-1d-find",
+    "text": "Can you turn TRAPPIST-1 d until the whole circle shines in the starlight?",
+    "source": "src/trappist-1d.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1d-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 d",
+    "cue": "trappist-1d-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/trappist-1d.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1d-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 e",
+    "cue": "trappist-1e-year",
+    "text": "TRAPPIST-1 e makes a trip around its star in about six Earth days.",
+    "source": "src/trappist-1e.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1e-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 e",
+    "cue": "trappist-1e-family",
+    "text": "Three planets go around closer in and three go around farther out. This one is in the middle!",
+    "source": "src/trappist-1e.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1e-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 e",
+    "cue": "trappist-1e-discovery",
+    "text": "With the right air, water could stay liquid here. We don’t know if there are oceans.",
+    "source": "src/trappist-1e.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1e-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 e",
+    "cue": "trappist-1e-find",
+    "text": "Can you turn TRAPPIST-1 e until half the circle is bright and half is dark?",
+    "source": "src/trappist-1e.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1e-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 e",
+    "cue": "trappist-1e-found",
+    "text": "You found the line between day and night!",
+    "source": "src/trappist-1e.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1e-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 f",
+    "cue": "trappist-1f-year",
+    "text": "A year on TRAPPIST-1 f takes just over nine Earth days.",
+    "source": "src/trappist-1f.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1f-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 f",
+    "cue": "trappist-1f-family",
+    "text": "Planet f is a little bigger across than Earth, but smaller across than its neighbor g.",
+    "source": "src/trappist-1f.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1f-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 f",
+    "cue": "trappist-1f-discovery",
+    "text": "It gets less starlight than planet e. We imagined how frost might look here.",
+    "source": "src/trappist-1f.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1f-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 f",
+    "cue": "trappist-1f-find",
+    "text": "Turn TRAPPIST-1 f until you see a thin, bright curve, like a banana.",
+    "source": "src/trappist-1f.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1f-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 f",
+    "cue": "trappist-1f-found",
+    "text": "That bright curve is called a crescent. You found it!",
+    "source": "src/trappist-1f.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1f-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 g",
+    "cue": "trappist-1g-year",
+    "text": "TRAPPIST-1 g goes around its star in just over twelve Earth days.",
+    "source": "src/trappist-1g.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1g-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 g",
+    "cue": "trappist-1g-family",
+    "text": "Of these seven rocky planets, g is the widest. It’s only a little wider than Earth!",
+    "source": "src/trappist-1g.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1g-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 g",
+    "cue": "trappist-1g-discovery",
+    "text": "Planet h circles even farther out. Can you find it on the map?",
+    "source": "src/trappist-1g.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1g-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 g",
+    "cue": "trappist-1g-find",
+    "text": "Can you turn TRAPPIST-1 g until the whole circle shines in the starlight?",
+    "source": "src/trappist-1g.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1g-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 g",
+    "cue": "trappist-1g-found",
+    "text": "You found the sunny side! The night side is hiding behind it.",
+    "source": "src/trappist-1g.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1g-found.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 h",
+    "cue": "trappist-1h-year",
+    "text": "TRAPPIST-1 h takes nearly nineteen Earth days to go around its star.",
+    "source": "src/trappist-1h.json",
+    "field": "facts[0].text",
+    "output": "public/voice/trappist-1h-year.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 h",
+    "cue": "trappist-1h-family",
+    "text": "This little world is about three quarters as wide as Earth.",
+    "source": "src/trappist-1h.json",
+    "field": "facts[1].text",
+    "output": "public/voice/trappist-1h-family.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 h",
+    "cue": "trappist-1h-discovery",
+    "text": "Planet h is the farthest of these seven from the star. It gets the least starlight.",
+    "source": "src/trappist-1h.json",
+    "field": "facts[2].text",
+    "output": "public/voice/trappist-1h-discovery.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 h",
+    "cue": "trappist-1h-find",
+    "text": "Can you turn TRAPPIST-1 h until half the circle is bright and half is dark?",
+    "source": "src/trappist-1h.json",
+    "field": "challenge.text",
+    "output": "public/voice/trappist-1h-find.wav"
+  },
+  {
+    "planet": "TRAPPIST-1 h",
+    "cue": "trappist-1h-found",
+    "text": "You found the line between day and night!",
+    "source": "src/trappist-1h.json",
+    "field": "success.text",
+    "output": "public/voice/trappist-1h-found.wav"
   },
   {
     "planet": "Uranus",

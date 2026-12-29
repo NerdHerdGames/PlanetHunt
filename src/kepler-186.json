@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186",
+  "arrival": "Five planets around a little red star!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186-star",
+      "text": "Kepler-186 is a red dwarf. It’s smaller and cooler than the Sun."
+    },
+    {
+      "cue": "kepler-186-family",
+      "text": "Five known planets circle this star. All five are less than twice as wide as Earth."
+    },
+    {
+      "cue": "kepler-186-discovery",
+      "text": "The four inner planets travel close together. The fifth, planet f, circles much farther out."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186-find",
+    "text": "Can you turn the star to bring a bright patch to the middle?"
+  },
+  "success": {
+    "cue": "kepler-186-found",
+    "text": "You found a bright patch! We drew those sparks to show how stars can shine more brightly in places."
+  }
+}

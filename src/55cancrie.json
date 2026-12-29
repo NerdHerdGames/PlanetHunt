@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri e",
+  "arrival": "A year in less than a day!",
+  "axialTilt": 9,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancrie-year",
+      "text": "55 Cancri e goes around its star in about eighteen hours. That’s less than one Earth day!"
+    },
+    {
+      "cue": "55cancrie-family",
+      "text": "This super-Earth is nearly twice as wide as our planet."
+    },
+    {
+      "cue": "55cancrie-discovery",
+      "text": "It’s so hot that rock can melt. Imagine an ocean made of glowing lava!"
+    }
+  ],
+  "challenge": {
+    "cue": "55cancrie-find",
+    "text": "Turn 55 Cancri e until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "55cancrie-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

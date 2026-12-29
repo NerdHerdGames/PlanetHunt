@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { loadPlanet, textures } from './planet'
-import { definition, type PlanetId } from './planets'
+import { definition, isRedDwarf, type PlanetId } from './planets'
 import { framing, zoom } from './logic'
 import { makeGalaxy } from './galaxy'
 import { makeSky } from './sky'
@@ -77,7 +77,7 @@ export async function createWorld(
   function makeLocal(id: SystemId, previews?: Awaited<ReturnType<typeof loadPreviews>>) {
     const system = makeSystem(scene, low, markers, id, previews)
     const transit = makeTransit(scene, system, sky, low, sun)
-    sky.uniforms.redDwarf.value = Number(id === 'proxima')
+    sky.uniforms.redDwarf.value = Number(isRedDwarf(system.starId))
     return { system, transit }
   }
   let local: ReturnType<typeof makeLocal> | undefined = makeLocal('sol')

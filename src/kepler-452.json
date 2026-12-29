@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-452",
+  "arrival": "A star much like our Sun!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-452",
+  "facts": [
+    {
+      "cue": "kepler-452-star",
+      "text": "Kepler-452 is a star a lot like our Sun. They’re about the same temperature."
+    },
+    {
+      "cue": "kepler-452-family",
+      "text": "We know of one planet circling this star. It’s called Kepler-452 b."
+    },
+    {
+      "cue": "kepler-452-discovery",
+      "text": "From Earth, the planet passes in front of the star. Scientists saw the starlight dim just a little!"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-452-find",
+    "text": "Can you turn the star to find a little dark spot in the middle?"
+  },
+  "success": {
+    "cue": "kepler-452-found",
+    "text": "You found a starspot! A cooler patch looks dark next to the hot gas."
+  }
+}

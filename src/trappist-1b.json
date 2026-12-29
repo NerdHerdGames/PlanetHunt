@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 b",
+  "arrival": "The closest of seven to its star!",
+  "axialTilt": 9,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1b-year",
+      "text": "A year on TRAPPIST-1 b lasts about a day and a half on Earth."
+    },
+    {
+      "cue": "trappist-1b-family",
+      "text": "This planet hugs the inside track. All six of its neighbors circle farther out."
+    },
+    {
+      "cue": "trappist-1b-discovery",
+      "text": "It gets about four times as much energy from its star as Earth gets from the Sun."
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1b-find",
+    "text": "Can you turn TRAPPIST-1 b until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "trappist-1b-found",
+    "text": "You found the line between day and night!"
+  }
+}

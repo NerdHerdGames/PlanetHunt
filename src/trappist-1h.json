@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 h",
+  "arrival": "The smallest of the seven!",
+  "axialTilt": 8,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1h-year",
+      "text": "TRAPPIST-1 h takes nearly nineteen Earth days to go around its star."
+    },
+    {
+      "cue": "trappist-1h-family",
+      "text": "This little world is about three quarters as wide as Earth."
+    },
+    {
+      "cue": "trappist-1h-discovery",
+      "text": "Planet h is the farthest of these seven from the star. It gets the least starlight."
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1h-find",
+    "text": "Can you turn TRAPPIST-1 h until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "trappist-1h-found",
+    "text": "You found the line between day and night!"
+  }
+}

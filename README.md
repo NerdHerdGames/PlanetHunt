@@ -1,6 +1,6 @@
-# PlanetHunt • Explore Sol and Proxima Centauri
+# PlanetHunt • Explore seven star systems
 
-PlanetHunt opens on the Sol System map. Visit 14 destinations here or travel to Proxima Centauri for three more. Each visit includes three facts and a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
+PlanetHunt opens on the Sol System map. Explore 48 destinations across seven systems, each with three facts and a discovery challenge. You can also visit the black hole Sagittarius A\* at the center of the galaxy. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
 
 ## Start on this PC
 
@@ -27,18 +27,34 @@ The relative Vite base and asset URLs support the repository subdirectory. The p
 
 All play assets are served locally. No account, external CDN or runtime internet access is needed. The tablet still needs the local server. Standalone installation is outside Phase 1.
 
+## Destinations
+
+Tap **Milky Way** and choose a star. The gold arrow on arrival points to a suggested first stop. You can visit the star itself and every planet on the map.
+
+| System | Approximate distance from Earth | Planets from the star outward | Suggested first stop |
+| --- | ---: | --- | --- |
+| Sol | Home | Eight planets and five dwarf planets | Earth |
+| Proxima Centauri | 4.2 light-years | d, b | Proxima b |
+| TRAPPIST-1 | 40 light-years | b, c, d, e, f, g, h | TRAPPIST-1 e |
+| 55 Cancri A | 41 light-years | e, b, c, f, d | 55 Cancri e |
+| Kepler-186 | 580 light-years | b, c, d, e, f | Kepler-186 f |
+| Kepler-452 | 1,400 light-years | b | Kepler-452 b |
+| Kepler-90 | 2,540 light-years | b, c, i, d, e, f, g, h | Kepler-90 i |
+
+The maps exaggerate spacing for small fingers. The distance labels for Kepler-90 and Kepler-452 use rounded discovery-era estimates. The [science and artwork credits](public/credits.txt) link to the latest catalog measurements. All exoplanet views are artist’s impressions.
+
 ## Play
 
-- Tap **Milky Way** on either system map. Drag to spin the galaxy, then tap a star, its ring or its name. A gold arrow marks the current system. Sol and Proxima Centauri move together on the same spiral arm, with a small gap between their touch targets. Tap the other star for a seven-second jump.
+- Tap **Milky Way** on any system map. Drag to spin the galaxy, then tap a star, its ring or its name. A gold arrow marks the current system. Sol and Proxima Centauri move together on the same spiral arm, with a small gap between their touch targets. Tap a different star for a seven-second jump.
 - Tap **Sagittarius A\*** or the dark center of the Milky Way for a close-up. Drag down to look over the glowing disk, up to see it edge-on and sideways to turn it. **Back** or Escape restores your galaxy view. The black hole is enlarged for play. The bright ring shows bent light around the shadow. The event horizon lies inside it.
-- On arrival tap **Proxima d** on the inner orbit and try **Find day** to see its sunny side. Fly to **Proxima b** on the outer orbit and try **Find dusk** to bring the boundary between day and night to the middle. Tap **Proxima** for a close-up of the red dwarf and try **Find sparks**. All three views are artist’s impressions.
-- Tap the house to go **Home** to Sol from Proxima, including from orbit. Selecting the current system in the galaxy preserves its map angle and saved orbit. A jump to a different system releases the old map and clears that orbit. **Skip** or Escape shortens the trip. Reduced motion replaces the tunnel with a dissolve.
+- At Proxima Centauri, tap **Proxima d** on the inner orbit and try **Find day** to see its sunny side. Fly to **Proxima b** on the outer orbit and try **Find dusk** to bring the boundary between day and night to the middle. Tap **Proxima** for a close-up of the red dwarf and try **Find sparks**. All three views are artist’s impressions.
+- Tap the house to go **Home** to Sol from any other system, including from orbit. Selecting the current system in the galaxy preserves its map angle and saved orbit. A jump to a different system releases the old map and clears that orbit. **Skip** or Escape shortens the trip. Reduced motion replaces the tunnel with a dissolve.
 
 - Drag the Sol map and watch the dark sunspots move across the Sun. Tap the gold ring or **Sun** label to visit our star. In orbit, tap **Find spots** and drag a dark patch to the middle. The surface is an artist’s impression.
-- Tap **Sol System** or **Proxima** in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the current destination, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
+- Tap the system name in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the current destination, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
 - The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Earth is highlighted on first open. Tap any glowing ring or label. Cyan marks planets and purple marks dwarf planets. The first visit uses a short approach. Choose a different destination for a ten-second flight. Tap **Skip** or press Escape to arrive as soon as the destination is ready. Reduced motion uses a short fade. The arrival caption is silent so the player can choose when to hear a fact. If loading fails, use **Retry** or choose another destination. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
 - Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
-- Tap **facts** in orbit. Earth has narration. The other 15 destinations are caption-only while their 75 lines await recording. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- Tap **facts** in orbit. Earth has narration. The other 47 destinations have captions while their [235 lines await recording](docs/voice-lines-to-generate.json). During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
 - Tap **Find lights** and bring some golden lights toward the middle of Earth. On Mars tap **Find ice** and drag down to see the white north polar cap. On Mercury tap **Find rays** and center a bright star-shaped splash around a crater. On Venus tap **Find crescent** and drag until the sunlit side looks like a banana. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
 - On Jupiter, **Find red spot** centers the Great Red Spot. On Saturn, **Thin rings** asks for an edge-on view. On Uranus, **Find hoop** asks for a circular view from above a pole. On Neptune, **Find storm** centers the historical Great Dark Spot. See the [science and artwork credits](public/credits.txt) for the sources and illustrative changes.
 - On Ceres, **Find salt** centers the bright deposits in Occator Crater. On Pluto, **Find heart** centers the pale heart-shaped region. On Haumea, **Wide side** asks for a broadside view. On Makemake, **Find half** asks for a half-lit disk. On Eris, **Full glow** asks for a fully lit view.
@@ -63,9 +79,9 @@ Change `flightSpeed` near the top of [src/flight.ts](src/flight.ts). It multipli
 | `npm run smoke` | Exercise the latest build in installed Chrome with Playwright and software WebGL. Build first. Screenshots go to .local. |
 | `npm run format` | Run Prettier |
 
-The smoke test uses touch emulation and checks both texture sets, the five Earth recordings, pending captions on all 15 other destinations, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks repeated Earth and Mars switches, broken texture recovery with Retry and unexpected off-origin requests. The flight suite steps the animation clock through 20 Earth–Mars round trips plus a tour of the four outer planets, five dwarf planets and the Sun across the two profiles, compares texture counts at matching map views and exercises Skip, delayed downloads, failed arrivals and resume. Its simulated frame times do not measure mobile GPU performance.
+The smoke test uses touch emulation and checks both texture sets, the five Earth recordings, pending captions, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks repeated Earth and Mars switches, broken texture recovery with Retry and unexpected off-origin requests. The flight suite steps the animation clock through 20 Earth–Mars round trips plus a tour of the four outer planets, five dwarf planets and the Sun across the two profiles, compares texture counts at matching map views and exercises Skip, delayed downloads, failed arrivals and resume. Its simulated frame times do not measure mobile GPU performance.
 
-The browser suite serves the production build under `/PlanetHunt/` locally. The interstellar checks cover 20 round trips across two profiles, compare renderer geometry and texture counts, simulate a missing preview, retry and suspension, and verify both discoveries by touch and with help.
+The browser suite serves the production build under `/PlanetHunt/` locally. The interstellar checks cover 20 round trips across two profiles, compare renderer geometry and texture counts, simulate a missing preview, retry and suspension, and verify the Proxima discoveries by touch and with help. The suite also visits all 31 destinations in the five additional systems, checks their caption and discovery controls, and returns Home.
 
 ### On-device checklist
 
@@ -80,9 +96,9 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 
 ## Source map
 
-- `src/galaxy.ts` places two selectable 3D stars and Sagittarius A\* on the Milky Way. `src/black-hole.frag.glsl` draws the shadow and hot gas. `src/galaxy.css` styles the labels and controls. `src/jump.ts` and `src/jump.frag.glsl` animate the tunnel while `src/world.ts` switches systems.
+- `src/galaxy.ts` places seven selectable 3D stars and Sagittarius A\* on the Milky Way. `src/black-hole.frag.glsl` draws the shadow and hot gas. `src/galaxy.css` styles the labels and controls. `src/jump.ts` and `src/jump.frag.glsl` animate the tunnel while `src/world.ts` switches systems.
 
-- `src/sol.ts` defines both system catalogs, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions destination controls. `src/labels.ts` keeps labels clear of the Sun and touch targets as the map rotates.
+- `src/sol.ts` defines the seven system catalogs, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions destination controls. `src/labels.ts` keeps labels clear of the Sun and touch targets as the map rotates.
 - `src/solar-surface.frag.glsl` shades the Sun’s 3D surface in both views. `src/planets.ts` defines the three sunspot groups used by the shader and the discovery challenge. `src/map-sun.frag.glsl` draws the corona on the map and the distant Sun in flight. The browser test checks the disk after each quarter turn in landscape and portrait.
 - `src/flight.ts` defines timing and route geometry. `src/transit.ts` directs the camera, Sun, flybys and proxy handoff. `src/dust.ts` draws nearby particles in one pass.
 - `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, planets and atmospheres.

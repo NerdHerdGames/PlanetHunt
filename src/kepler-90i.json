@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 i",
+  "arrival": "A computer helped find this world!",
+  "axialTilt": 12,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90i-year",
+      "text": "Kepler-90 i takes about two weeks to go around its star."
+    },
+    {
+      "cue": "kepler-90i-family",
+      "text": "A computer learned to recognize tiny dips in starlight. It helped people find this planet!"
+    },
+    {
+      "cue": "kepler-90i-discovery",
+      "text": "It was the eighth planet found here, but it travels on the third path from the star."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90i-find",
+    "text": "Can you turn Kepler-90 i until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "kepler-90i-found",
+    "text": "You found the line between day and night!"
+  }
+}

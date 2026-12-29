@@ -1,0 +1,28 @@
+{
+  "name": "55 Cancri c",
+  "arrival": "A gas giant on the middle path!",
+  "axialTilt": 12,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+  "facts": [
+    {
+      "cue": "55cancric-year",
+      "text": "55 Cancri c takes about forty-four Earth days to circle its star."
+    },
+    {
+      "cue": "55cancric-family",
+      "text": "This gas giant has more than fifty times the mass of Earth!"
+    },
+    {
+      "cue": "55cancric-discovery",
+      "text": "It takes about three times as long to go around as its inner neighbor, planet b."
+    }
+  ],
+  "challenge": {
+    "cue": "55cancric-find",
+    "text": "Can you turn 55 Cancri c until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "55cancric-found",
+    "text": "You found the line between day and night!"
+  }
+}

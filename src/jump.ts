@@ -1,5 +1,6 @@
 import { MathUtils, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from 'three'
-import type { SystemId } from './sol'
+import { systems, type SystemId } from './sol'
+import { isRedDwarf } from './planets'
 import fragmentShader from './jump.frag.glsl?raw'
 
 // The opaque part of the tunnel protects the switch between local scenes.
@@ -51,7 +52,7 @@ export function makeTunnel(galaxy: Texture) {
     uniforms.time.value = time / 1000
     uniforms.fade.value = cover
     uniforms.aspect.value = aspect
-    uniforms.red.value = Number(to === 'proxima')
+    uniforms.red.value = Number(isRedDwarf(systems[to].star.destination!))
   }
   return {
     mesh,

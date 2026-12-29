@@ -11,8 +11,12 @@ void main(){
    float plumes=.5+.5*sin(23.*p.y+11.*p.x+5.*sin(7.*p.z));
    vec3 color=vec3(1.,.31,.055)*(.64*exp(-h*36.)+(.24+.11*threads)*plumes*exp(-h*13.));
    color+=vec3(1.,.78,.39)*.85*exp(-h*130.);
-   #ifdef PROXIMA
+   #if defined(RED_STAR) || defined(ULTRACOOL_STAR)
    color*=vec3(1.4,.24,.47);
+   #elif defined(WHITE_STAR)
+   color*=vec3(.94,1.44,2.8);
+   #elif defined(AMBER_STAR)
+   color*=vec3(1.,.7,.48);
    #endif
    #elif defined(GOLDEN)
    vec3 color=vec3(1.,.72,.37)*(.09+.91*day)*(.83*exp(-h*75.)+.2*exp(-h*18.));

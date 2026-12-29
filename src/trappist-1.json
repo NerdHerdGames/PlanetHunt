@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1",
+  "arrival": "Seven rocky worlds in one family!",
+  "axialTilt": 7,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1-star",
+      "text": "TRAPPIST-1 is a tiny red star. It’s just a little wider than Jupiter!"
+    },
+    {
+      "cue": "trappist-1-family",
+      "text": "Count the planets around this star. There are seven, all rocky and close to Earth’s size!"
+    },
+    {
+      "cue": "trappist-1-discovery",
+      "text": "When a planet crosses in front of the star, the light dips. That tiny dip helps us find planets."
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1-find",
+    "text": "Can you turn the star to bring a bright patch to the middle?"
+  },
+  "success": {
+    "cue": "trappist-1-found",
+    "text": "You found a bright patch! We drew those sparks to show how stars can shine more brightly in places."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 g",
+  "arrival": "The next-to-last orbit!",
+  "axialTilt": 8,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90g-year",
+      "text": "Kepler-90 g takes about two hundred and eleven Earth days to circle its star."
+    },
+    {
+      "cue": "kepler-90g-family",
+      "text": "It has about fifteen times the mass of Earth. That’s a lot of planet!"
+    },
+    {
+      "cue": "kepler-90g-discovery",
+      "text": "Only h goes around farther out. Can you find both on the map?"
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90g-find",
+    "text": "Turn Kepler-90 g until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "kepler-90g-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

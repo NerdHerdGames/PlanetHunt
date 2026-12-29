@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-90 b",
+  "arrival": "One week makes a year!",
+  "axialTilt": 9,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90",
+  "facts": [
+    {
+      "cue": "kepler-90b-year",
+      "text": "A trip around Kepler-90 takes planet b about seven Earth days."
+    },
+    {
+      "cue": "kepler-90b-family",
+      "text": "This is the innermost of the eight. It has the shortest year!"
+    },
+    {
+      "cue": "kepler-90b-discovery",
+      "text": "Planet b is about a third wider than Earth. Its neighbor c is smaller."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-90b-find",
+    "text": "Turn Kepler-90 b until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "kepler-90b-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}

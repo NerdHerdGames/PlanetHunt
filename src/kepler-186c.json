@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186 c",
+  "arrival": "Just over a week makes a year!",
+  "axialTilt": 3,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186c-year",
+      "text": "Kepler-186 c takes just over seven Earth days to circle its star."
+    },
+    {
+      "cue": "kepler-186c-family",
+      "text": "This world is about a quarter wider than Earth."
+    },
+    {
+      "cue": "kepler-186c-discovery",
+      "text": "Its path is between b and d. All three pass in front of the star when seen from Earth."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186c-find",
+    "text": "Can you turn Kepler-186 c until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "kepler-186c-found",
+    "text": "You found the line between day and night!"
+  }
+}

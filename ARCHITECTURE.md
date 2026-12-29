@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 3 implemented.** The Milky Way connects Sol’s 14 playable destinations with Proxima Centauri, Proxima d and Proxima b. See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open.
+**Status — Phase 3 implemented.** The Milky Way connects 48 orbitable destinations across seven systems. The central black hole has its own close-up. See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open.
 
 ## Phase 1 · Explore Earth
 
@@ -123,11 +123,11 @@ The Sun is a star at the origin. Both views use the same procedural shader and t
 
 ## Phase 3 · Nearby stars
 
-Both systems share the planet loader, orbit controls and local flights. The rotating Milky Way map uses original spiral artwork and two selectable 3D stars. The stars reuse the system map shaders. Opening the galaxy loads only the spiral and star markers in addition to the active system. Returning to the map or starting a covered system swap releases the galaxy resources. The jump uses a procedural tunnel and samples the shared sky texture. [world.ts](src/world.ts) releases the old detail set, flight proxies and system before [system.ts](src/system.ts) requests the destination previews. The new scene must render under cover before the controls reappear. A failed preview batch releases decoded textures and returns to the galaxy with Retry and Home.
+All systems share the planet loader, orbit controls and local flights. The rotating Milky Way map uses original spiral artwork and seven selectable 3D stars. The stars reuse the system map shaders. Opening the galaxy loads only the spiral and star markers in addition to the active system. Returning to the map or starting a covered system swap releases the galaxy resources. The jump uses a procedural tunnel and samples the shared sky texture. [world.ts](src/world.ts) releases the old detail set, flight proxies and system before [system.ts](src/system.ts) requests the destination previews. The new scene must render under cover before the controls reappear. A failed preview batch releases decoded textures and returns to the galaxy with Retry and Home.
 
 **Sagittarius A\*.** Tap the galactic center to enter the `core` view. The galaxy owns one screen-facing mesh for both scales. [The shader](src/black-hole.frag.glsl) approximates a lensed disk, a secondary image and a photon ring in one pass. The scale, color, disk angle and motion are illustrative. Dragging changes the viewing angle independently of the map. The parked system and orbit stay loaded, with no additional textures or system jump. Back restores the map orientation. Reduced motion skips the zoom and pauses the gas. The event horizon explanation is a silent map caption.
 
-**Jump.** Pull back from the system to the Milky Way. Drag to spin the galaxy. Tap the Proxima Centauri star or label to jump, arrive at its system map, then tap Proxima d or Proxima b to orbit. A persistent Home control offers a direct trip back to Sol.
+**Jump.** Pull back from the system to the Milky Way. Drag to spin the galaxy. Tap any star or label to jump to its system map, then choose a planet or the central star to orbit. A persistent Home control offers a direct trip back to Sol.
 
 Use generous invisible touch targets around small bodies and their labels. Aim for 56 CSS pixels or the equivalent platform size. Give each gesture one owner. Releasing a pinch must never select a planet. Cross at most one map boundary per gesture, with a small dead band. Provide Skip and a reduced-motion dissolve for every trip. Keep labels anchored and hide overlapping minor labels before hiding a selected destination.
 
@@ -135,7 +135,8 @@ Use generous invisible touch targets around small bodies and their labels. Aim f
 
 - **Sol** — The Sun, eight planets and five dwarf planets from Phase 2.
 - **Proxima Centauri** — Visit the red dwarf and its two confirmed planets in the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Centauri%20d). [Proxima d](https://science.nasa.gov/exoplanet-catalog/proxima-centauri-d/) orbits in about 5.1 days, inside [Proxima b](https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/), which takes about 11.2 days. Their map bands preserve the approximate ratio of orbital distances. Both planetary surfaces and the star are artist’s impressions. Proxima c remains a candidate in this archive, so it is excluded from the playable map.
-- **Milky Way** — Sol and Proxima Centauri share a point on the rotating spiral. Offset their markers in screen space so both stay independently selectable through a full turn. At [about 4.2 light-years apart in a galaxy roughly 100,000 light-years wide](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/), the pair spans at most 0.084 pixels on a 2,000-pixel-wide galaxy. Label the galaxy and compressed system maps “Distances simplified.”
+- **Additional systems** — TRAPPIST-1, Kepler-90, Kepler-186, Kepler-452 and 55 Cancri A contribute 26 planets and five stars. The [system catalog](src/sol.ts) records inner-to-outer order, projected map sizes, initial destinations and approximate distances. [Credits](public/credits.txt) include the catalogs and discovery-era distance estimates. Surface maps, storm bands, oceans, ice, rotation and tilts are illustrations. Star and surface types select shared shader programs.
+- **Milky Way** — [The galaxy layout](src/galaxy.ts) spaces markers around a projected ellipse. Sol and Proxima Centauri share an angular slot with enough separation to tap each independently through a full turn. At [about 4.2 light-years apart in a galaxy roughly 100,000 light-years wide](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/), the pair spans at most 0.084 pixels on a 2,000-pixel-wide galaxy. The maps label the scale simplification.
 - **Later** — Moons, additional stars, cluster maps, ephemerides, surface landings and free piloting. A future cluster can use the same map selection interface to list its member systems. The first build needs no star catalog service.
 
 ## Shared architecture for Phases 2 and 3
@@ -231,6 +232,6 @@ A 2048 × 1024 RGBA8 texture with a full mip chain is about 10.7 MiB uncompresse
 
 | Step | Build | Pass condition |
 | --- | --- | --- |
-| 3. Proxima round trip | Add the two-star galaxy map, one-system loader, star jump, Proxima b, Proxima d and Home. | Run 20 round trips against local assets. Compare memory at the same Sol view after warm-up and at the end. Test Skip early and late, rapid taps, suspend/resume and a missing asset. |
+| 3. Proxima round trip | Add the Milky Way, one-system loader, star jumps, Home and six systems beyond Sol. | Run 20 round trips against local assets. Compare memory at the same Sol view after warm-up and at the end. Test Skip early and late, rapid taps, suspend/resume and a missing asset. |
 
 **Browser results** — In local Chrome with software WebGL and a stepped animation clock, [the jump test](tests/jumps.mjs) completed ten measured round trips per profile under the Pages subpath. After warm-up the Sol map consistently reported 14 textures and 19 geometries, and Proxima reported 3 textures and 8 geometries. The samples include shared resources and exclude close-ups. Hardware memory, sustained frame rate and touch behavior on the two tablets still need on-device verification.

@@ -1,0 +1,28 @@
+{
+  "name": "Kepler-186 f",
+  "arrival": "A small world in the habitable zone!",
+  "axialTilt": 5,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+  "facts": [
+    {
+      "cue": "kepler-186f-year",
+      "text": "Kepler-186 f takes about a hundred and thirty Earth days to go around its star."
+    },
+    {
+      "cue": "kepler-186f-family",
+      "text": "It’s close to Earth’s size. It was the first planet this small found in a star’s habitable zone!"
+    },
+    {
+      "cue": "kepler-186f-discovery",
+      "text": "In that zone, water could stay liquid with the right air. We don’t know if there’s life here."
+    }
+  ],
+  "challenge": {
+    "cue": "kepler-186f-find",
+    "text": "Can you turn Kepler-186 f until half the circle is bright and half is dark?"
+  },
+  "success": {
+    "cue": "kepler-186f-found",
+    "text": "You found the line between day and night!"
+  }
+}

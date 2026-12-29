@@ -21,7 +21,10 @@ void main(){
     vec3 clouds=texture2D(dayMap,tex).rgb;
     vec3 haze=vec3(1.,.76,.52);
     float accent=0.;
-    #ifdef JUPITER
+    #ifdef EXOPLANET
+        haze=mix(clouds,vec3(.8,.91,1.),.52);
+        accent=.3*smoothstep(.54,.9,clouds.g);
+    #elif defined(JUPITER)
         clouds=(clouds-.57)*1.21+.57;
         // Accent the existing oval, preserving its fine cloud structure.
         vec3 delta=normalize(localNormal)-storm;

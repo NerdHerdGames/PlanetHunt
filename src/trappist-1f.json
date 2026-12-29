@@ -1,0 +1,28 @@
+{
+  "name": "TRAPPIST-1 f",
+  "arrival": "A world just a little wider than Earth!",
+  "axialTilt": 5,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+  "facts": [
+    {
+      "cue": "trappist-1f-year",
+      "text": "A year on TRAPPIST-1 f takes just over nine Earth days."
+    },
+    {
+      "cue": "trappist-1f-family",
+      "text": "Planet f is a little bigger across than Earth, but smaller across than its neighbor g."
+    },
+    {
+      "cue": "trappist-1f-discovery",
+      "text": "It gets less starlight than planet e. We imagined how frost might look here."
+    }
+  ],
+  "challenge": {
+    "cue": "trappist-1f-find",
+    "text": "Turn TRAPPIST-1 f until you see a thin, bright curve, like a banana."
+  },
+  "success": {
+    "cue": "trappist-1f-found",
+    "text": "That bright curve is called a crescent. You found it!"
+  }
+}
