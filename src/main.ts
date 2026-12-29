@@ -174,7 +174,8 @@ async function launch() {
       locationId = systemId
       const catalog = systemId && systems[systemId]
       const inGalaxy = next === 'galaxy'
-      failedSystem = inGalaxy ? trip : undefined
+      const inCore = next === 'core'
+      if (!inCore && view !== 'core') failedSystem = inGalaxy ? trip : undefined
       const travelling = ['flight', 'jump', 'inbound', 'outbound', 'pullback', 'return'].includes(
         next,
       )
@@ -187,6 +188,7 @@ async function launch() {
         (next === 'jump' && view === 'galaxy')
       )
       el('galaxy').inert = !inGalaxy
+      el('coreNote').hidden = !inCore
       el('jumpName').hidden = next !== 'jump'
       if (next === 'jump' && trip) el('jumpName').textContent = systems[trip].name
       if (inGalaxy) el('galaxyGuide').classList.remove('done')
@@ -216,10 +218,12 @@ async function launch() {
       el('sol').querySelector('span')!.textContent =
         systemId === 'proxima' ? 'Proxima' : 'Sol System'
       el('milky').hidden = !inSystem
-      el('home').hidden = !(inGalaxy || ((inSystem || inOrbit) && systemId === 'proxima'))
+      el('home').hidden = !(inGalaxy || inCore || ((inSystem || inOrbit) && systemId === 'proxima'))
       const kind = catalog?.bodies.find((b) => b.destination === current)?.kind
       const illustrated = current && definition(current).illustrated
-      el('worldKind').hidden = !inOrbit || !(kind === 'dwarf' || kind === 'star' || illustrated)
+      el('worldKind').hidden =
+        !inCore && (!inOrbit || !(kind === 'dwarf' || kind === 'star' || illustrated))
+      if (inCore) el('worldKind').textContent = 'Supermassive black hole · Artist’s impression'
       if (inOrbit) {
         const type =
           kind === 'star'
@@ -232,10 +236,10 @@ async function launch() {
         el('worldKind').textContent =
           type + (illustrated || kind === 'star' ? ' · Artist’s impression' : '')
       }
-      el('back').hidden = !((inSystem && current) || (inGalaxy && systemId))
+      el('back').hidden = !(inCore || (inSystem && current) || (inGalaxy && systemId))
       el('map').hidden = !(inSystem || pending)
       el('map').inert = pending
-      el('notice').hidden = !error && !pending && !failedSystem
+      el('notice').hidden = inCore || (!error && !pending && !failedSystem)
       el('retry').hidden = !error && !failedSystem
       el('mapGuide').hidden = !!error || pending
       el('notice').querySelector('span')!.textContent = failedSystem
@@ -271,18 +275,26 @@ async function launch() {
         el('facts').classList.toggle('long-name', selected().content.name.length > 7)
         huntLabel(selected().hunt, Search)
       }
-      if (inSystem || inOrbit || inGalaxy) {
-        const title = inGalaxy ? 'Milky Way' : inSystem ? catalog!.name : selected().content.name
+      if (inSystem || inOrbit || inGalaxy || inCore) {
+        const title = inCore
+          ? 'Sagittarius A*'
+          : inGalaxy
+            ? 'Milky Way'
+            : inSystem
+              ? catalog!.name
+              : selected().content.name
         main.classList.toggle('wide-title', title.length > 12)
         el('title').textContent = title
         document.title = title + ' • PlanetHunt'
         canvas.setAttribute(
           'aria-label',
-          inGalaxy
-            ? 'Milky Way. Drag to spin. Choose Sol or Proxima Centauri.'
-            : inSystem
-              ? title + '. Drag to spin. Choose a destination.'
-              : title + '. Drag to spin, or use the arrow keys.',
+          inCore
+            ? 'Sagittarius A*. Drag to turn and tilt the disk of hot gas.'
+            : inGalaxy
+              ? 'Milky Way. Drag to spin. Choose Sol, Proxima Centauri or Sagittarius A*.'
+              : inSystem
+                ? title + '. Drag to spin. Choose a destination.'
+                : title + '. Drag to spin, or use the arrow keys.',
         )
         if (inSystem) el('mapGuide').classList.remove('done')
       }
@@ -310,15 +322,18 @@ async function launch() {
     world.navigate()
   }
   el('milky').onclick = world.openGalaxy
+  el('sagittarius').onclick = () => world.focusCore(true)
   el('to-sol').onclick = () => world.visit('sol')
   el('to-proxima').onclick = () => world.visit('proxima')
   el('home').onclick = () => {
+    if (view === 'core') world.focusCore(false)
     if (view === 'orbit') dismiss()
     world.visit('sol')
   }
   el('retry').onclick = () => (failedSystem ? world.visit(failedSystem) : world.navigate(failed))
   el('back').onclick = () => {
-    if (view === 'system') world.navigate()
+    if (view === 'core') world.focusCore(false)
+    else if (view === 'system') world.navigate()
     else if (view === 'galaxy' && locationId) world.visit(locationId)
   }
   el('facts').onclick = () => {

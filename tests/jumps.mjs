@@ -68,8 +68,10 @@ export async function verifyJumps(browser, url, low) {
   await arrive()
   await reveal()
   await shot('galaxy')
-  const stars = page.locator('#galaxy .destination')
-  assert.equal(await stars.count(), 2)
+  const targets = page.locator('#galaxy .destination')
+  assert.equal(await targets.count(), 3)
+  const core = page.locator('#sagittarius')
+  const center = await core.boundingBox()
   const solStar = page.locator('#to-sol')
   const start = await solStar.boundingBox()
   const viewport = page.viewportSize()
@@ -89,8 +91,9 @@ export async function verifyJumps(browser, url, low) {
     )
     const delta = Math.hypot(current.x - start.x, current.y - start.y)
     assert.ok(step === 8 ? delta < 2 : delta > 30, 'Star should move with the galaxy')
+    assert.deepEqual(await core.boundingBox(), center)
     assert.ok(
-      await stars.evaluateAll((buttons) =>
+      await targets.evaluateAll((buttons) =>
         buttons.every((button) => {
           const rect = button.getBoundingClientRect()
           return (
@@ -113,6 +116,24 @@ export async function verifyJumps(browser, url, low) {
       ),
     )
   }
+  // Inspecting the core keeps the same galaxy orientation and parked orbit.
+  await core.locator('.tag').tap()
+  await at('core')
+  await advance(1000)
+  assert.equal(await page.textContent('#title'), 'Sagittarius A*')
+  assert.match(await page.textContent('#coreNote'), /event horizon/)
+  assert.ok(await page.isHidden('#galaxy'))
+  await shot('sagittarius')
+  await page.mouse.move(viewport.width / 2, viewport.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(viewport.width * 0.8, viewport.height * 0.85)
+  await page.mouse.up()
+  await advance(100)
+  await tap('back')
+  await advance(1000)
+  await at('galaxy')
+  assert.deepEqual(await solStar.boundingBox(), start)
+  assert.ok(await page.isHidden('#coreNote'))
   assert.equal(await page.getAttribute('#to-sol', 'aria-current'), 'true')
   assert.ok(!requests.some((p) => p.includes('proxima')))
   // A pinch beginning on a destination must never choose it on release.
@@ -217,6 +238,14 @@ export async function verifyJumps(browser, url, low) {
       await arrive()
       await reveal()
       assert.equal(await page.getAttribute('#to-proxima', 'aria-current'), 'true')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await tap('sagittarius')
+      await at('core')
+      await advance(16)
+      await page.keyboard.press('Escape')
+      await advance(16)
+      await at('galaxy')
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
       await tap('back')
       await arrive()
       assert.equal(await page.getAttribute('#map .current', 'id'), 'proximab')
@@ -242,6 +271,12 @@ export async function verifyJumps(browser, url, low) {
     if (i === 0) {
       await reveal()
       await click('to-sol')
+    } else if (i === 1) {
+      await reveal()
+      await tap('sagittarius')
+      await at('core')
+      await advance(16)
+      await tap('home')
     } else await click('home')
     if (i > 1) await click('skip')
     await arrive()

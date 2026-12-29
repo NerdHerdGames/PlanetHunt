@@ -68,7 +68,9 @@ export async function createWorld(
   const atlas = document.getElementById('galaxy')!
   let overviewMap: ReturnType<typeof makeGalaxy> | undefined
   let galaxyYaw = 0
+  let coreZoom = 0
   function closeGalaxy() {
+    coreZoom = 0
     overviewMap?.dispose()
     overviewMap = undefined
   }
@@ -111,6 +113,7 @@ export async function createWorld(
   let dissolve = false
   let pointer: number | undefined
   let previousX = 0
+  let previousY = 0
   const stats = document.querySelector<HTMLOutputElement>('#stats')!
   stats.hidden = !params.has('debug')
   let pixelRatio = low ? Math.min(1, devicePixelRatio) : Math.min(1.6, devicePixelRatio)
@@ -296,18 +299,22 @@ export async function createWorld(
     onView(view, local?.system.id, active?.id)
   }
   function down(event: PointerEvent) {
-    if ((view !== 'system' && view !== 'galaxy') || pointer !== undefined) return
+    if ((view !== 'system' && view !== 'galaxy' && view !== 'core') || pointer !== undefined) return
     canvas.setPointerCapture(event.pointerId)
     pointer = event.pointerId
     previousX = event.clientX
+    previousY = event.clientY
   }
   function move(event: PointerEvent) {
     if (pointer !== event.pointerId) return
     const delta = ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
     if (view === 'galaxy') galaxyYaw += delta
+    else if (view === 'core')
+      overviewMap?.turnCore(delta, (event.clientY - previousY) / canvas.clientHeight)
     else if (view === 'system' && local) local.system.orbits.rotation.y += delta
     else return
     previousX = event.clientX
+    previousY = event.clientY
     onDrag()
   }
   function release(event: PointerEvent) {
@@ -369,6 +376,12 @@ export async function createWorld(
     dissolve = reduced.matches
     onView(view, local?.system.id)
   }
+  function focusCore(open: boolean) {
+    if (view !== (open ? 'galaxy' : 'core')) return
+    pointer = undefined
+    view = open ? 'core' : 'galaxy'
+    onView(view, local?.system.id, saved?.id ?? active?.id)
+  }
   function visit(to: SystemId) {
     if (jump || !['galaxy', 'system', 'orbit'].includes(view)) return
     if (local?.system.id === to) {
@@ -427,6 +440,7 @@ export async function createWorld(
         galaxyYaw,
         reduced.matches ? 0 : now,
         galaxyAmount,
+        MathUtils.smoothstep(coreZoom, 0, 1),
       )
       renderer.render(scene, overviewMap.camera)
     } else renderer.render(scene, local?.system.camera ?? camera)
@@ -440,7 +454,9 @@ export async function createWorld(
     }
     // The old map or parked orbit recedes before the covered swap. Only
     // the target scene is drawn under the far end of the tunnel.
-    atlas.style.opacity = String(trip.from === 'galaxy' && !frame.swap ? 1 - frame.cover : 0)
+    atlas.style.opacity = String(
+      trip.from === 'galaxy' && !frame.swap && !coreZoom ? 1 - frame.cover : 0,
+    )
     veil.style.opacity = String(dissolve || trip.skip ? frame.cover : 0)
     tunnel.draw(trip.to, trip.time, dissolve || trip.skip ? 0 : frame.cover, camera.aspect)
     if (!frame.swap && trip.from === 'orbit') renderer.render(scene, camera)
@@ -460,11 +476,14 @@ export async function createWorld(
   }
   function drawView(now: number) {
     if (jump) return drawJump(now, jump)
-    if (view === 'galaxy' || view === 'pullback' || view === 'return') {
+    if (view === 'galaxy' || view === 'core' || view === 'pullback' || view === 'return') {
       const t = MathUtils.smoothstep(elapsed, 0, dissolve ? 300 : 1450)
-      const amount = view === 'galaxy' ? 1 : view === 'pullback' ? t : 1 - t
+      const amount = view === 'pullback' ? t : view === 'return' ? 1 - t : 1
       const reveal = dissolve ? Number(amount >= 0.5) : MathUtils.smoothstep(amount, 0.42, 1)
-      atlas.style.opacity = String(MathUtils.smoothstep(reveal, 0.65, 1))
+      atlas.style.opacity = String(
+        MathUtils.smoothstep(reveal, 0.65, 1) * (1 - MathUtils.smoothstep(coreZoom, 0, 0.45)),
+      )
+      if (view === 'galaxy') atlas.inert = coreZoom > 0.2
       if (dissolve) veil.style.opacity = String(1 - Math.abs(amount * 2 - 1))
       if (!reveal && view === 'return') closeGalaxy()
       drawMap(
@@ -473,7 +492,7 @@ export async function createWorld(
         1 - MathUtils.smoothstep(amount, 0, 0.32),
         reveal,
       )
-      if (t === 1 && view !== 'galaxy') {
+      if (t === 1 && (view === 'pullback' || view === 'return')) {
         view = view === 'pullback' ? 'galaxy' : 'system'
         onView(view, local?.system.id, saved?.id ?? active?.id)
       }
@@ -548,6 +567,10 @@ export async function createWorld(
     if (view === 'orbit') updateOrbit(now, dt)
     else elapsed += flight ? delta * flightSpeed : delta
     if (jump) jump.time += delta
+    if (view === 'core' || coreZoom > 0) {
+      const step = reduced.matches ? 1 : delta / 850
+      coreZoom = MathUtils.clamp(coreZoom + (view === 'core' ? step : -step), 0, 1)
+    }
     drawView(now)
     measure(now)
   }
@@ -637,6 +660,7 @@ export async function createWorld(
   return {
     navigate,
     openGalaxy,
+    focusCore,
     visit,
     skip() {
       if (flight) flight.skip = true

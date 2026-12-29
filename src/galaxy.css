@@ -72,6 +72,53 @@ main[data-system='proxima'] #facts.long-name svg {
 #galaxy .target {
   filter: drop-shadow(0 1px 3px #1a082ac9);
 }
+#sagittarius {
+  left: 50%;
+}
+#sagittarius .target {
+  border: none;
+  box-shadow: none;
+}
+@media (width < 410px) {
+  #to-proxima .tag span {
+    display: none;
+  }
+}
+#sagittarius .tag {
+  background: #211530f5;
+  border-color: #ffcb8f;
+  color: #fff0d8;
+  box-shadow: 0 2px 15px #180f29a3;
+}
+main[data-view='core'] #worldKind {
+  top: calc(var(--edge) + var(--size) / 2 + 4.4vmin);
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  color: #ffdfb8;
+}
+#coreNote {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: max(6vh, var(--bottom));
+  width: 95%;
+  text-align: center;
+  font-weight: 750;
+  font-size: clamp(14px, 2.45vmin, 26px);
+  text-shadow: 0 2px 10px #060821;
+  color: #d3dfff;
+}
+#coreNote strong {
+  display: block;
+  color: white;
+  font-weight: 950;
+}
+@media (max-aspect-ratio: 9/10) {
+  main[data-view='core'] #worldKind {
+    top: calc(18% + 5vw);
+  }
+}
 #galaxy .current .target::before {
   width: 22px;
   height: 16px;
@@ -86,12 +133,7 @@ main[data-system='proxima'] #facts.long-name svg {
   width: max-content;
   font-size: clamp(15px, 2.8vmin, 25px);
   padding: 0.09em 0.76em;
-  top: calc(50% + var(--diameter) / 2 + 1.35em);
-  left: calc(50% + var(--tag-shift, 0px));
   border-radius: 99px;
-}
-#galaxy .destination.above .tag {
-  top: calc(50% - var(--diameter) / 2 - 1.35em);
 }
 #galaxyGuide,
 #galaxy small {
@@ -118,7 +160,7 @@ main[data-system='proxima'] #facts.long-name svg {
 #galaxy:has(~ #notice:not([hidden])) :is(small, #galaxyGuide) {
   opacity: 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   #galaxy small {
     left: 50%;
     translate: -50%;

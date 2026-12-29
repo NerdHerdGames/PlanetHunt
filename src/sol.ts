@@ -91,6 +91,7 @@ export type View =
   | 'inbound'
   | 'flight'
   | 'galaxy'
+  | 'core'
   | 'pullback'
   | 'return'
   | 'jump'

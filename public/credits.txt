@@ -45,6 +45,9 @@ NASA Science, Makemake — https://science.nasa.gov/dwarf-planets/makemake/
 NASA Science, Eris — https://science.nasa.gov/dwarf-planets/eris/
 NASA Science, Sun Facts — https://science.nasa.gov/sun/facts/
 PlanetHunt renders the Sun procedurally. Colors, granulation, sunspot groups, corona and rotation speed are illustrative.
+Sagittarius A* — original PlanetHunt procedural illustration. The shadow, hot gas and bent light are enlarged for play. The disk orientation, brightness, colors and motion are illustrative.
+ESO and the Event Horizon Telescope Collaboration, Sagittarius A* — https://www.eso.org/public/news/eso2208-eht-mw/
+NASA Science, Anatomy of a Black Hole — https://science.nasa.gov/universe/black-holes/anatomy/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
 
 Three.js — https://threejs.org/ — licenses/three.txt

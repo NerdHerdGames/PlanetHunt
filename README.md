@@ -30,6 +30,7 @@ All play assets are served locally. No account, external CDN or runtime internet
 ## Play
 
 - Tap **Milky Way** on either system map. Drag to spin the galaxy, then tap a star, its ring or its name. A gold arrow marks the current system. Sol and Proxima Centauri move together on the same spiral arm, with a small gap between their touch targets. Tap the other star for a seven-second jump.
+- Tap **Sagittarius A\*** or the dark center of the Milky Way for a close-up. Drag down to look over the glowing disk, up to see it edge-on and sideways to turn it. **Back** or Escape restores your galaxy view. The black hole is enlarged for play. The bright ring shows bent light around the shadow. The event horizon lies inside it.
 - On arrival tap **Proxima b** to orbit the planet. Try **Find dusk** to bring the boundary between day and night to the middle. Tap **Proxima** on the map for a close-up of the red dwarf and try **Find sparks**. Both views are artist’s impressions.
 - Tap the house to go **Home** to Sol from Proxima, including from orbit. Selecting the current system in the galaxy preserves its map angle and saved orbit. A jump to a different system releases the old map and clears that orbit. **Skip** or Escape shortens the trip. Reduced motion replaces the tunnel with a dissolve.
 
@@ -79,7 +80,7 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 
 ## Source map
 
-- `src/galaxy.ts` places two selectable 3D stars on the Milky Way. `src/galaxy.css` styles the labels and controls. `src/jump.ts` and `src/jump.frag.glsl` animate the tunnel while `src/world.ts` switches systems.
+- `src/galaxy.ts` places two selectable 3D stars and Sagittarius A\* on the Milky Way. `src/black-hole.frag.glsl` draws the shadow and hot gas. `src/galaxy.css` styles the labels and controls. `src/jump.ts` and `src/jump.frag.glsl` animate the tunnel while `src/world.ts` switches systems.
 
 - `src/sol.ts` defines both system catalogs, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions destination controls. `src/labels.ts` keeps labels clear of the Sun and touch targets as the map rotates.
 - `src/solar-surface.frag.glsl` shades the Sun’s 3D surface in both views. `src/planets.ts` defines the three sunspot groups used by the shader and the discovery challenge. `src/map-sun.frag.glsl` draws the corona on the map and the distant Sun in flight. The browser test checks the disk after each quarter turn in landscape and portrait.

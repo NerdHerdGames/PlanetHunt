@@ -16,15 +16,26 @@
         tabindex="0"
       ></canvas>
       <section id="galaxy" aria-label="Milky Way" hidden inert>
+        <button
+          id="sagittarius"
+          class="destination"
+          aria-label="Explore Sagittarius A*, the supermassive black hole"
+        >
+          <span class="target"></span><span class="tag">Sagittarius A*</span>
+        </button>
         <button id="to-sol" class="destination star" aria-label="Visit Sol System">
           <span class="target"></span><span class="tag">Sol</span>
         </button>
         <button id="to-proxima" class="destination star" aria-label="Visit Proxima Centauri">
-          <span class="target"></span><span class="tag">Proxima Centauri</span>
+          <span class="target"></span><span class="tag">Proxima<span> Centauri</span></span>
         </button>
         <div id="galaxyGuide"><i data-lucide="move-horizontal"></i> Drag to spin</div>
-        <small>4.2 light-years apart · Distances simplified</small>
+        <small>Sol to Proxima · 4.2 light-years · Map not to scale</small>
       </section>
+      <div id="coreNote" hidden>
+        <strong>Inside the shadow is the event horizon.</strong>
+        Even light can’t escape once it crosses!
+      </div>
       <div id="veil"></div>
       <div id="jumpName" role="status" hidden></div>
       <button id="skip" hidden><span>Skip</span><i data-lucide="fast-forward"></i></button>
