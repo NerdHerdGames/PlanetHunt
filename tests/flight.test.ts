@@ -3,7 +3,7 @@ import { Vector3 } from 'three'
 import { flightFrame, makeRoute, duration, recoverEnd, releaseAt, holdAt } from '../src/flight'
 import { sol } from '../src/sol'
 
-it('approaches all 56 directed planetary routes without crossing the Sun', () => {
+it('approaches all 156 directed routes without crossing the Sun', () => {
   const points = sol
     .filter((body) => body.destination)
     .map(({ band, degrees }) => {
@@ -25,7 +25,7 @@ it('approaches all 56 directed planetary routes without crossing the Sun', () =>
       }
       routes++
     }
-  expect(routes).toBe(56)
+  expect(routes).toBe(156)
 })
 
 it('starts at the saved view, hides the departure before loading and ends at full orbit size', () => {

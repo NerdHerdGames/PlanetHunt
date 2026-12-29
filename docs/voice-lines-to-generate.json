@@ -1,5 +1,125 @@
 [
   {
+    "planet": "Ceres",
+    "cue": "ceres-belt",
+    "text": "Ceres is the biggest world in the asteroid belt, between Mars and Jupiter.",
+    "source": "src/ceres.json",
+    "field": "facts[0].text",
+    "output": "public/voice/ceres-belt.wav"
+  },
+  {
+    "planet": "Ceres",
+    "cue": "ceres-spin",
+    "text": "Ceres spins all the way around in just nine hours.",
+    "source": "src/ceres.json",
+    "field": "facts[1].text",
+    "output": "public/voice/ceres-spin.wav"
+  },
+  {
+    "planet": "Ceres",
+    "cue": "ceres-moons",
+    "text": "Earth has one moon. Ceres has no moons at all!",
+    "source": "src/ceres.json",
+    "field": "facts[2].text",
+    "output": "public/voice/ceres-moons.wav"
+  },
+  {
+    "planet": "Ceres",
+    "cue": "ceres-find",
+    "text": "Can you find the shiny white spots? Turn Ceres to put them in the middle.",
+    "source": "src/ceres.json",
+    "field": "challenge.text",
+    "output": "public/voice/ceres-find.wav"
+  },
+  {
+    "planet": "Ceres",
+    "cue": "ceres-found",
+    "text": "You found the bright spots! They’re patches of salt inside a crater called Occator.",
+    "source": "src/ceres.json",
+    "field": "success.text",
+    "output": "public/voice/ceres-found.wav"
+  },
+  {
+    "planet": "Eris",
+    "cue": "eris-size",
+    "text": "Eris is a little smaller than Earth’s Moon.",
+    "source": "src/eris.json",
+    "field": "facts[0].text",
+    "output": "public/voice/eris-size.wav"
+  },
+  {
+    "planet": "Eris",
+    "cue": "eris-year",
+    "text": "Eris takes about 557 Earth years to go all the way around the Sun.",
+    "source": "src/eris.json",
+    "field": "facts[1].text",
+    "output": "public/voice/eris-year.wav"
+  },
+  {
+    "planet": "Eris",
+    "cue": "eris-moon",
+    "text": "Eris has one known moon, Dysnomia. It goes around Eris in about 16 Earth days.",
+    "source": "src/eris.json",
+    "field": "facts[2].text",
+    "output": "public/voice/eris-moon.wav"
+  },
+  {
+    "planet": "Eris",
+    "cue": "eris-find",
+    "text": "Can you make Eris look like a full moon? Turn it until the whole circle looks bright.",
+    "source": "src/eris.json",
+    "field": "challenge.text",
+    "output": "public/voice/eris-find.wav"
+  },
+  {
+    "planet": "Eris",
+    "cue": "eris-found",
+    "text": "You found the sunny side! The night side is facing away from us.",
+    "source": "src/eris.json",
+    "field": "success.text",
+    "output": "public/voice/eris-found.wav"
+  },
+  {
+    "planet": "Haumea",
+    "cue": "haumea-shape",
+    "text": "Haumea is stretched out like a football. It spins once in about four hours!",
+    "source": "src/haumea.json",
+    "field": "facts[0].text",
+    "output": "public/voice/haumea-shape.wav"
+  },
+  {
+    "planet": "Haumea",
+    "cue": "haumea-ring",
+    "text": "Haumea has a thin ring around its middle. Scientists found it when the ring blocked light from a star.",
+    "source": "src/haumea.json",
+    "field": "facts[1].text",
+    "output": "public/voice/haumea-ring.wav"
+  },
+  {
+    "planet": "Haumea",
+    "cue": "haumea-moons",
+    "text": "Two small moons travel around Haumea. They’re called Namaka and Hiʻiaka.",
+    "source": "src/haumea.json",
+    "field": "facts[2].text",
+    "output": "public/voice/haumea-moons.wav"
+  },
+  {
+    "planet": "Haumea",
+    "cue": "haumea-find",
+    "text": "Can you make Haumea look wide like a football? Turn it to see its long side.",
+    "source": "src/haumea.json",
+    "field": "challenge.text",
+    "output": "public/voice/haumea-find.wav"
+  },
+  {
+    "planet": "Haumea",
+    "cue": "haumea-found",
+    "text": "You found the long side! Haumea looks wider from here than it does from the end.",
+    "source": "src/haumea.json",
+    "field": "success.text",
+    "output": "public/voice/haumea-found.wav"
+  },
+  {
     "planet": "Jupiter",
     "cue": "jupiter-size",
     "text": "Jupiter is the biggest planet. You could line up 11 Earths across its middle!",
@@ -38,6 +158,46 @@
     "source": "src/jupiter.json",
     "field": "success.text",
     "output": "public/voice/jupiter-found.wav"
+  },
+  {
+    "planet": "Makemake",
+    "cue": "makemake-color",
+    "text": "Makemake looks reddish brown. Scientists have found frozen methane on its surface.",
+    "source": "src/makemake.json",
+    "field": "facts[0].text",
+    "output": "public/voice/makemake-color.wav"
+  },
+  {
+    "planet": "Makemake",
+    "cue": "makemake-year",
+    "text": "Makemake takes about 305 Earth years to go around the Sun once.",
+    "source": "src/makemake.json",
+    "field": "facts[1].text",
+    "output": "public/voice/makemake-year.wav"
+  },
+  {
+    "planet": "Makemake",
+    "cue": "makemake-moon",
+    "text": "Makemake has a tiny moon nicknamed M K Two. It’s much harder to see than Makemake.",
+    "source": "src/makemake.json",
+    "field": "facts[2].text",
+    "output": "public/voice/makemake-moon.wav"
+  },
+  {
+    "planet": "Makemake",
+    "cue": "makemake-find",
+    "text": "Can you make half of Makemake bright and half dark? Turn it to split the light.",
+    "source": "src/makemake.json",
+    "field": "challenge.text",
+    "output": "public/voice/makemake-find.wav"
+  },
+  {
+    "planet": "Makemake",
+    "cue": "makemake-found",
+    "text": "You did it! We can see half of the sunny side and half of the night side.",
+    "source": "src/makemake.json",
+    "field": "success.text",
+    "output": "public/voice/makemake-found.wav"
   },
   {
     "planet": "Mars",
@@ -158,6 +318,46 @@
     "source": "src/neptune.json",
     "field": "success.text",
     "output": "public/voice/neptune-found.wav"
+  },
+  {
+    "planet": "Pluto",
+    "cue": "pluto-moons",
+    "text": "Pluto has five moons. Its biggest moon, Charon, is about half as wide as Pluto!",
+    "source": "src/pluto.json",
+    "field": "facts[0].text",
+    "output": "public/voice/pluto-moons.wav"
+  },
+  {
+    "planet": "Pluto",
+    "cue": "pluto-year",
+    "text": "One trip around the Sun takes Pluto about 248 Earth years.",
+    "source": "src/pluto.json",
+    "field": "facts[1].text",
+    "output": "public/voice/pluto-year.wav"
+  },
+  {
+    "planet": "Pluto",
+    "cue": "pluto-spin",
+    "text": "Pluto spins the other way from Earth. One turn takes more than six Earth days.",
+    "source": "src/pluto.json",
+    "field": "facts[2].text",
+    "output": "public/voice/pluto-spin.wav"
+  },
+  {
+    "planet": "Pluto",
+    "cue": "pluto-find",
+    "text": "Can you find Pluto’s heart? Turn Pluto until the pale heart is in the middle.",
+    "source": "src/pluto.json",
+    "field": "challenge.text",
+    "output": "public/voice/pluto-find.wav"
+  },
+  {
+    "planet": "Pluto",
+    "cue": "pluto-found",
+    "text": "You found the heart! A huge glacier made of ice fills its left side.",
+    "source": "src/pluto.json",
+    "field": "success.text",
+    "output": "public/voice/pluto-found.wav"
   },
   {
     "planet": "Saturn",

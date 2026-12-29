@@ -12,6 +12,15 @@ Mars terrain — David E. Smith and the Mars Global Surveyor MOLA team, NASA God
 https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/
 PlanetHunt shifted the longitude seam, averaged elevations into 2K and 1K grids, exaggerated slopes and encoded the resulting tangent-space normals as WebP.
 
+Ceres — Dawn Framing Camera, NASA/JPL-Caltech/UCLA/MPS/DLR/IDA, USGS Astrogeology. Global mosaic at 400 m per pixel, Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif.
+https://astrogeology.usgs.gov/search/map/ceres_dawn_fc_global_mosaic_400m
+Pluto — NASA/JHUAPL/SwRI. New Horizons Ralph/MVIC, Pluto Global Color Map, July 2015 flyby.
+https://science.nasa.gov/resource/pluto-global-color-map/
+Both mosaics were resized and color adjusted. Ceres's bright spots have extra contrast. Polar gaps and distorted edges have illustrative fill. Normal maps use brightness variation for shading and do not measure elevation.
+
+Haumea, Makemake and Eris — original procedural artwork. Colors, terrain, axis orientations and relative sizes are illustrative. Haumea's elongated shape and narrow equatorial ring are based on occultation studies. The shape and ring proportions are approximate.
+https://www.nature.com/articles/nature24051
+
 Science references for the original scripts
 NASA Science, Mercury Facts — https://science.nasa.gov/mercury/facts/
 NASA Science, Venus Facts — https://science.nasa.gov/venus/venus-facts/
@@ -21,6 +30,12 @@ NASA Science, Jupiter Facts — https://science.nasa.gov/jupiter/facts/
 NASA Science, Saturn Facts — https://science.nasa.gov/saturn/facts/
 NASA Science, Uranus Facts — https://science.nasa.gov/uranus/facts/
 NASA Science, Neptune Facts — https://science.nasa.gov/neptune/facts/
+NASA Science, Ceres Facts — https://science.nasa.gov/dwarf-planets/ceres/facts/
+NASA Science, Occator on Ceres' Limb — https://science.nasa.gov/photojournal/occator-on-ceres-limb/
+NASA Science, Pluto Facts — https://science.nasa.gov/dwarf-planets/pluto/facts/
+NASA Science, Haumea — https://science.nasa.gov/dwarf-planets/haumea/
+NASA Science, Makemake — https://science.nasa.gov/dwarf-planets/makemake/
+NASA Science, Eris — https://science.nasa.gov/dwarf-planets/eris/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
 
 Three.js — https://threejs.org/ — licenses/three.txt

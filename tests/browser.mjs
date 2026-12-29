@@ -57,7 +57,8 @@ try {
     await at('system')
     assert.equal(await page.isVisible('#back'), false)
     assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
-    assert.equal(await page.locator('#map button.destination').count(), 8)
+    assert.equal(await page.locator('#map button.destination').count(), 13)
+    assert.equal(await page.locator('#map .destination.dwarf').count(), 5)
     for (const button of await page.locator('#map button.destination').all()) {
       const rect = await button.boundingBox()
       assert.ok(rect.width >= 56 && rect.height >= 56)
@@ -77,11 +78,7 @@ try {
     const marsBox = await page.locator('#mars').boundingBox()
     assert.ok(marsBox.width >= 56 && marsBox.height >= 56)
     await shot('landing')
-    assert.ok(
-      !downloads.some((name) =>
-        /^[12]k_(mars|earth|mercury|venus|jupiter|saturn|uranus|neptune)/.test(name),
-      ),
-    )
+    assert.ok(!downloads.some((name) => /^[12]k_(?!stars_milky_way)/.test(name)))
     await tap('earth')
     await at('orbit')
     await page.waitForTimeout(350)
@@ -335,6 +332,11 @@ try {
       ['saturn', 0, -0.13],
       ['uranus', 0.3, 0],
       ['neptune', 0.19, 0.04],
+      ['ceres', 0.15, 0.12],
+      ['pluto', 0, 0.14],
+      ['haumea', 0.23, -0.06],
+      ['makemake', -0.21, 0],
+      ['eris', 0.31, 0.09],
     ]) {
       await tap('sol')
       await at('system')
@@ -343,6 +345,12 @@ try {
       assert.equal((await page.textContent('#title')).toLowerCase(), id)
       await page.waitForTimeout(250)
       await shot(id)
+      assert.equal(
+        await page.isVisible('#worldKind'),
+        ['ceres', 'pluto', 'haumea', 'makemake', 'eris'].includes(id),
+      )
+      if (['haumea', 'makemake', 'eris'].includes(id))
+        assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
       const checkLine = async (suffix) => {
         const cue = queue.find((line) => line.cue === id + '-' + suffix)
         if (cue) assert.equal(await page.textContent('#caption'), cue.text)

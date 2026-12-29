@@ -33,6 +33,9 @@ void main(){
         opacity=.75*band(r,2.,.018)+.55*band(r,1.88,.013)+.42*band(r,1.83,.009)
                 +.5*band(r,1.76,.012)+.36*band(r,1.66,.01)+.09*band(r,1.89,.12);
         #endif
+    #elif defined(HAUMEA)
+        color=vec3(.94,.89,.83);
+        opacity=.55;
     #elif defined(JUPITER)
         color=vec3(1.,.79,.62);
         opacity=.055*band(r,1.76,.082)+.025*band(r,1.59,.24);

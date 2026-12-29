@@ -1,0 +1,28 @@
+{
+  "name": "Makemake",
+  "arrival": "Makemake is a reddish dwarf planet.",
+  "axialTilt": 6,
+  "source": "https://science.nasa.gov/dwarf-planets/makemake/",
+  "facts": [
+    {
+      "cue": "makemake-color",
+      "text": "Makemake looks reddish brown. Scientists have found frozen methane on its surface."
+    },
+    {
+      "cue": "makemake-year",
+      "text": "Makemake takes about 305 Earth years to go around the Sun once."
+    },
+    {
+      "cue": "makemake-moon",
+      "text": "Makemake has a tiny moon nicknamed M K Two. It’s much harder to see than Makemake."
+    }
+  ],
+  "challenge": {
+    "cue": "makemake-find",
+    "text": "Can you make half of Makemake bright and half dark? Turn it to split the light."
+  },
+  "success": {
+    "cue": "makemake-found",
+    "text": "You did it! We can see half of the sunny side and half of the night side."
+  }
+}

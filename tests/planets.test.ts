@@ -31,22 +31,43 @@ it('keeps the outer discoveries visible and requires a turn from the arrival pos
   }
 })
 
+it('starts dwarf discoveries off target and guides to a reachable view', () => {
+  for (const id of ['ceres', 'pluto', 'haumea', 'makemake', 'eris'] as const) {
+    const spec = planets[id]
+    const tilt = (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180
+    const inverse = new Quaternion()
+      .setFromEuler(
+        new Euler(id === 'pluto' ? tilt : 0, spec.yaw, id === 'pluto' ? 0 : tilt, 'ZXY'),
+      )
+      .invert()
+    const eye = spec.eye.clone().applyQuaternion(inverse)
+    const sun = new Vector3(-0.84, 0.43, 0.46).normalize().applyQuaternion(inverse)
+    const target = spec.discovery()
+    expect(target(sun, eye, false), id).toBeUndefined()
+    const guide = target(sun, eye, true)!
+    expect(guide.length(), id).toBeCloseTo(1)
+    expect(target(sun, guide, false), id).toBeDefined()
+    if (id === 'pluto' || id === 'ceres') expect(guide.dot(sun)).toBeGreaterThan(0.3)
+  }
+})
+
 it.each([
   [1280, 800],
   [800, 480],
   [600, 960],
   [420, 670],
-])('keeps all eight planets and labels reachable through a full spin at %ix%i', (width, height) => {
-  const { size, tilt, center } = mapLayout(width, height)
+  [360, 720],
+])('keeps all 13 worlds and labels reachable through a full spin at %ix%i', (width, height) => {
+  const { size, tilt, center, tall } = mapLayout(width, height)
   const bodies = sol.filter((b) => b.destination)
-  expect(bodies).toHaveLength(8)
+  expect(bodies).toHaveLength(13)
   for (let angle = 0; angle < 360; angle++) {
     const markers = bodies.map(({ name, band, degrees, radius }) => {
       const a = ((degrees - angle) * Math.PI) / 180
       return {
         name,
-        x: width / 2 + size * band * Math.cos(a),
-        y: height * center + size * band * Math.sin(a) * Math.sin(tilt),
+        x: width / 2 + size * band * Math.cos(a) * (tall ? Math.sin(tilt) : 1),
+        y: height * center + size * band * Math.sin(a) * (tall ? 1 : Math.sin(tilt)),
         radius: Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
       }
     })

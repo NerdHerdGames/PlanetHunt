@@ -1,0 +1,28 @@
+{
+  "name": "Ceres",
+  "arrival": "Ceres lives in the asteroid belt.",
+  "axialTilt": 4,
+  "source": "https://science.nasa.gov/dwarf-planets/ceres/facts/",
+  "facts": [
+    {
+      "cue": "ceres-belt",
+      "text": "Ceres is the biggest world in the asteroid belt, between Mars and Jupiter."
+    },
+    {
+      "cue": "ceres-spin",
+      "text": "Ceres spins all the way around in just nine hours."
+    },
+    {
+      "cue": "ceres-moons",
+      "text": "Earth has one moon. Ceres has no moons at all!"
+    }
+  ],
+  "challenge": {
+    "cue": "ceres-find",
+    "text": "Can you find the shiny white spots? Turn Ceres to put them in the middle."
+  },
+  "success": {
+    "cue": "ceres-found",
+    "text": "You found the bright spots! They’re patches of salt inside a crater called Occator."
+  }
+}

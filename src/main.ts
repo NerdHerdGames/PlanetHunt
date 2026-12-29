@@ -21,7 +21,7 @@ import {
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
-import { planets, type PlanetId } from './planets'
+import { definition, planets, type PlanetId } from './planets'
 import { factIndex } from './logic'
 import { Narrator } from './narration'
 import { sol, type View } from './sol'
@@ -102,10 +102,11 @@ async function launch() {
   const selected = () => planets[current!]
   const markers = new Map<PlanetId, HTMLButtonElement>()
   const template = el('marker') as HTMLTemplateElement
-  for (const { destination, name } of sol) {
+  for (const { destination, name, kind } of sol) {
     if (!destination) continue
     const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
     button.id = destination
+    button.classList.toggle('dwarf', kind === 'dwarf')
     button.querySelector('.tag')!.textContent = name
     button.onclick = () => world.navigate(destination)
     el('map').append(button)
@@ -163,6 +164,15 @@ async function launch() {
         pending = view === 'loading'
       document.querySelector('main')!.dataset.view = view
       el('sol').hidden = !inOrbit
+      const dwarf =
+        inOrbit &&
+        current &&
+        sol.some((body) => body.destination === current && body.kind === 'dwarf')
+      el('worldKind').hidden = !dwarf
+      if (dwarf)
+        el('worldKind').textContent = definition(current!).illustrated
+          ? 'Dwarf planet · Artist’s impression'
+          : 'Dwarf planet'
       el('back').hidden = !inSystem || !current
       el('map').hidden = !(inSystem || pending)
       el('map').inert = pending
@@ -179,13 +189,18 @@ async function launch() {
           button.setAttribute(
             'aria-label',
             planets[key].content.name +
-              (key === current ? ', current location. Return to orbit' : '. Visit planet'),
+              (key === current
+                ? ', current location. Return to orbit'
+                : button.classList.contains('dwarf')
+                  ? '. Visit dwarf planet'
+                  : '. Visit planet'),
           )
         }
       }
       if (inOrbit) {
         if (arriving) el('arrival').textContent = selected().content.arrival
         el('facts').querySelector('span')!.textContent = selected().content.name + ' facts'
+        el('facts').classList.toggle('long-name', selected().content.name.length > 7)
         huntLabel(selected().hunt, Search)
       }
       if (inSystem || inOrbit) {

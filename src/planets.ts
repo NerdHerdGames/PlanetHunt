@@ -26,6 +26,12 @@ import jupiter from './jupiter.json'
 import saturn from './saturn.json'
 import uranus from './uranus.json'
 import neptune from './neptune.json'
+import ceres from './ceres.json'
+import pluto from './pluto.json'
+import haumea from './haumea.json'
+import makemake from './makemake.json'
+import eris from './eris.json'
+import dwarf from './dwarf.frag.glsl?raw'
 import giant from './giant.frag.glsl?raw'
 import cloudDeck from './venus.frag.glsl?raw'
 import { citySamples, findLights } from './logic'
@@ -61,7 +67,10 @@ type Planet = {
   // Relative globe size at arrival. Reserve room for prominent rings.
   framing?: number
   storm?: Vector3
+  shape?: [number, number, number]
+  illustrated?: boolean
   tiltDirection: 1 | -1
+  tiltAxis?: 'x' | 'z'
   yaw: number
   eye: Vector3
   spin: number
@@ -72,14 +81,34 @@ export function fixedSite(site: Vector3, threshold: number): Target {
   return (_, eye, guide) => (guide || site.dot(eye) >= threshold ? site : undefined)
 }
 
-// Centers in the north-up cloud maps. Keep the shader accent and hunt in sync.
-function cloudSite(x: number, y: number) {
-  const a = (x * Math.PI) / 256,
-    b = (y * Math.PI) / 256
+// Centers in north-up 2:1 maps. Keep the shader accent and hunt in sync.
+function mapSite(x: number, y: number, width = 512) {
+  const a = (x * 2 * Math.PI) / width,
+    b = (y * 2 * Math.PI) / width
   return new Vector3(-Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b))
 }
-const redSpot = cloudSite(189, 157)
-const darkSpot = cloudSite(280, 152)
+const redSpot = mapSite(189, 157)
+const darkSpot = mapSite(280, 152)
+
+function dwarfSurface(id: string) {
+  return {
+    shader: dwarf,
+    atmosphere: 'airless' as const,
+    maps: { dayMap: id + '.jpg', terrain: id + '_normal.webp' },
+  }
+}
+
+function phaseView(fraction: number, tolerance: number): Target {
+  const aim = 2 * fraction - 1
+  return (sun, eye, guide) => {
+    const phase = sun.dot(eye)
+    if (!guide) return Math.abs(phase - aim) < tolerance ? eye : undefined
+    if (aim === 1) return sun
+    const tangent = eye.clone().addScaledVector(sun, -phase)
+    if (tangent.lengthSq() < 1e-6) tangent.crossVectors(sun, new Vector3(0, 1, 0))
+    return tangent.setLength(Math.sqrt(1 - aim * aim)).addScaledVector(sun, aim)
+  }
+}
 
 // A ring's apparent width depends on the viewing latitude in planet space.
 function ringView(round: boolean): Target {
@@ -139,14 +168,7 @@ export const planets = {
     eye: new Vector3(-0.23, 0.09, 1).normalize(),
     // Small tilt from upright, with retrograde rotation encoded in the spin.
     spin: -0.008,
-    discovery: () => (sun: Vector3, eye: Vector3, guide: boolean) => {
-      const phase = sun.dot(eye)
-      if (!guide) return phase < -0.27 && phase > -0.78 ? eye : undefined
-      // Keep the current viewing plane and aim for a quarter-lit disk.
-      const tangent = eye.clone().addScaledVector(sun, -phase)
-      if (tangent.lengthSq() < 1e-6) tangent.crossVectors(sun, new Vector3(0, 1, 0))
-      return tangent.setLength(Math.sqrt(0.75)).addScaledVector(sun, -0.5)
-    },
+    discovery: () => phaseView(0.25, 0.23),
   },
   earth: {
     atmosphere: 'blue',
@@ -242,6 +264,72 @@ export const planets = {
     rings: { inner: 1.65, outer: 2.55 },
     storm: darkSpot,
     discovery: () => fixedSite(darkSpot, 0.925),
+  },
+  ceres: {
+    ...dwarfSurface('ceres'),
+    content: ceres,
+    icons: [Orbit, Clock, Moon],
+    hunt: 'Find salt',
+    tiltDirection: 1,
+    yaw: -3.14,
+    eye: new Vector3(0, -0.09, 1).normalize(),
+    spin: 0.025,
+    discovery: () => fixedSite(mapSite(428, 124, 640), 0.935),
+  },
+  pluto: {
+    ...dwarfSurface('pluto'),
+    content: pluto,
+    icons: [Moon, Orbit, RotateCcw],
+    hunt: 'Find heart',
+    // Tilt away from the viewer so the heart reads upright in orbit.
+    tiltAxis: 'x',
+    tiltDirection: -1,
+    yaw: -1.75,
+    eye: new Vector3(0, 1.12, 1).normalize(),
+    spin: -0.009,
+    discovery: () => fixedSite(mapSite(337, 128, 640), 0.93),
+  },
+  haumea: {
+    ...dwarfSurface('haumea'),
+    content: haumea,
+    icons: [Clock, Orbit, Moon],
+    hunt: 'Wide side',
+    illustrated: true,
+    shape: [1.48, 0.78, 1],
+    rings: { inner: 2.81, outer: 2.91 },
+    framing: 0.39,
+    tiltDirection: 1,
+    yaw: -0.78,
+    eye: new Vector3(0, 0.28, 1).normalize(),
+    spin: 0.065,
+    discovery: () => (sun: Vector3, eye: Vector3, guide: boolean) => {
+      if (!guide) return Math.abs(eye.z) > 0.88 ? eye : undefined
+      return new Vector3(0, 0.2, Math.sign(sun.z) || 1).normalize()
+    },
+  },
+  makemake: {
+    ...dwarfSurface('makemake'),
+    content: makemake,
+    icons: [Snowflake, Orbit, Moon],
+    hunt: 'Find half',
+    illustrated: true,
+    tiltDirection: 1,
+    yaw: 0.4,
+    eye: new Vector3(-0.25, 0.08, 1).normalize(),
+    spin: 0.016,
+    discovery: () => phaseView(0.5, 0.18),
+  },
+  eris: {
+    ...dwarfSurface('eris'),
+    content: eris,
+    icons: [Ruler, Orbit, Moon],
+    hunt: 'Full glow',
+    illustrated: true,
+    tiltDirection: 1,
+    yaw: 1.1,
+    eye: new Vector3(0.06, 0.12, 1).normalize(),
+    spin: 0.012,
+    discovery: () => phaseView(1, 0.095),
   },
 } satisfies Record<string, Planet>
 

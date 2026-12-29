@@ -198,7 +198,6 @@ export function makeTransit(
       const unit = -proxy.position.z * px
       const pixels = radius / unit
       proxy.scale.setScalar(Math.max(radius, unit * (target ? 2.4 : 1.25)))
-      if (body.id === 'haumea') proxy.scale.x *= 1.6
       const u = proxy.material.uniforms
       u.pointMix.value = 1 - MathUtils.smoothstep(pixels, 1.3, 5)
       u.fade.value = alpha

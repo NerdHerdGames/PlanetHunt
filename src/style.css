@@ -227,7 +227,35 @@ footer {
   background: #ffda68;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
+.dwarf .target {
+  border-color: #e0ccff;
+  box-shadow:
+    0 0 12px #a97eff,
+    inset 0 0 9px #906eff95;
+}
+.dwarf .tag {
+  background: #221942f2;
+  color: #f3eaff;
+  border-color: #c0a5ffad;
+}
+#worldKind {
+  position: absolute;
+  top: calc(max(var(--edge), env(safe-area-inset-top)) + var(--size) + 8px);
+  left: var(--edge);
+  font-size: clamp(12px, 1.85vmin, 19px);
+  font-weight: 800;
+  color: #e7daff;
+  text-shadow: 0 1px 5px #000;
+}
+@media (max-width: 499px) {
+  .destination .tag {
+    font-size: 12px;
+  }
+}
 .tag {
+  width: var(--label-width);
+  text-align: center;
+  letter-spacing: -0.025em;
   position: absolute;
   translate: -50% -50%;
   left: calc(50% + var(--label-x));
@@ -238,7 +266,7 @@ footer {
   font-size: clamp(14px, 2.5vmin, 24px);
   background: #0b1b3aeb;
   color: #e5fdff;
-  padding: 1px 0.6em;
+  padding: 1px 0;
   border-radius: 18px;
   border: 1px solid #75dbff99;
 }
@@ -421,6 +449,9 @@ footer {
 .actions svg {
   width: 1.25em;
   height: 1.25em;
+}
+#facts.long-name {
+  font-size: clamp(16px, min(4.1vw, 2.6vmin), 27px);
 }
 #hunt {
   background: linear-gradient(#ffe888, #ffb739);

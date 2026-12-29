@@ -44,7 +44,7 @@ function makeBelt(low: boolean) {
     sizes = []
   for (let i = 0; i < (low ? 9000 : 22000); i++) {
     const angle = rand() * 2 * Math.PI
-    const distance = 51 + (rand() + rand() + rand() - 1.5) * 4 + 0.65 * Math.sin(angle * 7)
+    const distance = 55 + (rand() + rand() + rand() - 1.5) * 4 + 0.65 * Math.sin(angle * 7)
     xyz.push(distance * Math.cos(angle), (rand() - 0.5) * 1.9, distance * Math.sin(angle))
     sizes.push(0.5 + rand() ** 4 * 1.6)
   }
@@ -97,8 +97,9 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
           style.value = 1
         })
       : null
+    const shape = body.destination && definition(body.destination).shape
     const mesh = new Mesh(
-      sphere,
+      shape ? sphere.clone().scale(...shape) : sphere,
       new ShaderMaterial({
         vertexShader,
         fragmentShader: bodyFragment,
@@ -117,12 +118,9 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     const portrait = new Quaternion()
     if (body.destination) {
       const spec = definition(body.destination)
-      mesh.rotation.set(
-        0,
-        spec.yaw,
-        (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180,
-        'ZXY',
-      )
+      mesh.rotation.set(0, spec.yaw, 0, 'ZXY')
+      mesh.rotation[spec.tiltAxis ?? 'z'] =
+        (spec.tiltDirection * spec.content.axialTilt * Math.PI) / 180
       const rings = makeRings(body.destination)
       if (rings) mesh.add(rings)
       // A tilted overhead map would otherwise show only poles in portrait.
@@ -131,7 +129,6 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
         .invert()
         .multiply(mesh.quaternion)
     }
-    if (body.id === 'haumea') mesh.scale.x *= 1.6
     root.add(mesh)
     if (body.kind === 'planet') {
       const path = new Mesh(
@@ -188,8 +185,14 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     center = layout.center
     scale = layout.size
     previousYaw = NaN
-    camera.position.set(0, 320 * Math.sin(layout.tilt), 320 * Math.cos(layout.tilt))
+    const offset = 320 * Math.cos(layout.tilt)
+    camera.position.set(
+      layout.tall ? offset : 0,
+      320 * Math.sin(layout.tilt),
+      layout.tall ? 0 : offset,
+    )
     camera.lookAt(0, 0, 0)
+    if (layout.tall) camera.rotateZ(-Math.PI / 2)
     camera.updateMatrixWorld()
     sun.quaternion.copy(camera.quaternion)
     for (const { marker, mesh, body } of planets) {
@@ -238,6 +241,7 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
       marker.style.top = y + 'px'
       marker.style.setProperty('--label-x', label.x - x + 'px')
       marker.style.setProperty('--label-y', label.y - y + 'px')
+      marker.style.setProperty('--label-width', 2 * label.w + 'px')
       marker.classList.toggle('above', label.y < y)
     })
   }

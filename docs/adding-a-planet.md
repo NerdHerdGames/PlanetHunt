@@ -4,7 +4,7 @@ Use Mars as the example for a rocky world. Earth shows how to add clouds, oceans
 
 ## 1. Choose an ID and a place on the map
 
-Find the existing entry in [sol.ts](../src/sol.ts). The lowercase display name is the ID. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 45, angle 318°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
+Find the existing entry in [sol.ts](../src/sol.ts). The lowercase display name is the ID. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 48, angle 339°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
 
 Check the map at 1280×800, 600×960 and 800×480. Drag through a full rotation. Each button must include the label and sphere, measure at least 56 CSS pixels in each dimension and remain reachable. If labels overlap, adjust the starting angles or add group expansion before enabling a crowded set.
 
@@ -50,6 +50,12 @@ Use [giant.frag.glsl](../src/giant.frag.glsl) for opaque cloud decks. The four g
 
 Jupiter and Neptune share a storm coordinate between the color shader and discovery. Recheck the positions on a 512×256 preview if the image changes. Neptune shows its historical Great Dark Spot. Saturn’s challenge checks for a nearly edge-on view of its rings, and Uranus checks for a view near either pole. Test guide and manual success, then return to Earth to check that the ring meshes and textures were released.
 
+### Dwarf planets
+
+Set the Sol entry’s kind to `'dwarf'` for purple targets and a dwarf planet caption in orbit. Use `dwarfSurface(id)` for the shaded local color and normal maps. Mark imagined surfaces with `illustrated: true` so the app displays “Artist’s impression”. Describe any missing data, fill and derived terrain in the credits. Only use real landmarks for a feature hunt. Ceres and Pluto use `mapSite` with image coordinates measured from a 640×320 copy of the source. Preserve the alignment and recheck these landmarks when changing maps.
+
+Haumea uses three relative axis lengths in `shape`. Scale the surface geometry so its ring stays circular. Test changes in the map preview, during approach, in orbit and at reset. Pluto tilts around X to frame the heart upright. Use the same axis on approach and in orbit. Makemake and Eris use `phaseView` to find the half-lit and fully lit sides.
+
 ## 4. Test the discovery and queue the voice lines
 
 A discovery factory runs once per loaded texture set. It returns a function receiving the Sun direction, eye direction and a guide flag. Both directions are globe-local unit vectors. Return a local site for **Show me**, and during free exploration return a site only when the feature is in view. Earth samples lit cities in its night map and checks sunlight. Mars accepts views within about 37° of local north because the dot product is at least 0.8. Mercury accepts any of five sunlit crater-ray sites within 26° of center. If its texture changes, recheck the pixel coordinates on the 1024×512 map and confirm a guided target is available throughout rotation.
@@ -66,7 +72,7 @@ When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the
 
 ### Match the Earth narrator
 
-Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All seven other planets are caption-only pending recording. The following guidance is for a future recording session.
+Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All 12 other worlds are caption-only pending recording. The following guidance is for a future recording session.
 
 - The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.

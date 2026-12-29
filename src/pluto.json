@@ -1,0 +1,28 @@
+{
+  "name": "Pluto",
+  "arrival": "Pluto is a little icy world.",
+  "axialTilt": 57,
+  "source": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+  "facts": [
+    {
+      "cue": "pluto-moons",
+      "text": "Pluto has five moons. Its biggest moon, Charon, is about half as wide as Pluto!"
+    },
+    {
+      "cue": "pluto-year",
+      "text": "One trip around the Sun takes Pluto about 248 Earth years."
+    },
+    {
+      "cue": "pluto-spin",
+      "text": "Pluto spins the other way from Earth. One turn takes more than six Earth days."
+    }
+  ],
+  "challenge": {
+    "cue": "pluto-find",
+    "text": "Can you find Pluto’s heart? Turn Pluto until the pale heart is in the middle."
+  },
+  "success": {
+    "cue": "pluto-found",
+    "text": "You found the heart! A huge glacier made of ice fills its left side."
+  }
+}

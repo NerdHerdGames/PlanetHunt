@@ -1,0 +1,28 @@
+{
+  "name": "Haumea",
+  "arrival": "Haumea has a ring.",
+  "axialTilt": 12,
+  "source": "https://science.nasa.gov/dwarf-planets/haumea/",
+  "facts": [
+    {
+      "cue": "haumea-shape",
+      "text": "Haumea is stretched out like a football. It spins once in about four hours!"
+    },
+    {
+      "cue": "haumea-ring",
+      "text": "Haumea has a thin ring around its middle. Scientists found it when the ring blocked light from a star."
+    },
+    {
+      "cue": "haumea-moons",
+      "text": "Two small moons travel around Haumea. They’re called Namaka and Hiʻiaka."
+    }
+  ],
+  "challenge": {
+    "cue": "haumea-find",
+    "text": "Can you make Haumea look wide like a football? Turn it to see its long side."
+  },
+  "success": {
+    "cue": "haumea-found",
+    "text": "You found the long side! Haumea looks wider from here than it does from the end."
+  }
+}

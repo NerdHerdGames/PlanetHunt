@@ -52,22 +52,20 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
     drift,
     celebration,
   }
+  // Stretch only the surface. Its equatorial ring must stay circular.
+  const geometry = new SphereGeometry(1, 128, 80)
+  if (spec.shape) geometry.scale(...spec.shape)
   const globe = new Mesh(
-    new SphereGeometry(1, 128, 80),
+    geometry,
     new ShaderMaterial({
       vertexShader,
       fragmentShader: spec.shader,
       uniforms,
-      defines:
-        spec.atmosphere === 'airless'
-          ? { AIRLESS: 1 }
-          : spec.rings
-            ? { [id.toUpperCase()]: 1 }
-            : {},
+      defines: { [id.toUpperCase()]: 1, ...(spec.atmosphere === 'airless' ? { AIRLESS: 1 } : {}) },
     }),
   )
   globe.rotation.order = 'ZXY'
-  globe.rotation.z = tilt
+  globe.rotation[spec.tiltAxis ?? 'z'] = tilt
   const rings = makeRings(id, { sun, celebration, ringMap: maps.ringMap })
   if (rings) globe.add(rings)
   const glow = new Mesh(

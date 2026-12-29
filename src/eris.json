@@ -1,0 +1,28 @@
+{
+  "name": "Eris",
+  "arrival": "Eris is smaller than our Moon.",
+  "axialTilt": 0,
+  "source": "https://science.nasa.gov/dwarf-planets/eris/",
+  "facts": [
+    {
+      "cue": "eris-size",
+      "text": "Eris is a little smaller than Earth’s Moon."
+    },
+    {
+      "cue": "eris-year",
+      "text": "Eris takes about 557 Earth years to go all the way around the Sun."
+    },
+    {
+      "cue": "eris-moon",
+      "text": "Eris has one known moon, Dysnomia. It goes around Eris in about 16 Earth days."
+    }
+  ],
+  "challenge": {
+    "cue": "eris-find",
+    "text": "Can you make Eris look like a full moon? Turn it until the whole circle looks bright."
+  },
+  "success": {
+    "cue": "eris-found",
+    "text": "You found the sunny side! The night side is facing away from us."
+  }
+}

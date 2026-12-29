@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2D in progress. All eight planets are playable. The four outer planets are ready for manual review.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. The five dwarf planets remain scenery.
+**Status — Phase 2D in progress. All 13 worlds are playable. The five dwarf planets are ready for manual review.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Sun refinement and the final map review remain.
 
 ## Phase 1 · Explore Earth
 
@@ -99,14 +99,14 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ### 2D · Complete Sol
 
-Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including a discovery and five queued voice lines per new world. Review the four outer planets together before starting the dwarf planets. The batches below group related features.
+Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including a discovery and five queued voice lines per new world. The map marks dwarf planets in purple. Two use spacecraft mosaics, and three have labeled artistic surfaces. The batches below group related features.
 
 | Batch | New bodies | What the batch proves |
 | --- | --- | --- |
 | 1 | Mercury and Venus (complete) | Airless rocky terrain and a cloud-covered planet can use the same orbit experience. |
-| 2 | Jupiter, Saturn (awaiting review) | Gas bands, distinctive storms, rings, ring shadows and wider arrival framing work in orbit and flybys. |
-| 3 | Uranus, Neptune (awaiting review) | Extreme tilt, subtle rings and distinct ice giant colors remain readable on small screens. |
-| 4 | Ceres, Pluto, Haumea, Makemake, Eris | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |
+| 2 | Jupiter, Saturn (complete) | Gas bands, distinctive storms, rings, ring shadows and wider arrival framing work in orbit and flybys. |
+| 3 | Uranus, Neptune (complete) | Extreme tilt, subtle rings and distinct ice giant colors remain readable on small screens. |
+| 4 | Ceres, Pluto, Haumea, Makemake, Eris (awaiting review) | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |
 | 5 | Sun and final map pass | Tune the luminous disk, corona, distant glare and lighting across views. Keep the Sun visible in the overview and when flight geometry permits. Check all 13 destination markers together. |
 
 **Review 2D** — Each of 13 worlds opens from the map and returns to it. Validate all 156 directed routes in data and sample short, long, ringed and dwarf-planet trips visually. Confirm every destination has working captions, discovery, help and reset. Check that every spoken cue has a recording or a matching queue entry. Verify the child can find Earth from any world without reading.

@@ -141,7 +141,18 @@ export async function verifyFlights(browser, url, low) {
   }
   // Check both directions through each ringed arrival and back to the
   // original texture count after all outer detail resources have been freed.
-  for (const id of ['jupiter', 'saturn', 'uranus', 'neptune', 'earth']) {
+  for (const id of [
+    'jupiter',
+    'saturn',
+    'uranus',
+    'neptune',
+    'ceres',
+    'pluto',
+    'haumea',
+    'makemake',
+    'eris',
+    'earth',
+  ]) {
     await click('sol')
     await advance(2100)
     await at('system')
@@ -150,7 +161,7 @@ export async function verifyFlights(browser, url, low) {
     await advanceFlight(1600)
     await advanceFlight(1050)
     await advanceFlight(1400)
-    if (id === 'saturn' || id === 'uranus') await snap(id + '-approach')
+    if (id === 'saturn' || id === 'uranus' || id === 'haumea') await snap(id + '-approach')
     for (let step = 0; step < 6 && (await page.isVisible('#skip')); step++) await advanceFlight(950)
     await at('orbit')
     assert.equal((await page.textContent('#title')).toLowerCase(), id)
