@@ -48,27 +48,85 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 **Scope boundary** — Phase 1 ships one interactive Earth scene. Defer the Moon, system and galaxy maps, planetary flights, interstellar jumps and other planets. Only build the pieces needed by Earth now.
 
-## Roadmap · Phases 2–4
+## Phase 2 · Explore the Sol System
 
-The following describes the complete two-system prototype. Phase 2 changes the starting view from Earth to Sol.
+**Planning status** — Proposed work in four independently playable steps. Finish and review each step before starting the next. The first complete trip is Earth → Sol map → Mars → Sol map → Earth.
 
-## What the player sees
+**Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
-1. **Open on Sol.** Show the Sun, eight labeled planets, and an inviting highlight on Earth. Tap a globe or its label to approach. Use a short approach on first launch because there is no departure planet yet.
-2. **Explore.** Drag to orbit. Pinch to change distance. A large System button pulls back to the map. Keep pinch limited to zoom. Keep the last planet marked as the departure point.
-3. **Fly.** Tap Saturn. The map fades into a short departure from Earth, followed by an accelerating turn, a glimpse of Saturn off center, then a gentle arc into orbit above its rings. A tap on the current planet simply restores the saved camera.
-4. **Jump.** Pull back from the system to the Milky Way. A Nearby Stars inset shows Sol and Proxima Centauri. Tap Proxima to jump, arrive at its system map, then tap Proxima b to orbit. A persistent Home control offers a direct trip back to Sol.
+### 2A · Sol view and quick pullback
+
+1. **Establish the map layout.** Use the supplied screenshot for framing. Look obliquely across a tilted orbital plane with the bright Sun slightly below center, a soft horizontal flare, fine cyan orbit lines, a diffuse asteroid belt between Mars and Jupiter and a wide expanse of starry sky above. Keep PlanetHunt’s typography and icons. Use simple lit spheres with recognizable colors and just enough surface detail to distinguish them.
+2. **Create a lightweight Sol catalog.** Define stable IDs, body kind, display names, map appearance, orbit band, starting angle and availability. Keep real distances separate from compressed display spacing. Lay out all future bodies early to test crowding. During 2A only Earth has a destination ring. Unavailable bodies remain scenery. Show the Sun even when the detailed Earth scene is unloaded.
+3. **Add one-tap navigation.** Put a large orbital icon labeled “Sol System” in the top-left brand area of every orbit view. Keep pinch limited to zoom. Save the current body, camera angle, zoom and spin, stop narration, dismiss prompts and hand the camera to the transition. On the map, show a distinct current-location marker and a bright ring around each visitable sphere. Tapping the current body or Back restores the saved view. Preserve mute and fullscreen.
+4. **Rehearse the pullback.** Follow the timing below. Use the sky-only interval to change scale. Keep the same sky orientation through the handoff. Render the first map frame before revealing it. Accept map taps only once the camera settles. Provide a short dissolve when reduced motion is enabled.
+5. **Fit small screens.** Anchor each marker to the projected sphere. Give the entire sphere, ring and label one hit area at least 56 CSS pixels across. Arrange initial angles to avoid collisions. Allow the sky and outer paths to crop, but keep destinations reachable. For dense groups, a single tap should fan out separate labeled targets with leader lines. No precision pinch or dragging is required.
+
+| Local reference clip | Planned response to the Sol button |
+| --- | --- |
+| 00:26.0–00:27.0 | The reference holds on the planet and clears the interface. Start fading controls immediately on tap. |
+| 00:27.0–00:27.3 | Pull rapidly away from the planet until it leaves the frame. |
+| 00:27.3–00:28.3 | Sweep through the star field with a gentle turn. Reveal the Sun and belt in the distance. |
+| 00:28.3–00:29.0 | Ease into the inclined overview. Fade up orbit lines, touch rings and the current location last. |
+
+**Review 2A** — Aim for about two seconds from tap to interactive map. From both zoom limits and the night side, return to the same Earth pose without a snap or black frame. Verify rapid taps, interrupted narration, reduced motion and portrait and landscape framing. Review a populated layout against the reference before investing in more close-ups.
+
+### 2B · Mars and a repeatable planet authoring process
+
+1. **Extract what Earth and Mars share.** Move the Earth-specific texture list, initial pose, labels, facts and discovery callbacks out of the shared renderer and UI. Keep one orbit controller, one audio player and one loading lifecycle. Use a typed body record with optional material features. Make the existing Earth experience the regression case.
+2. **Build Mars at Earth’s level of finish.** Source and credit low and standard resolution surface and relief maps. Frame the rusty terrain, polar caps, dark regions and thin dusty limb under directional sunlight. Give Mars its own rotation and tilt. Omit ocean glints, thick Earth clouds and city lights. Verify the night side remains legible.
+3. **Give Mars the complete learning loop.** Provide three sourced, captioned facts, including a numerical comparison, and local narration consistent with Earth. Proposed discovery is “Find a polar cap.” Use a generous region matched to the visible texture, a guided turn, positive feedback and replay. Check that the feature is visible and reachable at both texture settings before recording.
+4. **Enable Mars on the map.** Use a simple dissolve for Earth ↔ Mars until 2C. A first selection from Sol uses a short approach. Keep the outgoing body ID until the destination is ready. On failure, return to a usable map with Retry. Resume controls only after the destination pose is set.
+5. **Document the procedure while adding Mars.** In 2B, write a repository guide at `docs/adding-a-planet.md` and link it from a short project `AGENTS.md`. Include a Mars example, file naming and data fields, texture orientation and resolutions, material options, scientific and visual credits, recording and caption checks, challenge coordinates, map placement, initial pose, loading and disposal, Pages-relative paths and tests. Record which files change for a routine addition and when a new shader is justified.
+
+**Review 2B** — Switch Earth ↔ Mars repeatedly. Check facts, discovery, reset, mute, missing assets and both quality profiles. Verify no Earth labels, audio or city-light effects leak onto Mars. A future contributor should be able to identify every required asset and validation step from the guide.
+
+### 2C · Reusable planet-to-planet flight
+
+1. **Replace the temporary dissolve for different destinations.** Use one flight director receiving departure ID, saved orbit pose, destination ID, current map positions and motion preference. Keep the short approach for the first selection and the quick return for the same body. The map preserves the last departure until arrival succeeds.
+2. **Build the first route both ways.** Use the five-second profile below as a tuning baseline. Briefly recover the departure view, turn past its limb, accelerate through space, reveal the destination off center and ease into a well-lit orbit. Match the last flight frame to the first interactive frame. Hide map rings and labels during travel.
+3. **Give the route spatial context.** Use the map positions to determine the heading, Sun direction and which objects could pass through the view. Maintain a continuous sky, stable distant stars and subtle nearby parallax. Render small bodies as lit points, then textured spheres when large enough to resolve. Preserve recognizable silhouettes such as rings. Fade between detail levels at matching apparent size. Let the route determine what appears. Some trips will show only the Sun, sky and destination.
+4. **Bound loading costs.** Retain cheap map assets for flybys. Once the departure leaves frame, release its detailed resources and request the destination. Keep the target small until ready. Skip waits for a drawable frame. Handle rapid reselection, suspension, stale loads and failed loads through a single navigation state. Keep reduced-motion travel available.
+5. **Test reuse.** Exercise Earth → Mars and Mars → Earth from arbitrary orbit angles, near and far zoom, first and repeat loads. Use a temporary test layout with a third body in view to verify parallax and occlusion. Ensure reversing a route requires no bespoke camera animation.
+
+**Review 2C** — Complete 20 round trips, including early and late Skip, and inspect texture counts after warm-up. Check for camera snaps, clipping, sudden lighting changes and delayed touch response. Review the flight on both tablets before multiplying the content.
+
+### 2D · Complete Sol
+
+Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including narration and a discovery. Review each batch on the populated map.
+
+| Batch | New bodies | What the batch proves |
+| --- | --- | --- |
+| 1 | Mercury, Venus | Airless rocky terrain and a cloud-covered planet can use the same orbit experience. |
+| 2 | Jupiter, Saturn | Gas bands, distinctive storms, rings, ring shadows and wider arrival framing work in orbit and flybys. |
+| 3 | Uranus, Neptune | Extreme tilt, subtle rings and distinct ice giant colors remain readable on small screens. |
+| 4 | Ceres, Pluto, Haumea, Makemake, Eris | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |
+| 5 | Sun and final map pass | Tune the luminous disk, corona, distant glare and lighting across views. Keep the Sun visible in the overview and when flight geometry permits. Check all 13 destination markers together. |
+
+**Review 2D** — Each of 13 worlds opens from the map and returns to it. Validate all 156 directed routes in data and sample short, long, ringed and dwarf-planet trips visually. Confirm every destination has working narration, captions, discovery, help and reset. Verify the child can find Earth from any world without reading.
+
+### Release checks for every step
+
+- Run lint, unit tests, production build and browser smoke tests. Extend checks for the new behavior at each step. Test the deployed repository subpath for assets and narration.
+- Check the Galaxy Tab A9+ in Chrome and Fire HD in Silk in both orientations. Record actual model, browser and quality setting. Target 30 fps sustained after 15 minutes. Record untested devices separately.
+- Keep the game playable at each milestone. A milestone review should include a short capture of the new interaction, device results and any unresolved visual or usability issues.
+
+## Phase 3 · Nearby stars
+
+After Sol is complete, add the galaxy view, Proxima Centauri and interstellar travel. Preserve the Sol navigation behavior when entering another system.
+
+**Jump.** Pull back from the system to the Milky Way. A Nearby Stars inset shows Sol and Proxima Centauri. Tap Proxima to jump, arrive at its system map, then tap Proxima b to orbit. A persistent Home control offers a direct trip back to Sol.
 
 Use generous invisible touch targets around small bodies and their labels. Aim for 56 CSS pixels or the equivalent platform size. Give each gesture one owner. Releasing a pinch must never select a planet. Cross at most one map boundary per gesture, with a small dead band. Provide Skip and a reduced-motion dissolve for every trip. Keep labels anchored and hide overlapping minor labels before hiding a selected destination.
 
 ### Content boundary
 
-- **Sol** — Sun and [all eight planets](https://science.nasa.gov/solar-system/planets/). All eight planets are selectable for orbit. Polish Earth and Saturn first. Use simpler materials on the rest until the travel loop works.
+- **Sol** — The Sun, eight planets and five dwarf planets from Phase 2.
 - **Proxima Centauri** — A contrasting red star and one explorable world, [Proxima Centauri b](https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/). Its 11.2-day year makes a good first fact. Label its visual appearance as an artist's impression. This is a curated subset of the system.
 - **Milky Way** — Draw a galaxy backdrop and one local marker that opens the inset, expanded by default for this prototype. At [about 4.2 light-years apart in a galaxy roughly 100,000 light-years wide](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/), the pair spans at most 0.084 pixels on a 2,000-pixel-wide galaxy. Label the inset and compressed system maps “Distances simplified.”
 - **Later** — Moons, additional stars, cluster maps, ephemerides, surface landings and free piloting. A future cluster can use the same map selection interface to list its member systems. The first build needs no star catalog service.
 
-## World and camera architecture
+## Shared architecture for Phases 2 and 3
 
 Use a single persistent scene with one camera, an HTML overlay and three independently replaceable views. A reusable local stage draws whichever planet is in focus. Avoid a separate authored level or movie for each route.
 
@@ -96,7 +154,7 @@ Keep astronomy values in named physical units. Never feed light-years into scene
 ### Navigation rules
 
 ```text
-Boot -> System(Sol)
+Boot -> Orbit(Earth) in 2A, then System(Sol) from 2B
 System -> Approach -> Orbit -> System -> Galaxy
 System(last body A) -> PlanetFlight(A, B) -> Orbit(B)
 Galaxy -> StarJump -> System(destination) -> Approach -> Orbit
@@ -155,12 +213,8 @@ Start with one camera and one light direction. Use a mipmapped surface map, a so
 
 A 2048 × 1024 RGBA8 texture with a full mip chain is about 10.7 MiB uncompressed. Doubling both dimensions costs four times as much. Consider compressed textures after profiling. Track renderer texture and geometry counts alongside frame timings. These counts do not measure exact GPU memory in bytes.
 
-## Later implementation and exit tests
+## Phase 3 exit test
 
 | Step | Build | Pass condition |
 | --- | --- | --- |
-| 2. Earth to Saturn | Add the Sol map, reusable flight profile, ring shader, Skip and return to map. | Fly both directions repeatedly. The first touch after arrival never snaps the camera. Check a 4:3 and a widescreen layout. |
 | 3. Proxima round trip | Add the galaxy inset, one-system loader, star jump, Proxima b and Home. | Run 20 round trips against local assets. Compare memory at the same Sol view after warm-up and at the end. Test Skip early and late, rapid taps, suspend/resume and a missing asset. |
-| 4. Complete Sol | Add the six remaining planets as data and material presets. Tune the controls and visual quality. | Visit all eight planets, jump to Proxima b and return unaided. Verify every planet pair resolves to a valid departure and arrival. |
-
-**Decision after step 2** — If the flight feels good and the tablet sustains the target, continue. If performance misses, isolate the cost of resolution, layers and texture uploads before adding more content. Repeat on both target tablet browsers.
