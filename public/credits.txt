@@ -1,7 +1,11 @@
 PlanetHunt • Sol and Proxima Centauri
 
 Nearby stars
-The spiral galaxy map (milky-way.webp), Proxima b maps, relief and preview are original procedural illustrations for PlanetHunt. The spiral structure, star placement, Proxima’s active regions, both axial tilts, and Proxima b’s colors, landscape, ice and atmosphere are imagined. The star tunnel samples the shared Solar System Scope sky credited below.
+The spiral galaxy map (milky-way.webp) and the color maps, relief and previews of Proxima b and d are original procedural illustrations for PlanetHunt. The spiral structure, star placement, Proxima’s active regions, axial tilts, Proxima b’s ice and atmosphere, and Proxima d’s airless, cratered ochre landscape are imagined. The star tunnel samples the shared Solar System Scope sky credited below.
+NASA Science, Proxima Centauri d — https://science.nasa.gov/exoplanet-catalog/proxima-centauri-d/
+ESO, Proxima d orbit and radial velocity detection — https://www.eso.org/public/news/eso2202/
+Suárez Mascareño et al., 2025, NIRPS confirmation of Proxima d — https://www.aanda.org/articles/aa/pdf/2025/08/aa53728-25.pdf
+NASA Exoplanet Archive, confirmed Proxima planets and candidate c — https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Centauri%20d
 NASA Science, Proxima Centauri b — https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/
 NASA Science, Proxima Centauri — https://science.nasa.gov/asset/hubble/proxima-centauri/
 NASA Science, What is a light-year? — https://science.nasa.gov/exoplanets/what-is-a-light-year/

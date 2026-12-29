@@ -54,7 +54,7 @@ Jupiter and Neptune share a storm coordinate between the color shader and discov
 
 The Sun is Sol’s central `'star'` at band zero. Keep it out of the planet preview and orbit path loops. It uses `maps: {}` and a procedural surface with a corona. Edit `sunspots` in `src/planets.ts` to move a group in both views and its discovery target together. Check the gold ring and label through a full turn, then test flights to and from the Sun. Its five caption cues follow the same queue workflow as the planets.
 
-The Proxima system uses the same star geometry and surface coordinates with bright active patches. Its planet uses original color and relief maps with a warmer terminator. Treat both as illustrations. For a new system, select a unique central star, an initial destination and a galaxy marker. Check outgoing resource counts and failure recovery with [the jump suite](../tests/jumps.mjs).
+The Proxima system uses the same star geometry and surface coordinates with bright active patches. Both planets use original color and relief maps. Proxima d has a sharp day-night boundary and Proxima b has a glowing twilight band. Treat all three as illustrations. For a new system, select a unique central star, an initial destination and a galaxy marker. Check outgoing resource counts and failure recovery with [the jump suite](../tests/jumps.mjs).
 
 ### Dwarf planets
 

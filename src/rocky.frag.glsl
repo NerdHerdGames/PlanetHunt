@@ -13,7 +13,15 @@ void main(){
     vec3 bump=texture2D(terrain,tex).rgb*2.-1.;
     vec3 relief=normalize(normal+.92*(E*bump.x+cross(normal,E)*bump.y));
     vec3 rock=texture2D(dayMap,tex).rgb;
-    #ifdef AIRLESS
+    #ifdef PROXIMAD
+    // Imagined basalt and ochre highlands under a red dwarf.
+    float daylight=smoothstep(-.05,.07,lit);
+    float light=sqrt(max(0.,dot(relief,sun)));
+    vec3 day=rock*vec3(1.12,.97,.9)*(.23+.93*light);
+    vec3 night=vec3(.012,.012,.034)+rock*vec3(.11,.13,.19);
+    vec3 color=mix(night,day,daylight);
+    color+=vec3(1.,.48,.16)*pow(edge,4.)*(.1+.25*daylight+.52*celebration);
+    #elif defined(AIRLESS)
     // Sunlit regolith with a narrow terminator and no atmospheric scattering.
     float albedo=clamp((rock.r-.46)*1.62+.54,.08,1.);
     float light=max(0.,dot(relief,sun));

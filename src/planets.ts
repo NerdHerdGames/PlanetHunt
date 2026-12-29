@@ -35,6 +35,7 @@ import eris from './eris.json'
 import sun from './sun.json'
 import proxima from './proxima.json'
 import proximab from './proximab.json'
+import proximad from './proximad.json'
 import solarSurface from './solar-surface.frag.glsl?raw'
 import dwarf from './dwarf.frag.glsl?raw'
 import giant from './giant.frag.glsl?raw'
@@ -170,6 +171,20 @@ export const planets = {
     eye: new Vector3(-0.17, 0.11, 1).normalize(),
     spin: 0.012,
     discovery: () => phaseView(0.5, 0.18),
+  },
+  proximad: {
+    content: proximad,
+    icons: [Clock, Orbit, Stars],
+    hunt: 'Find day',
+    shader: rocky,
+    atmosphere: 'airless',
+    maps: { dayMap: 'proximad.jpg', terrain: 'proximad_normal.webp' },
+    illustrated: true,
+    tiltDirection: 1,
+    yaw: 0,
+    eye: new Vector3(0.09, 0.06, 1).normalize(),
+    spin: 0.024,
+    discovery: () => phaseView(1, 0.12),
   },
   sun: {
     content: sun,

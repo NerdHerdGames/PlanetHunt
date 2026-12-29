@@ -33,9 +33,9 @@ it.each([false, true])(
   },
 )
 
-it('both Proxima discoveries require a turn and accept their guides', () => {
+it('all Proxima discoveries require a turn and accept their guides', () => {
   const light = new Vector3(-0.84, 0.43, 0.46).normalize()
-  for (const body of [planets.proxima, planets.proximab]) {
+  for (const body of [planets.proxima, planets.proximab, planets.proximad]) {
     const target = body.discovery()
     expect(target(light, body.eye, false)).toBeUndefined()
     const guide = target(light, body.eye, true)!

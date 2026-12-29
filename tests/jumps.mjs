@@ -50,7 +50,7 @@ export async function verifyJumps(browser, url, low) {
   async function checkMap(id) {
     await at('system')
     assert.equal(await page.getAttribute('main', 'data-system'), id)
-    assert.equal(await page.locator('#map .destination').count(), id === 'sol' ? 14 : 2)
+    assert.equal(await page.locator('#map .destination').count(), id === 'sol' ? 14 : 3)
     assert.ok(await page.isHidden('#back'))
     await advance(2250)
     const stats = await page.textContent('#stats')
@@ -190,12 +190,12 @@ export async function verifyJumps(browser, url, low) {
   await shot('tunnel')
   await arrive()
   await checkMap('proxima')
-  assert.ok(!requests.some((p) => p.match(/[12]k_proximab/)))
+  assert.ok(!requests.some((p) => p.match(/[12]k_proxima[bd]/)))
   await shot('proxima-map')
-  // Visit the planet, then fly to the star using the same local flight.
-  for (const id of ['proximab', 'proxima']) {
+  // Start at b, fly inward to d, then visit the red dwarf.
+  for (const id of ['proximab', 'proximad', 'proxima']) {
     await page.locator('#' + id + ' .tag').tap()
-    await at(id === 'proxima' ? 'flight' : 'inbound')
+    await at(id === 'proximab' ? 'inbound' : 'flight')
     await arrive('orbit')
     await shot(id)
     assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
@@ -217,14 +217,15 @@ export async function verifyJumps(browser, url, low) {
     await click('hunt')
     const { width, height } = page.viewportSize()
     const cdp = await page.context().newCDPSession(page)
+    const [dx, dy] = { proxima: [0.17, 0.09], proximab: [-0.21, 0], proximad: [0.29, 0.1] }[id]
     for (let i = 0; i <= 8; i++) {
       await cdp.send('Input.dispatchTouchEvent', {
         type: i ? 'touchMove' : 'touchStart',
         touchPoints: [
           {
             id: 0,
-            x: width * 0.53 + (height * (id === 'proxima' ? 0.17 : -0.21) * i) / 8,
-            y: height * (0.43 + ((id === 'proxima' ? 0.09 : 0) * i) / 8),
+            x: width * 0.53 + (height * dx * i) / 8,
+            y: height * (0.43 + (dy * i) / 8),
           },
         ],
       })
@@ -233,9 +234,11 @@ export async function verifyJumps(browser, url, low) {
     await cdp.detach()
     await page.waitForSelector('#hunt.won')
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    if (id === 'proximab') {
+    if (id !== 'proxima') {
       await tap('sol')
       await arrive()
+    }
+    if (id === 'proximab') {
       await reveal()
       assert.equal(await page.getAttribute('#to-proxima', 'aria-current'), 'true')
       await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -440,6 +440,46 @@
     "output": "public/voice/proximab-found.wav"
   },
   {
+    "planet": "Proxima d",
+    "cue": "proximad-year",
+    "text": "Proxima d circles its star in just over five Earth days. That’s a whole year in less than a week!",
+    "source": "src/proximad.json",
+    "field": "facts[0].text",
+    "output": "public/voice/proximad-year.wav"
+  },
+  {
+    "planet": "Proxima d",
+    "cue": "proximad-orbit",
+    "text": "Proxima d is closer to the red star than Proxima b. It goes around twice before Proxima b goes around once!",
+    "source": "src/proximad.json",
+    "field": "facts[1].text",
+    "output": "public/voice/proximad-orbit.wav"
+  },
+  {
+    "planet": "Proxima d",
+    "cue": "proximad-wobble",
+    "text": "Proxima d gives its star a tiny tug. Scientists spotted the star wobbling! We imagined these golden rocks.",
+    "source": "src/proximad.json",
+    "field": "facts[2].text",
+    "output": "public/voice/proximad-wobble.wav"
+  },
+  {
+    "planet": "Proxima d",
+    "cue": "proximad-find",
+    "text": "Can you find the sunny side? Turn Proxima d until the whole circle looks bright.",
+    "source": "src/proximad.json",
+    "field": "challenge.text",
+    "output": "public/voice/proximad-find.wav"
+  },
+  {
+    "planet": "Proxima d",
+    "cue": "proximad-found",
+    "text": "You found the sunny side! The night side is hiding on the back.",
+    "source": "src/proximad.json",
+    "field": "success.text",
+    "output": "public/voice/proximad-found.wav"
+  },
+  {
     "planet": "Saturn",
     "cue": "saturn-ice",
     "text": "Saturn’s rings are made of pieces of ice and rock. Some are as tiny as dust!",

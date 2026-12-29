@@ -1,0 +1,28 @@
+{
+  "name": "Proxima d",
+  "arrival": "A year here lasts about five Earth days!",
+  "axialTilt": 0,
+  "source": "https://science.nasa.gov/exoplanet-catalog/proxima-centauri-d/",
+  "facts": [
+    {
+      "cue": "proximad-year",
+      "text": "Proxima d circles its star in just over five Earth days. That’s a whole year in less than a week!"
+    },
+    {
+      "cue": "proximad-orbit",
+      "text": "Proxima d is closer to the red star than Proxima b. It goes around twice before Proxima b goes around once!"
+    },
+    {
+      "cue": "proximad-wobble",
+      "text": "Proxima d gives its star a tiny tug. Scientists spotted the star wobbling! We imagined these golden rocks."
+    }
+  ],
+  "challenge": {
+    "cue": "proximad-find",
+    "text": "Can you find the sunny side? Turn Proxima d until the whole circle looks bright."
+  },
+  "success": {
+    "cue": "proximad-found",
+    "text": "You found the sunny side! The night side is hiding on the back."
+  }
+}

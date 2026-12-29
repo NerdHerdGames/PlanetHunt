@@ -1,6 +1,6 @@
 # PlanetHunt • Explore Sol and Proxima Centauri
 
-PlanetHunt opens on the Sol System map. Visit 14 destinations here or travel to Proxima Centauri for two more. Each visit includes three facts and a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
+PlanetHunt opens on the Sol System map. Visit 14 destinations here or travel to Proxima Centauri for three more. Each visit includes three facts and a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
 
 ## Start on this PC
 
@@ -31,7 +31,7 @@ All play assets are served locally. No account, external CDN or runtime internet
 
 - Tap **Milky Way** on either system map. Drag to spin the galaxy, then tap a star, its ring or its name. A gold arrow marks the current system. Sol and Proxima Centauri move together on the same spiral arm, with a small gap between their touch targets. Tap the other star for a seven-second jump.
 - Tap **Sagittarius A\*** or the dark center of the Milky Way for a close-up. Drag down to look over the glowing disk, up to see it edge-on and sideways to turn it. **Back** or Escape restores your galaxy view. The black hole is enlarged for play. The bright ring shows bent light around the shadow. The event horizon lies inside it.
-- On arrival tap **Proxima b** to orbit the planet. Try **Find dusk** to bring the boundary between day and night to the middle. Tap **Proxima** on the map for a close-up of the red dwarf and try **Find sparks**. Both views are artist’s impressions.
+- On arrival tap **Proxima d** on the inner orbit and try **Find day** to see its sunny side. Fly to **Proxima b** on the outer orbit and try **Find dusk** to bring the boundary between day and night to the middle. Tap **Proxima** for a close-up of the red dwarf and try **Find sparks**. All three views are artist’s impressions.
 - Tap the house to go **Home** to Sol from Proxima, including from orbit. Selecting the current system in the galaxy preserves its map angle and saved orbit. A jump to a different system releases the old map and clears that orbit. **Skip** or Escape shortens the trip. Reduced motion replaces the tunnel with a dissolve.
 
 - Drag the Sol map and watch the dark sunspots move across the Sun. Tap the gold ring or **Sun** label to visit our star. In orbit, tap **Find spots** and drag a dark patch to the middle. The surface is an artist’s impression.

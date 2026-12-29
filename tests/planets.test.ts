@@ -75,7 +75,7 @@ for (const id of ['sol', 'proxima'] as const)
   ])(id + ' keeps all destinations reachable through a full spin at %ix%i', (width, height) => {
     const { size, tilt, center, tall, sunRadius, sunRing } = mapLayout(width, height, id)
     const bodies = systems[id].bodies.filter((b) => b.destination)
-    expect(bodies).toHaveLength(id === 'sol' ? 14 : 2)
+    expect(bodies).toHaveLength(id === 'sol' ? 14 : 3)
     for (let angle = 0; angle < 360; angle++) {
       const markers = bodies.map(({ name, band, degrees, radius }) => {
         const a = ((degrees - angle) * Math.PI) / 180

@@ -55,7 +55,11 @@ export const systems = {
   proxima: {
     name: 'Proxima Centauri',
     star: redDwarf,
-    bodies: [redDwarf, body('Proxima b', 86, 334, 7, '#69dded')],
+    bodies: [
+      redDwarf,
+      body('Proxima d', 61, 145, 5.2, '#ffba64'),
+      body('Proxima b', 102, 334, 7, '#69dded'),
+    ],
     first: 'proximab',
   },
 } as const
