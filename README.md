@@ -8,6 +8,18 @@ Use Node.js 24 and npm in the project directory. Dependencies are already instal
 
 ## Play on a tablet
 
+### GitHub Pages
+
+The workflow in .github/workflows/pages.yml builds and deploys dist on pushes to main or master, or through Actions → Deploy PlanetHunt to GitHub Pages → Run workflow. It runs lint, unit tests and the production build before deployment.
+
+In NerdHerdGames/PlanetHunt, open Settings → Pages and select GitHub Actions as the build source. Push the workflow and application files to main or master. The expected address is https://nerdherdgames.github.io/PlanetHunt/. The deployment job reports the final URL.
+
+No repository secrets or personal access token are required. GitHub supplies the job token and OIDC identity. Repository or organization policies must permit GitHub Pages, these Actions and the github-pages deployment environment. If that environment restricts branches, allow the branch you deploy.
+
+The relative Vite base and asset URLs support the repository subdirectory. The public site serves only dist, including credited textures and narration. The reference video and .local files are excluded. Internet access is required to load this version on another device.
+
+### Local Wi-Fi
+
 1. Put the PC and tablet on the same trusted private Wi-Fi network.
 2. On the PC run `npm run tablet`. This builds the project and serves only the production files from `dist`. It listens on all network interfaces while running. Allow private network access for Node if prompted.
 3. Open the printed **Network** URL for the PC's Wi-Fi adapter on the tablet. Use Chrome on the Galaxy Tab A9+ or Silk on Fire HD. The tablet cannot use the PC's localhost address.

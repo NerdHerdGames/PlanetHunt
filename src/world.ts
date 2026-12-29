@@ -34,7 +34,7 @@ const assetFiles = [
   'stars_milky_way.jpg',
 ]
 async function textures(low: boolean) {
-  const loader = new TextureLoader().setPath('/textures/')
+  const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')
   const results = await Promise.allSettled(
     assetFiles.map((file) =>
       loader.loadAsync(low ? '1k_' + file.split('.')[0] + '.webp' : '2k_' + file),

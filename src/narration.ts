@@ -23,7 +23,7 @@ export class Narrator {
     if (this.muted) return
     const key = this.sequence
     this.active = cue
-    this.audio.src = '/voice/' + cue + '.wav'
+    this.audio.src = import.meta.env.BASE_URL + 'voice/' + cue + '.wav'
     const finish = () => {
       if (this.sequence === key) this.active = ''
     }
