@@ -68,6 +68,30 @@ h1,
   align-items: center;
   justify-content: center;
 }
+.tools {
+  margin-left: auto;
+}
+#notice {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  left: 50%;
+  translate: -50%;
+  bottom: var(--bottom);
+  background: #101938ef;
+  border-radius: 32px;
+  font-weight: 900;
+  padding: 4px 4px 4px 18px;
+  width: max-content;
+  max-width: 95%;
+  z-index: 1;
+}
+#notice button {
+  width: auto;
+  padding: 0 18px;
+  border-radius: 28px;
+}
 header {
   position: absolute;
   top: max(var(--edge), env(safe-area-inset-top));
@@ -99,7 +123,7 @@ header {
   opacity: 0;
   background: #101938;
 }
-main:not([data-view='earth']) :is(aside, footer),
+main:not([data-view='orbit']) :is(aside, footer),
 main:is([data-view='outbound'], [data-view='inbound']) h1 {
   opacity: 0;
   visibility: hidden;
@@ -107,7 +131,7 @@ main:is([data-view='outbound'], [data-view='inbound']) h1 {
     opacity 0.13s,
     visibility 0s 0.13s;
 }
-main:not([data-view='earth']) :is(aside, footer) * {
+main:not([data-view='orbit']) :is(aside, footer) * {
   pointer-events: none;
 }
 main:is([data-view='outbound'], [data-view='inbound']) #space {
@@ -131,7 +155,7 @@ footer {
     opacity: 1;
   }
 }
-#earth {
+.destination {
   position: absolute;
   translate: -50% calc(var(--diameter) / -2);
   flex-direction: column;
@@ -155,7 +179,7 @@ footer {
     inset 0 0 9px #37e7ff95;
   position: relative;
 }
-.target::before {
+.current .target::before {
   content: '';
   position: absolute;
   top: -14px;
@@ -197,11 +221,11 @@ footer {
   font-weight: 700;
   opacity: 0.78;
 }
-#earth.above {
+.destination.above {
   translate: -50% calc(-100% + var(--diameter) / 2);
   flex-direction: column-reverse;
 }
-#earth.above .target::before {
+.destination.current.above .target::before {
   top: auto;
   bottom: -14px;
   rotate: 180deg;

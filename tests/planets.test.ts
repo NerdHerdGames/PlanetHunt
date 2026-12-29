@@ -1,0 +1,42 @@
+import { expect, it } from 'vitest'
+import { Vector3 } from 'three'
+import { existsSync } from 'node:fs'
+import { planets } from '../src/planets'
+import { textureFile } from '../src/planet'
+import { sol } from '../src/sol'
+
+it('provides map, textures and unique local cues for every destination', () => {
+  const used = new Set<string>()
+  for (const [id, spec] of Object.entries(planets)) {
+    const { content, icons, maps } = spec
+    expect(sol.filter((body) => body.destination === id).map((body) => body.name)).toEqual([
+      content.name,
+    ])
+    expect(existsSync('public/textures/' + id + '_preview.webp')).toBe(true)
+    expect(content.facts).toHaveLength(3)
+    expect(icons).toHaveLength(content.facts.length)
+    expect(content.source).toMatch(/^https:/)
+    for (const file of Object.values(maps)) {
+      for (const low of [true, false]) {
+        const path = 'public/textures/' + textureFile(file, low)
+        expect(existsSync(path), path).toBe(true)
+      }
+    }
+    for (const { cue, text } of [...content.facts, content.challenge, content.success]) {
+      expect(used.has(cue), cue).toBe(false)
+      used.add(cue)
+      expect(text.trim()).not.toBe('')
+      expect(existsSync('public/voice/' + cue + '.wav'), cue).toBe(true)
+    }
+  }
+})
+
+it('guides toward the north cap and accepts a broad view after turning', () => {
+  const target = planets.mars.discovery()
+  const north = new Vector3(0, 1, 0)
+  const sun = new Vector3(-1, 0, 0)
+  expect(target(sun, planets.mars.eye, false)).toBeUndefined()
+  expect(target(sun, north.clone().negate(), false)).toBeUndefined()
+  expect(target(sun, new Vector3(0.6, 0.8, 0), false)).toEqual(north)
+  expect(target(sun, planets.mars.eye, true)).toEqual(north)
+})

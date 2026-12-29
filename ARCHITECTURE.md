@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2A implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. Mars and interplanetary travel are future work.
+**Status — Phase 2B implemented in Three.js.** See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open. The cinematic flight between planets is planned for 2C.
 
 ## Phase 1 · Explore Earth
 
@@ -50,7 +50,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ## Phase 2 · Explore the Sol System
 
-**Planning status** — The map and Earth round trip are available for review. Steps 2B–2D remain planned. The first complete interplanetary trip will be Earth → Sol map → Mars → Sol map → Earth.
+**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a short dissolve between different planets. Steps 2C and 2D remain planned.
 
 **Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
@@ -74,6 +74,8 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 **Review 2A** — Aim for about two seconds from tap to interactive map. From both zoom limits and the night side, return to the same Earth pose without a snap or black frame. Verify rapid taps, interrupted narration, reduced motion and portrait and landscape framing. Review a populated layout against the reference before investing in more close-ups.
 
 ### 2B · Mars and a repeatable planet authoring process
+
+**Implementation notes** — The [planet authoring guide](docs/adding-a-planet.md) covers the typed registry, local media, terrain, discovery targets and test workflow. Opening Sol loads the sky and small previews. The current globe stays available until all incoming detail maps decode. Back restores the saved pose. Mars uses a fixed north-cap discovery and Earth samples city lights. Both use one rig and narrator. Mars audio is a draft pending voice consistency review.
 
 1. **Extract what Earth and Mars share.** Move the Earth-specific texture list, initial pose, labels, facts and discovery callbacks out of the shared renderer and UI. Keep one orbit controller, one audio player and one loading lifecycle. Use a typed body record with optional material features. Make the existing Earth experience the regression case.
 2. **Build Mars at Earth’s level of finish.** Source and credit low and standard resolution surface and relief maps. Frame the rusty terrain, polar caps, dark regions and thin dusty limb under directional sunlight. Give Mars its own rotation and tilt. Omit ocean glints, thick Earth clouds and city lights. Verify the night side remains legible.

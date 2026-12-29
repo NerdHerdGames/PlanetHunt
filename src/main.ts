@@ -13,9 +13,6 @@ import {
   Search,
   MoveHorizontal,
   X,
-  Earth,
-  Waves,
-  SunMoon,
   Stars,
   CircleCheck,
   Hand,
@@ -23,10 +20,10 @@ import {
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
-import earth from './earth.json'
+import { planets, type PlanetId } from './planets'
 import { factIndex } from './logic'
 import { Narrator } from './narration'
-import type { View } from './sol'
+import { sol, type View } from './sol'
 
 const el = (id: string) => document.getElementById(id)!
 const canvas = el('space') as HTMLCanvasElement
@@ -97,7 +94,21 @@ function enableTouchButtons() {
 async function launch() {
   let index = -1
   let state: 'idle' | 'fact' | 'search' | 'won' = 'idle'
-  let view: View = 'earth'
+  let view: View = 'system'
+  let current: PlanetId | undefined
+  let failed: PlanetId | undefined
+  const selected = () => planets[current!]
+  const markers = new Map<PlanetId, HTMLButtonElement>()
+  const template = el('marker') as HTMLTemplateElement
+  for (const { destination, name } of sol) {
+    if (!destination) continue
+    const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
+    button.id = destination
+    button.querySelector('.tag')!.textContent = name
+    button.onclick = () => world.navigate(destination)
+    el('map').append(button)
+    markers.set(destination, button)
+  }
   const hideGuide = () => el(view === 'system' ? 'mapGuide' : 'guide').classList.add('done')
   function tell(line: { cue: string; text: string }, icon: IconNode) {
     el('message').hidden = false
@@ -114,12 +125,12 @@ async function launch() {
   function celebrate() {
     state = 'won'
     huntLabel('Play again', CircleCheck)
-    tell(earth.success, Stars)
+    tell(selected().content.success, Stars)
   }
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault()
     voice.stop()
-    failure('Restoring Earth…')
+    failure('Restoring the view…')
   })
   canvas.addEventListener('webglcontextrestored', () => location.reload())
   const world = await createWorld(
@@ -127,24 +138,53 @@ async function launch() {
     el('message'),
     hideGuide,
     celebrate,
-    el('earth'),
-    (next) => {
+    markers,
+    (next, id, error) => {
+      if (id !== current) {
+        current = id
+        index = -1
+        el('guide').classList.remove('done')
+      }
       view = next
-      const inOrbit = view === 'earth',
-        inSystem = view === 'system'
+      failed = error
+      const inOrbit = view === 'orbit',
+        inSystem = view === 'system',
+        pending = view === 'loading'
       document.querySelector('main')!.dataset.view = view
       el('sol').hidden = !inOrbit
-      el('back').hidden = el('map').hidden = !inSystem
+      el('back').hidden = !inSystem || !current
+      el('map').hidden = !(inSystem || pending)
+      el('map').inert = pending
+      el('notice').hidden = !error && !pending
+      el('retry').hidden = !error
+      el('mapGuide').hidden = !!error || pending
+      el('notice').querySelector('span')!.textContent = error
+        ? 'Couldn’t load ' + planets[error].content.name + '.'
+        : 'Getting ready…'
       document.querySelector('aside')!.inert = document.querySelector('footer')!.inert = !inOrbit
+      if (inSystem) {
+        for (const [key, button] of markers) {
+          button.classList.toggle('current', key === (current ?? 'earth'))
+          button.setAttribute(
+            'aria-label',
+            planets[key].content.name +
+              (key === current ? ', current location. Return to orbit' : '. Visit planet'),
+          )
+        }
+      }
+      if (inOrbit) {
+        el('facts').querySelector('span')!.textContent = selected().content.name + ' facts'
+        huntLabel(selected().hunt, Search)
+      }
       if (inSystem || inOrbit) {
-        const title = inSystem ? 'Sol System' : 'Earth'
+        const title = inSystem ? 'Sol System' : selected().content.name
         el('title').textContent = title
         document.title = title + ' • PlanetHunt'
         canvas.setAttribute(
           'aria-label',
           inSystem
-            ? 'Sol System. Drag to spin. Select Earth to return.'
-            : 'Earth. Drag to spin, or use the arrow keys.',
+            ? 'Sol System. Drag to spin. Select a planet to visit.'
+            : title + '. Drag to spin, or use the arrow keys.',
         )
         if (inSystem) el('mapGuide').classList.remove('done')
       }
@@ -158,34 +198,35 @@ async function launch() {
     state = 'idle'
     el('message').hidden = true
     el('guide').hidden = false
-    huntLabel('Find lights', Search)
+    huntLabel(selected().hunt, Search)
   }
   el('dismiss').onclick = dismiss
   el('sol').onclick = () => {
-    if (view !== 'earth') return
+    if (view !== 'orbit') return
     dismiss()
     world.navigate()
   }
-  el('earth').onclick = el('back').onclick = () => {
+  el('retry').onclick = () => world.navigate(failed)
+  el('back').onclick = () => {
     if (view === 'system') world.navigate()
   }
   el('facts').onclick = () => {
     const replay = state === 'fact' && !!voice.playing
     dismiss()
-    index = factIndex(index, replay, earth.facts.length)
+    index = factIndex(index, replay, selected().content.facts.length)
     state = 'fact'
-    tell(earth.facts[index], [Earth, Waves, SunMoon][index])
+    tell(selected().content.facts[index], selected().icons[index])
   }
   el('hunt').onclick = () => {
     if (state === 'search') {
-      world.pointToLights()
+      world.guide()
       return
     }
     if (state === 'won') world.reset()
     state = 'search'
     huntLabel('Show me', Hand)
     world.startSearch()
-    tell(earth.challenge, Search)
+    tell(selected().content.challenge, Search)
   }
   el('closer').onclick = () => world.zoomBy(1.22)
   el('farther').onclick = () => world.zoomBy(1 / 1.22)
@@ -203,9 +244,9 @@ async function launch() {
       voice.muted ? 'Unmute narration' : 'Mute narration',
     )
     if (!voice.muted) {
-      if (state === 'fact') voice.play(earth.facts[index].cue)
-      if (state === 'search') voice.play('find')
-      if (state === 'won') voice.play('found')
+      if (state === 'fact') voice.play(selected().content.facts[index].cue)
+      if (state === 'search') voice.play(selected().content.challenge.cue)
+      if (state === 'won') voice.play(selected().content.success.cue)
     }
   }
   el('full').hidden = !document.fullscreenEnabled
@@ -228,7 +269,7 @@ async function launch() {
   }
   document.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    if (view !== 'earth') {
+    if (view !== 'orbit') {
       if (view === 'system' && e.key === 'Escape') world.navigate()
       return
     }

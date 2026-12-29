@@ -13,9 +13,10 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
-  type Texture,
+  TextureLoader,
   type Scene,
 } from 'three'
+import { planets as catalog, type PlanetId } from './planets'
 import { mapLayout, sol } from './sol'
 import bodyFragment from './map-body.frag.glsl?raw'
 import sunFragment from './map-sun.frag.glsl?raw'
@@ -70,13 +71,7 @@ function makeBelt(low: boolean) {
   )
 }
 
-export function makeSystem(
-  scene: Scene,
-  day: Texture,
-  clouds: Texture,
-  low: boolean,
-  marker: HTMLElement,
-) {
+export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HTMLElement>) {
   const root = new Group()
   root.visible = false
   scene.add(root)
@@ -85,21 +80,27 @@ export function makeSystem(
   const belt = makeBelt(low)
   const fade = { value: 0 }
   const paths = new Group()
+  const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')
   const planets = sol.map((body) => {
     const angle = (body.degrees * Math.PI) / 180
-    const style =
-      ({ earth: 1, jupiter: 2, saturn: 3, uranus: 4, neptune: 4 } as Record<string, number>)[
-        body.id
-      ] ?? 0
+    // Leave a colored sphere in place until its optional thumbnail decodes.
+    const style = {
+      value:
+        ({ jupiter: 2, saturn: 3, uranus: 4, neptune: 4 } as Record<string, number>)[body.id] ?? 0,
+    }
+    const preview = body.destination
+      ? loader.load(body.id + '_preview.webp', () => {
+          style.value = 1
+        })
+      : null
     const mesh = new Mesh(
       sphere,
       new ShaderMaterial({
         vertexShader,
         fragmentShader: bodyFragment,
         uniforms: {
-          day: { value: day },
-          clouds: { value: clouds },
-          style: { value: style },
+          day: { value: preview },
+          style,
           base: { value: new Color(body.color).convertLinearToSRGB() },
           lightDir: { value: new Vector3() },
         },
@@ -107,7 +108,7 @@ export function makeSystem(
     )
     mesh.position.set(body.band * Math.cos(angle), 0, body.band * Math.sin(angle))
     mesh.scale.setScalar(body.radius)
-    if (body.id === 'earth') mesh.rotation.y = -1.55
+    if (body.destination) mesh.rotation.y = catalog[body.destination].yaw
     if (body.id === 'haumea') mesh.scale.x *= 1.6
     if (body.id === 'saturn') {
       const rings = new Mesh(
@@ -153,9 +154,8 @@ export function makeSystem(
       path.rotation.x = -Math.PI / 2
       paths.add(path)
     }
-    return { body, mesh }
+    return { body, mesh, preview, marker: body.destination && markers.get(body.destination) }
   })
-  const focus = planets.find(({ body }) => body.available)!
   const sun = new Mesh(
     new PlaneGeometry(108, 108),
     new ShaderMaterial({
@@ -185,7 +185,8 @@ export function makeSystem(
     camera.lookAt(0, 0, 0)
     camera.updateMatrixWorld()
     sun.quaternion.copy(camera.quaternion)
-    marker.style.setProperty('--diameter', Math.max(44, focus.body.radius * scale * 2 + 18) + 'px')
+    for (const { marker, body } of planets)
+      marker?.style.setProperty('--diameter', Math.max(44, body.radius * scale * 2 + 18) + 'px')
   }
   function draw(reveal: number, lines: number, pixelRatio: number) {
     const extent = 1 / (scale * (0.015 + 0.985 * reveal))
@@ -199,17 +200,18 @@ export function makeSystem(
     belt.material.uniforms.density.value = Math.min(1.65, scale * pixelRatio * 0.24) * reveal
     if (reveal === 1 && previousYaw === root.rotation.y) return
     previousYaw = reveal === 1 ? root.rotation.y : NaN
-    for (const { mesh } of planets) {
+    for (const { mesh, marker } of planets) {
       mesh.material.uniforms.lightDir.value
         .copy(mesh.position)
         .negate()
         .applyQuaternion(root.quaternion)
         .transformDirection(camera.matrixWorldInverse)
+      if (!marker) continue
+      projected.copy(mesh.position).applyQuaternion(root.quaternion).project(camera)
+      marker.style.left = ((projected.x + 1) * width) / 2 + 'px'
+      marker.style.top = ((1 - projected.y) * height) / 2 + 'px'
+      marker.classList.toggle('above', (1 - projected.y) / 2 < center)
     }
-    projected.copy(focus.mesh.position).applyQuaternion(root.quaternion).project(camera)
-    marker.style.left = ((projected.x + 1) * width) / 2 + 'px'
-    marker.style.top = ((1 - projected.y) * height) / 2 + 'px'
-    marker.classList.toggle('above', (1 - projected.y) / 2 < center)
   }
   function dispose() {
     const materials = new Set<ShaderMaterial>()
@@ -222,6 +224,7 @@ export function makeSystem(
     })
     materials.forEach((m) => m.dispose())
     geometries.forEach((g) => g.dispose())
+    planets.forEach(({ preview }) => preview?.dispose())
     root.removeFromParent()
   }
   return { root, camera, resize, draw, dispose }

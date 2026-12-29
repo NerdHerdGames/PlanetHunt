@@ -1,0 +1,18 @@
+{
+  "name": "Mars",
+  "axialTilt": 25,
+  "source": "https://science.nasa.gov/mars/facts/",
+  "facts": [
+    { "cue": "mars-size", "text": "This is Mars! It’s about half as wide as Earth." },
+    { "cue": "mars-dust", "text": "Why is Mars red? There’s rusty iron in the dust!" },
+    {
+      "cue": "mars-moons",
+      "text": "Earth has one moon. Mars has two! They’re called Phobos and Deimos."
+    }
+  ],
+  "challenge": {
+    "cue": "mars-find",
+    "text": "Can you find the white ice cap? Turn Mars to see its north pole."
+  },
+  "success": { "cue": "mars-found", "text": "You found it! That’s the icy north pole of Mars." }
+}

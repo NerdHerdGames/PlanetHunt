@@ -6,18 +6,18 @@
     <meta name="theme-color" content="#090d29" />
     <link rel="icon" href="/planet.svg" />
     <link rel="author" href="/credits.txt" />
-    <title>Earth • PlanetHunt</title>
+    <title>Sol System • PlanetHunt</title>
   </head>
   <body>
-    <main data-view="earth">
+    <main data-view="system">
       <canvas
         id="space"
-        aria-label="Earth. Drag to spin, or use the arrow keys."
+        aria-label="Sol System. Drag to spin, or use the arrow keys."
         tabindex="0"
       ></canvas>
       <div id="veil"></div>
       <header>
-        <button id="sol"><img width="48" src="/planet.svg" alt="" />Sol System</button>
+        <button id="sol" hidden><img width="48" src="/planet.svg" alt="" />Sol System</button>
         <button id="back" hidden><i data-lucide="arrow-left"></i>Back</button>
         <div class="tools">
           <button id="sound" aria-label="Mute narration" title="Mute narration">
@@ -28,12 +28,13 @@
           </button>
         </div>
       </header>
-      <h1><b></b><span id="title">Earth</span><b></b></h1>
+      <h1><b></b><span id="title">Sol System</span><b></b></h1>
       <section id="map" aria-label="Sol System" hidden>
-        <button id="earth" aria-label="Earth, current location. Return to orbit">
-          <span class="target"></span><span class="tag">Earth</span>
-        </button>
+        <template id="marker">
+          <button class="destination"><span class="target"></span><span class="tag"></span></button>
+        </template>
         <div id="mapGuide"><i data-lucide="move-horizontal"></i> Drag to spin</div>
+        <div id="notice" role="status" hidden><span></span><button id="retry">Retry</button></div>
         <small>Distances simplified</small>
       </section>
       <aside aria-label="View controls">
@@ -52,12 +53,12 @@
           ><button id="dismiss" aria-label="Close"><i data-lucide="x"></i></button>
         </div>
         <div class="actions">
-          <button id="facts"><i data-lucide="audio-lines"></i><span>Earth facts</span></button>
-          <button id="hunt"><i data-lucide="search"></i><span>Find lights</span></button>
+          <button id="facts"><i data-lucide="audio-lines"></i><span>Facts</span></button>
+          <button id="hunt"><i data-lucide="search"></i><span>Discover</span></button>
         </div>
       </footer>
       <div id="loading" role="status">
-        <img src="/planet.svg" width="84" alt="" /><span>Getting Earth ready…</span>
+        <img src="/planet.svg" width="84" alt="" /><span>Getting the Sol System ready…</span>
       </div>
       <output hidden id="stats"></output>
     </main>

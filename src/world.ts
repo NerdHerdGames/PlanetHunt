@@ -1,64 +1,22 @@
-import {
-  AdditiveBlending,
-  BackSide,
-  MathUtils,
-  Mesh,
-  PerspectiveCamera,
-  Quaternion,
-  RepeatWrapping,
-  Scene,
-  ShaderMaterial,
-  SphereGeometry,
-  TextureLoader,
-  Vector3,
-  WebGLRenderer,
-} from 'three'
+import { MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import vertexShader from './sphere.vert.glsl?raw'
-import fragmentShader from './planet.frag.glsl?raw'
-import atmosphere from './glow.frag.glsl?raw'
-import earth from './earth.json'
-import { citySamples, findLights, framing, zoom } from './logic'
+import { loadPlanet, textures } from './planet'
+import type { PlanetId } from './planets'
+import { framing, zoom } from './logic'
 import { makeSky } from './sky'
 import { makeSystem } from './system'
 import { navigationFrame, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
-const initial = new Vector3(0, 0, 1)
 const sun = new Vector3(-0.84, 0.43, 0.46).normalize()
-const assetFiles = [
-  'earth_daymap.jpg',
-  'earth_nightmap.jpg',
-  'earth_clouds.jpg',
-  'earth_normal_map.png',
-  'earth_specular_map.png',
-  'stars_milky_way.jpg',
-]
-async function textures(low: boolean) {
-  const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')
-  const results = await Promise.allSettled(
-    assetFiles.map((file) =>
-      loader.loadAsync(low ? '1k_' + file.split('.')[0] + '.webp' : '2k_' + file),
-    ),
-  )
-  const maps = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
-  if (maps.length !== results.length) {
-    maps.forEach((m) => m.dispose())
-    if (!low) return textures(true)
-    throw new Error('The Earth maps could not load. Check your connection to the local server.')
-  }
-  for (const map of maps) map.wrapS = RepeatWrapping
-  return maps
-}
-
 export async function createWorld(
   canvas: HTMLCanvasElement,
   caption: HTMLElement,
   onDrag: () => void,
   onSuccess: () => void,
-  marker: HTMLElement,
-  onView: (view: View) => void,
+  markers: Map<PlanetId, HTMLElement>,
+  onView: (view: View, current?: PlanetId, failed?: PlanetId) => void,
 ) {
   const context = canvas.getContext('webgl2', {
     alpha: false,
@@ -66,7 +24,7 @@ export async function createWorld(
     powerPreference: 'low-power',
   })
   if (!context)
-    throw new Error('Earth needs WebGL 2. Please try a browser with 3D graphics enabled.')
+    throw new Error('PlanetHunt needs WebGL 2. Please try a browser with 3D graphics enabled.')
   const renderer = new WebGLRenderer({ canvas, context })
   const scene = new Scene(),
     camera = new PerspectiveCamera(40, 1, 0.03, 60)
@@ -83,46 +41,19 @@ export async function createWorld(
     params.get('quality') === 'low' ||
     (!params.has('quality') &&
       (/Silk|Kindle/i.test(navigator.userAgent) || navigator.hardwareConcurrency <= 4))
-  const maps = await textures(preferLow)
-  const [day, night, clouds, terrain, ocean, galaxy] = maps
-  const low = (day.image as HTMLImageElement).width <= 1024
-  const cities = citySamples(night.image as HTMLImageElement)
+  rig.enabled = false
+  const { galaxy } = await textures({ galaxy: 'stars_milky_way.jpg' }, preferLow)
+  const low = (galaxy.image as HTMLImageElement).width <= 1024
   const sky = makeSky(galaxy)
-  const uniforms = {
-    dayMap: { value: day },
-    nightMap: { value: night },
-    clouds: { value: clouds },
-    terrain: { value: terrain },
-    ocean: { value: ocean },
-    sun: { value: sun },
-    drift: { value: 0 },
-    celebration: { value: 0 },
-  }
-  const globe = new Mesh(
-    new SphereGeometry(1, 128, 80),
-    new ShaderMaterial({ vertexShader, fragmentShader, uniforms }),
-  )
-  globe.rotation.order = 'ZXY'
-  globe.rotation.z = -MathUtils.degToRad(earth.axialTilt)
-  const startRotation = -Math.PI / 2 - 0.19
-  globe.rotation.y = startRotation
-  const glow = new Mesh(
-    new SphereGeometry(1.28, 80, 48),
-    new ShaderMaterial({
-      vertexShader,
-      fragmentShader: atmosphere,
-      uniforms,
-      side: BackSide,
-      depthWrite: false,
-      transparent: true,
-      blending: AdditiveBlending,
-    }),
-  )
-  scene.add(sky.sky, sky.stars, globe, glow)
-  const system = makeSystem(scene, day, clouds, low, marker)
+  scene.add(sky.sky, sky.stars)
+  const system = makeSystem(scene, low, markers)
+  let active: Awaited<ReturnType<typeof loadPlanet>> | undefined
+  let disposed = false
   const transport = camera.clone()
   const veil = document.getElementById('veil')!
-  let view: View = 'earth'
+  let view: View = 'system'
+  onView(view)
+  let approach = 1000
   let elapsed = 0
   let dissolve = false
   let pointer: number | undefined
@@ -192,17 +123,16 @@ export async function createWorld(
   }
   function reset() {
     clearInertia()
-    globe.rotation.y = startRotation
-    uniforms.drift.value = 0
-    motion = initial.clone()
+    if (!active) return
+    active.reset()
+    motion = active.spec.eye.clone()
     goalZoom = 1
     lastInput = performance.now()
     searching = false
     moved = false
     successTime = -10000
   }
-  reset()
-  camera.position.copy(initial).multiplyScalar(distance(1))
+
   function nudge(x: number, y: number) {
     interact()
     moved = true
@@ -212,24 +142,30 @@ export async function createWorld(
   function zoomBy(multiplier: number) {
     goalZoom = zoom((goalZoom ?? currentZoom()) * multiplier)
   }
-  function pointToLights() {
+  function guide() {
+    if (!active) return
+    const { globe, target } = active
     clearInertia()
     inverse.copy(globe.quaternion).invert()
     localEye.copy(camera.position).normalize().applyQuaternion(inverse)
     localSun.copy(sun).applyQuaternion(inverse)
-    const site = findLights(cities, localSun, localEye, -2)
+    const site = target(localSun, localEye, true)
     if (!site) return
     motion = site.clone().applyQuaternion(globe.quaternion)
     moved = true
     goalZoom = 1
   }
   const searchOrigin = new Vector3()
-  function navigate() {
-    if (view !== 'earth' && view !== 'system') return
-    const leaving = view === 'earth'
+  async function navigate(destination?: PlanetId) {
+    if (view !== 'orbit' && view !== 'system') return
+    const leaving = view === 'orbit'
+    const id = destination ?? active?.id
+    if (!id) return
+    pointer = undefined
+    rig.enabled = false
+    dissolve = reduced.matches
     if (leaving) {
-      // Drain control inertia without moving the saved eye. The transport camera
-      // handles the pullback while the orbit rig and the globe are frozen.
+      // Freeze the orbit rig while the transport camera pulls back.
       const eye = camera.position.clone()
       clearInertia()
       camera.position.copy(eye)
@@ -237,13 +173,39 @@ export async function createWorld(
       motion = undefined
       goalZoom = undefined
       dragging = false
-    }
-    pointer = undefined
-    rig.enabled = false
-    dissolve = reduced.matches
+    } else if (id !== active?.id) {
+      view = 'loading'
+      onView(view, active?.id)
+      // Decode off scene. Keep the previous pose and textures until the new
+      // set is complete, then release them before the first GPU upload.
+      let next
+      try {
+        next = await loadPlanet(id, sun, low)
+      } catch {
+        if (!disposed) {
+          view = 'system'
+          onView(view, active?.id, id)
+        }
+        return
+      }
+      if (disposed) {
+        next.dispose()
+        return
+      }
+      dissolve ||= !!active
+      approach = 1000
+      active?.dispose()
+      active = next
+      scene.add(next.globe, next.glow)
+      reset()
+      motion = goalZoom = undefined
+      camera.position.copy(next.spec.eye).multiplyScalar(distance(1))
+      rig.update()
+      camera.updateMatrixWorld()
+    } else approach = 1450
     elapsed = 0
     view = leaving ? 'outbound' : 'inbound'
-    onView(view)
+    onView(view, active?.id)
   }
   function down(event: PointerEvent) {
     if (view !== 'system' || pointer !== undefined) return
@@ -267,19 +229,19 @@ export async function createWorld(
   function drawView(now: number) {
     const { scale, offset, sunScreen, overview } = sky.uniforms
     let progress = 0
-    if (view !== 'earth') {
+    if (view !== 'orbit') {
       const outbound = view === 'outbound'
-      const duration = dissolve ? 300 : outbound ? 2000 : 1450
-      if (view !== 'system' && elapsed >= duration) {
-        view = outbound ? 'system' : 'earth'
+      const duration = dissolve ? 300 : outbound ? 2000 : approach
+      if (view !== 'system' && view !== 'loading' && elapsed >= duration) {
+        view = outbound ? 'system' : 'orbit'
         rig.enabled = !outbound
         lastInput = now
-        onView(view)
+        onView(view, active?.id)
       }
       progress =
-        view === 'system'
+        view === 'system' || view === 'loading'
           ? 1
-          : view === 'earth'
+          : view === 'orbit'
             ? 0
             : outbound
               ? elapsed / duration
@@ -287,7 +249,7 @@ export async function createWorld(
     }
     const frame = navigationFrame(progress, dissolve)
     system.root.visible = progress >= 0.5
-    globe.visible = glow.visible = progress < 0.5 && frame.departure < 1
+    if (active) active.globe.visible = active.glow.visible = progress < 0.5 && frame.departure < 1
     if (dissolve) veil.style.opacity = String(frame.cover)
     overview.value = dissolve ? Number(system.root.visible) : frame.skyTurn
     offset.value
@@ -326,12 +288,14 @@ export async function createWorld(
     const dt = Math.min(delta / 1000, 0.05)
     if (last) worst = Math.max(worst, now - last)
     last = now
-    if (view === 'earth') updateOrbit(now, dt)
+    if (view === 'orbit') updateOrbit(now, dt)
     else elapsed += delta
     drawView(now)
     measure(now)
   }
   function updateOrbit(now: number, dt: number) {
+    if (!active) return
+    const { globe, drift, celebration, spec, target } = active
     const smooth = reduced.matches ? 1 : 1 - Math.exp(-dt * 6)
     if (
       !dragging &&
@@ -341,9 +305,9 @@ export async function createWorld(
       now - lastInput > 4500 &&
       now - successTime > 9000
     ) {
-      globe.rotation.y += dt * 0.016
+      globe.rotation.y += dt * spec.spin
     }
-    if (!reduced.matches) uniforms.drift.value -= dt * 0.00068
+    if (!reduced.matches) drift.value -= dt * 0.00068
     if (goalZoom !== undefined) {
       const next = MathUtils.lerp(currentZoom(), goalZoom, smooth)
       camera.position.setLength(distance(next))
@@ -369,15 +333,15 @@ export async function createWorld(
     localEye.copy(camera.position).normalize().applyQuaternion(inverse)
     localSun.copy(sun).applyQuaternion(inverse)
     if (searching && !motion && localEye.dot(searchOrigin) < 0.999) moved = true
-    if (searching && moved) {
-      const site = findLights(cities, localSun, localEye, 0.93)
+    if (searching && moved && !motion) {
+      const site = target(localSun, localEye, false)
       if (site) {
         searching = false
         successTime = now
         onSuccess()
       }
     }
-    uniforms.celebration.value = Math.max(0, 1 - (now - successTime) / 4500)
+    celebration.value = Math.max(0, 1 - (now - successTime) / 4500)
   }
   function measure(now: number) {
     frames++
@@ -385,12 +349,12 @@ export async function createWorld(
       const fps = (frames * 1000) / (now - start)
       if (!stats.hidden)
         stats.textContent = [
-          low ? 'Low' : 'Standard',
+          (active?.low ?? low) ? 'Low' : 'Standard',
           fps.toFixed(1) + ' fps',
           'max ' + Math.round(worst) + ' ms',
           canvas.width + ' × ' + canvas.height,
           renderer.info.memory.textures + ' textures',
-          cities.length + ' lights',
+          view === 'orbit' ? active?.spec.content.name : 'Sol',
         ].join('\n')
       slow = fps < 27 ? slow + 1 : 0
       if (slow >= 2 && pixelRatio > 0.65) {
@@ -416,11 +380,14 @@ export async function createWorld(
     reset,
     nudge,
     zoomBy,
-    pointToLights,
+    guide,
     startSearch() {
       searching = true
       moved = false
-      searchOrigin.copy(localEye)
+      if (active) {
+        inverse.copy(active.globe.quaternion).invert()
+        searchOrigin.copy(camera.position).normalize().applyQuaternion(inverse)
+      }
       successTime = -10000
     },
     stopSearch() {
@@ -433,15 +400,17 @@ export async function createWorld(
       canvas.removeEventListener('pointerdown', down)
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('lostpointercapture', release)
+      disposed = true
+      active?.dispose()
       system.dispose()
       observer.disconnect()
       rig.dispose()
       renderer.setAnimationLoop(null)
-      for (const object of [sky.sky, sky.stars, glow, globe]) {
+      for (const object of [sky.sky, sky.stars]) {
         object.geometry.dispose()
         object.material.dispose()
       }
-      maps.forEach((t) => t.dispose())
+      galaxy.dispose()
       renderer.dispose()
     },
   }

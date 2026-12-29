@@ -26,7 +26,9 @@ try {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
     })
+    const downloads = []
     page.on('request', (req) => {
+      if (req.url().includes('/textures/')) downloads.push(req.url().split('/').pop())
       if (!req.url().startsWith(url) && !req.url().startsWith('data:')) errors.push(req.url())
     })
     await page.addInitScript(() => {
@@ -47,6 +49,18 @@ try {
       page.screenshot({ path: '.local/' + (low ? 'low-' : 'standard-') + name + '.png' })
     const heard = async (file) =>
       page.waitForFunction((f) => globalThis.played.includes(f + '.wav'), file)
+    const at = (view) => page.waitForSelector('main[data-view="' + view + '"]')
+    await at('system')
+    assert.equal(await page.isVisible('#back'), false)
+    assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
+    assert.equal(await page.locator('#map button.destination').count(), 2)
+    const marsBox = await page.locator('#mars').boundingBox()
+    assert.ok(marsBox.width >= 56 && marsBox.height >= 56)
+    await shot('landing')
+    assert.ok(!downloads.some((name) => /^[12]k_(mars|earth)/.test(name)))
+    await tap('earth')
+    await at('orbit')
+    await page.waitForTimeout(350)
     await shot('open')
     await tap('facts')
     await heard('home')
@@ -91,7 +105,6 @@ try {
     await touch('touchEnd', [])
     assert.equal(await page.isVisible('#message'), false)
     await tap('reset')
-    const at = (view) => page.waitForSelector('main[data-view="' + view + '"]')
     await tap('facts')
     await page.waitForFunction(() => !globalThis.narration.paused)
     await tap('sol')
@@ -99,7 +112,7 @@ try {
     await at('system')
     assert.ok(await page.evaluate(() => globalThis.narration.paused))
     assert.equal(await page.isVisible('#message'), false)
-    assert.equal(await page.locator('#map button').count(), 1)
+    assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
     await page.waitForTimeout(350)
     await shot('sol')
     const marker = () => page.locator('#earth').boundingBox()
@@ -119,7 +132,7 @@ try {
     const moved = await marker()
     assert.ok(Math.hypot(first.x - moved.x, first.y - moved.y) > 20)
     await page.locator('#earth .tag').tap()
-    await at('earth')
+    await at('orbit')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await tap('sound')
     // Compare the rendered globe before and after Back at each zoom limit.
@@ -149,7 +162,7 @@ try {
       await tap('sol')
       await at('system')
       await tap('back')
-      await at('earth')
+      await at('orbit')
       await page.waitForTimeout(400)
       const after = await sample()
       const mean = before.reduce((sum, c, i) => sum + Math.abs(c - after[i]), 0) / before.length
@@ -158,6 +171,91 @@ try {
     }
     await tap('sound')
     await tap('reset')
+    await tap('sol')
+    await at('system')
+    // A valid HTTP response with broken image data exercises the decoder and
+    // the fallback path without suppressing unrelated console errors.
+    const surface = /\/(1k_mars\.webp|2k_mars\.jpg)$/
+    let failures = 0
+    await page.route(surface, (route) => {
+      failures++
+      return route.fulfill({ contentType: 'image/jpeg', body: 'invalid' })
+    })
+    await tap('mars')
+    await page.waitForSelector('#retry')
+    assert.equal(failures, low ? 1 : 2)
+    assert.equal(await page.getAttribute('.destination.current', 'id'), 'earth')
+    assert.equal(await page.isVisible('#back'), true)
+    await page.unroute(surface)
+    // The browser can reuse the good relief image from the failed attempt.
+    assert.ok(downloads.includes((low ? '1' : '2') + 'k_mars_normal.webp'))
+    downloads.length = 0
+    await tap('retry')
+    await at('orbit')
+    assert.ok(downloads.includes(low ? '1k_mars.webp' : '2k_mars.jpg'))
+    assert.ok(!downloads.some((name) => name.includes('earth')))
+    assert.equal(await page.textContent('#title'), 'Mars')
+    assert.match(await page.textContent('#hunt'), /Find ice/)
+    await page.waitForTimeout(350)
+    await shot('mars')
+    for (const [cue, words] of [
+      ['size', /half as wide/],
+      ['dust', /rusty iron/],
+      ['moons', /Phobos and Deimos/],
+    ]) {
+      await tap('facts')
+      await heard('mars-' + cue)
+      assert.match(await page.textContent('#caption'), words)
+      await tap('dismiss')
+    }
+    await tap('sound')
+    await tap('hunt')
+    assert.match(await page.textContent('#caption'), /white ice/)
+    assert.ok(await page.evaluate(() => globalThis.narration.paused))
+    await tap('sound')
+    await heard('mars-find')
+    await tap('hunt')
+    await heard('mars-found')
+    await page.waitForSelector('#hunt.won')
+    await page.waitForTimeout(650)
+    await shot('pole')
+    await tap('hunt')
+    await page.waitForTimeout(350)
+    assert.match(await page.textContent('#hunt'), /Show me/)
+    const dragDown = (type, y) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: width * 0.5, y: height * y, id: 0 }],
+      })
+    await dragDown('touchStart', 0.32)
+    for (let i = 1; i <= 6; i++) await dragDown('touchMove', 0.32 + i * 0.04)
+    await touch('touchEnd', [])
+    await page.waitForSelector('#hunt.won')
+    await tap('reset')
+    await page.waitForTimeout(300)
+    assert.equal(await page.isVisible('#message'), false)
+    await touch('touchStart', [width * 0.85])
+    await touch('touchMove', [width * 0.85 - height * 0.5])
+    await touch('touchEnd', [])
+    await page.waitForTimeout(400)
+    await shot('night')
+    await tap('sol')
+    await at('system')
+    assert.equal(await page.getAttribute('.destination.current', 'id'), 'mars')
+    await page.keyboard.press('Escape')
+    await at('orbit')
+    assert.equal(await page.textContent('#title'), 'Mars')
+    for (const id of ['earth', 'mars', 'earth']) {
+      await tap('sol')
+      await at('system')
+      await page.locator('#' + id + ' .tag').tap()
+      await at('orbit')
+      assert.equal((await page.textContent('#title')).toLowerCase(), id)
+      assert.match(await page.textContent('#hunt'), id === 'earth' ? /Find lights/ : /Find ice/)
+    }
+    await tap('facts')
+    assert.match(await page.textContent('#caption'), /third planet/)
+    await tap('dismiss')
     if (!low) {
       await page.setViewportSize({ width: 800, height: 480 })
       await page.waitForTimeout(400)

@@ -1,7 +1,7 @@
 varying vec3 surface;
 varying vec2 tex;
 uniform vec3 lightDir, base;
-uniform sampler2D day, clouds;
+uniform sampler2D day;
 uniform int style;
 
 float hash(vec2 p){
@@ -20,8 +20,7 @@ void main(){
     float rim=pow(1.-max(n.z,0.),3.);
     vec3 albedo=base;
     if(style==1){
-       albedo=texture2D(day,tex).rgb*vec3(1.15,1.33,1.55);
-       albedo=mix(albedo,vec3(1.),texture2D(clouds,tex).r*.88);
+       albedo=texture2D(day,tex).rgb;
     }else if(style==2){
        float latitude=n.y+.16*n.x+.037*noise(n.xy*7.);
        float belt=sin(17.*latitude+.4)*.13+sin(44.*latitude)*.065;
@@ -38,6 +37,6 @@ void main(){
     float lambert=dot(lightDir,n);
     float fill=style==1?.62:.32;
     vec3 c=albedo*(fill+(1.08-fill)*sqrt(max(lambert,0.)))+vec3(.012,.02,.052);
-    c+=rim*(style==1?vec3(.18,.6,1.):base*.32);
+    c+=rim*(base*(style==1?.82:.32));
     gl_FragColor=vec4(c,1.);
 }

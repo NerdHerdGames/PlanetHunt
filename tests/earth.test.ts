@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { Vector3 } from 'three'
 import { framing, zoom, findLights, factIndex } from '../src/logic'
 import { Narrator } from '../src/narration'
-import { existsSync } from 'node:fs'
-import earth from '../src/earth.json'
 
 describe('camera', () => {
   it('keeps repeated zoom steps in range and the home view inside the screen', () => {
@@ -55,10 +53,5 @@ describe('learning cues', () => {
     narrator.play('day')
     expect(media.play).toHaveBeenCalledTimes(2)
     expect(narrator.playing).toBe('')
-  })
-  it('includes a recording for every caption', () => {
-    for (const item of [...earth.facts, earth.challenge, earth.success]) {
-      expect(existsSync('public/voice/' + item.cue + '.wav')).toBe(true)
-    }
   })
 })

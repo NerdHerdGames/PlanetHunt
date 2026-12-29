@@ -1,6 +1,6 @@
-# PlanetHunt • Explore Earth
+# PlanetHunt • Explore Earth and Mars
 
-PlanetHunt opens in Earth orbit. Explore the globe, listen to three facts, find city lights and pull back to a 3D map of our Solar System. The [architecture plan](ARCHITECTURE.md) covers later destinations.
+PlanetHunt opens on the Sol System map. Tap Earth or Mars to visit, hear three facts and try a discovery challenge. See the [architecture plan](ARCHITECTURE.md) and [guide to adding a planet](docs/adding-a-planet.md).
 
 ## Start on this PC
 
@@ -29,11 +29,11 @@ All play assets are served locally. No account, external CDN or runtime internet
 
 ## Play
 
-- Tap **Sol System** in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the highlighted Earth, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
-- The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Only Earth is visitable in Phase 2A. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
+- Tap **Sol System** in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the current planet, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
+- The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Earth is highlighted on first open. Tap either glowing ring or label. The first visit uses a short approach. Switching between Earth and Mars uses a dissolve until Phase 2C. If loading fails, use **Retry** or choose another destination. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
 - Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
-- Tap **Earth facts**. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
-- Tap **Find lights** and bring some golden lights toward the middle of Earth. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
+- Tap **Earth facts** or **Mars facts**. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- Tap **Find lights** and bring some golden lights toward the middle of Earth. On Mars tap **Find ice** and drag down to see the white north polar cap. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
 - Desktop shortcuts include the arrow keys, + and −, Home to reset and Escape to dismiss. The browser's reduced motion setting disables idle rotation and shortens guided movements.
 
 ## Verify
@@ -46,11 +46,11 @@ All play assets are served locally. No account, external CDN or runtime internet
 | `npm run smoke` | Exercise the latest build in installed Chrome with Playwright and software WebGL. Build first. Screenshots go to .local. |
 | `npm run format` | Run Prettier |
 
-The smoke test uses touch emulation and checks both texture sets, the five recordings, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks for unexpected off-origin requests. It cannot establish real mobile GPU performance.
+The smoke test uses touch emulation and checks both texture sets, all ten recordings, assisted and unassisted discovery, reset, pinch, and context recovery. It also spins the Sol map, checks narration interruption, taps the Earth label and compares the rendered globe before and after a reduced-motion return at each zoom limit. It checks repeated Earth and Mars switches, broken texture recovery with Retry and unexpected off-origin requests. It cannot establish real mobile GPU performance.
 
 ### On-device checklist
 
-Append `?debug` to the address for frame rate, worst frame time in the sample, drawing buffer size, texture count and light samples. Force smaller textures with `?quality=low&debug` or try the larger set with `?quality=standard&debug`. The app also reduces drawing resolution if sustained rendering drops below 27 fps. A texture count does not report memory in bytes.
+Append `?debug` to the address for frame rate, worst frame time in the sample, drawing buffer size, texture count and current view. Force smaller textures with `?quality=low&debug` or try the larger set with `?quality=standard&debug`. The app also reduces drawing resolution if sustained rendering drops below 27 fps. A texture count does not report memory in bytes.
 
 For each tablet, record model, generation, OS and browser. Verify WebGL 2 startup, touch accuracy, narration volume, rotation between portrait and landscape, app switching and return. Run for 15 minutes including repeated resets and discoveries. Aim for at least 30 fps, stable texture counts, no freezes and no lost controls. Confirm a child can play with one finger and find the reset button independently.
 
@@ -61,8 +61,9 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 
 ## Source map
 
-- `src/sol.ts` defines the display catalog, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions the Earth control.
-- `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, Earth and atmosphere.
+- `src/sol.ts` defines the display catalog, map framing and transition timing. `src/system.ts` creates the inclined map, lights the small globes and positions destination controls.
+- `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, planets and atmospheres.
+- `src/planets.ts` defines each planet’s appearance, discovery and content. `src/planet.ts` loads and disposes the detailed meshes and textures.
 - `src/logic.ts` maps bright pixels in the night texture to globe coordinates. Discovery checks the camera and Sun directions in that same coordinate space.
-- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json` resolves to `public/voice/<cue>.wav`.
+- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/earth.json` and `src/mars.json` resolves to `public/voice/<cue>.wav`.
 - See [asset credits and licenses](public/credits.txt). Original reference footage and development scratch files are excluded from the app and repository.
