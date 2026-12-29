@@ -81,9 +81,13 @@ export function makeTransit(
     for (const planet of bodies)
       planet.position.copy(planet.mesh.position).applyQuaternion(system.orbits.quaternion)
     const position = (id: PlanetId) =>
-      id === 'sun' ? origin : bodies.find((p) => p.body.destination === id)!.position
+      id === system.starId ? origin : bodies.find((p) => p.body.destination === id)!.position
     glint.material.uniforms.tint.value
-      .set(to === 'sun' ? '#ffbc48' : bodies.find((p) => p.body.destination === to)!.body.color)
+      .set(
+        to === system.starId
+          ? '#ffffff'
+          : bodies.find((p) => p.body.destination === to)!.body.color,
+      )
       .convertLinearToSRGB()
     return { from, to, route: makeRoute(position(from), position(to)), skip: false, loading: false }
   }
@@ -144,7 +148,7 @@ export function makeTransit(
       0.1 * departure.x + route.hand * (0.36 * f.launch + 0.11 * f.cruise) * (1 - f.approach),
       0.1 * departure.y + 0.12 * f.cruise,
     )
-    if (departing && from !== 'sun') sky.orbitSun(camera, sun, 1 - f.launch)
+    if (departing && from !== system.starId) sky.orbitSun(camera, sun, 1 - f.launch)
     else sunScreen.value.set(0, 0, 0)
     const dustUniforms = dust.material.uniforms
     dustUniforms.energy.value = f.cruise
@@ -158,8 +162,8 @@ export function makeTransit(
     route.project(origin, solar).multiplyScalar(units)
     // On a solar approach the distant disk is the destination itself. Match
     // its radius to the unit sphere before the detailed surface takes over.
-    const solarTarget = to === 'sun'
-    star.visible = from !== 'sun' && f.context > 0 && solar.z < -0.1
+    const solarTarget = to === system.starId
+    star.visible = from !== system.starId && f.context > 0 && solar.z < -0.1
     if (solarTarget) {
       star.visible = f.context > 0 && f.detail < 1
       star.position.set(0, 0, -distance)

@@ -11,6 +11,7 @@ import {
   ThermometerSun,
   RotateCcw,
   Wind,
+  Stars,
   Clock,
   Snowflake,
   Palette,
@@ -32,6 +33,8 @@ import haumea from './haumea.json'
 import makemake from './makemake.json'
 import eris from './eris.json'
 import sun from './sun.json'
+import proxima from './proxima.json'
+import proximab from './proximab.json'
 import solarSurface from './solar-surface.frag.glsl?raw'
 import dwarf from './dwarf.frag.glsl?raw'
 import giant from './giant.frag.glsl?raw'
@@ -133,7 +136,41 @@ export const sunspots = [
   new Vector3(0.12, 0.3, -0.95).normalize(),
 ]
 
+function findRegion(): Target {
+  return (_light, eye, guide) => {
+    const closest = sunspots.reduce((best, site) => (site.dot(eye) > best.dot(eye) ? site : best))
+    return guide || closest.dot(eye) > 0.93 ? closest : undefined
+  }
+}
 export const planets = {
+  proxima: {
+    content: proxima,
+    icons: [Clock, Sun, Stars],
+    hunt: 'Find sparks',
+    shader: solarSurface,
+    atmosphere: 'corona',
+    maps: {},
+    illustrated: true,
+    tiltDirection: -1,
+    yaw: 0,
+    eye: new Vector3(0, 0, 1),
+    spin: 0.017,
+    discovery: findRegion,
+  },
+  proximab: {
+    content: proximab,
+    icons: [Orbit, Sun, Palette],
+    hunt: 'Find dusk',
+    shader: rocky,
+    atmosphere: 'dusty',
+    maps: { dayMap: 'proximab.jpg', terrain: 'proximab_normal.webp' },
+    illustrated: true,
+    tiltDirection: 1,
+    yaw: 0,
+    eye: new Vector3(-0.17, 0.11, 1).normalize(),
+    spin: 0.012,
+    discovery: () => phaseView(0.5, 0.18),
+  },
   sun: {
     content: sun,
     icons: [Sun, Earth, RotateCcw],
@@ -145,10 +182,7 @@ export const planets = {
     yaw: 0,
     eye: new Vector3(0, 0, 1),
     spin: 0.025,
-    discovery: () => (_light: Vector3, eye: Vector3, guide: boolean) => {
-      const closest = sunspots.reduce((best, site) => (site.dot(eye) > best.dot(eye) ? site : best))
-      return guide || closest.dot(eye) > 0.93 ? closest : undefined
-    },
+    discovery: findRegion,
   },
   mercury: {
     content: mercury,

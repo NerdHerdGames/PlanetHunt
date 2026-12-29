@@ -360,6 +360,86 @@
     "output": "public/voice/pluto-found.wav"
   },
   {
+    "planet": "Proxima Centauri",
+    "cue": "proxima-distance",
+    "text": "Proxima Centauri is the closest star to our Sun. Its light takes a little over four years to reach us!",
+    "source": "src/proxima.json",
+    "field": "facts[0].text",
+    "output": "public/voice/proxima-distance.wav"
+  },
+  {
+    "planet": "Proxima Centauri",
+    "cue": "proxima-red",
+    "text": "This little star is called a red dwarf. It’s much smaller and cooler than our Sun.",
+    "source": "src/proxima.json",
+    "field": "facts[1].text",
+    "output": "public/voice/proxima-red.wav"
+  },
+  {
+    "planet": "Proxima Centauri",
+    "cue": "proxima-flare",
+    "text": "Sometimes Proxima Centauri gets brighter in a hurry. That burst of light is called a flare!",
+    "source": "src/proxima.json",
+    "field": "facts[2].text",
+    "output": "public/voice/proxima-flare.wav"
+  },
+  {
+    "planet": "Proxima Centauri",
+    "cue": "proxima-find",
+    "text": "Can you find a bright patch? Turn the red star to bring a bright patch to the middle.",
+    "source": "src/proxima.json",
+    "field": "challenge.text",
+    "output": "public/voice/proxima-find.wav"
+  },
+  {
+    "planet": "Proxima Centauri",
+    "cue": "proxima-found",
+    "text": "You found a bright patch! We painted these little sparks to show how active this star can be.",
+    "source": "src/proxima.json",
+    "field": "success.text",
+    "output": "public/voice/proxima-found.wav"
+  },
+  {
+    "planet": "Proxima b",
+    "cue": "proximab-year",
+    "text": "Proxima b races around its star in just 11.2 Earth days. That’s a whole year here!",
+    "source": "src/proximab.json",
+    "field": "facts[0].text",
+    "output": "public/voice/proximab-year.wav"
+  },
+  {
+    "planet": "Proxima b",
+    "cue": "proximab-star",
+    "text": "Proxima b goes around a small red star called Proxima Centauri. Earth goes around the Sun.",
+    "source": "src/proximab.json",
+    "field": "facts[1].text",
+    "output": "public/voice/proximab-star.wav"
+  },
+  {
+    "planet": "Proxima b",
+    "cue": "proximab-art",
+    "text": "Scientists think Proxima b is rocky. We don’t know what it looks like up close, so we imagined these colors.",
+    "source": "src/proximab.json",
+    "field": "facts[2].text",
+    "output": "public/voice/proximab-art.wav"
+  },
+  {
+    "planet": "Proxima b",
+    "cue": "proximab-find",
+    "text": "Can you find where day meets night? Turn Proxima b until half is bright and half is dark.",
+    "source": "src/proximab.json",
+    "field": "challenge.text",
+    "output": "public/voice/proximab-find.wav"
+  },
+  {
+    "planet": "Proxima b",
+    "cue": "proximab-found",
+    "text": "You found the edge of night! The bright half faces the star.",
+    "source": "src/proximab.json",
+    "field": "success.text",
+    "output": "public/voice/proximab-found.wav"
+  },
+  {
     "planet": "Saturn",
     "cue": "saturn-ice",
     "text": "Saturn’s rings are made of pieces of ice and rock. Some are as tiny as dust!",

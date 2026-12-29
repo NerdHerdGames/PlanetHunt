@@ -2,7 +2,7 @@ varying vec2 tex;
 uniform sampler2D galaxy;
 uniform vec2 scale,offset;
 uniform vec3 sunScreen;
-uniform float overview;
+uniform float overview,redDwarf;
 void main(){
     vec2 p=(tex-.5)*scale;
     vec2 sky=p+offset;
@@ -17,13 +17,14 @@ void main(){
     color+=tint*(milky.r*1.46+milky.b*.6+dust*.44)*(1.+.72*overview);
     color+=vec3(.023,.052,.151)*exp(-abs(band.y)*3.);
     color*=1.-overview*.62*smoothstep(.02,.34,-band.y);
+    color=mix(color,color*vec3(1.19,.65,.78)+vec3(.10,.012,.03)*exp(-dot(p,p)*3.),redDwarf);
     vec2 s=p-sunScreen.xy;
     float d=length(s);
     if(sunScreen.z>0.){
         float h=max(0.,d-.024);
         vec3 glow=vec3(1.,.46,.13)*(.16*exp(-h*5.)+.54*exp(-h*31.));
         glow+=vec3(1.,.79,.44)*(.72*exp(-h*128.)+.36*exp(-abs(s.y)*370.-abs(s.x)*8.));
-        color+=sunScreen.z*mix(vec3(1.,.95,.79),glow,smoothstep(.022,.026,d));
+        color+=sunScreen.z*vec3(1.,1.-redDwarf*.7,1.-redDwarf*.72)*mix(vec3(1.,.95,.79),glow,smoothstep(.022,.026,d));
     }
     gl_FragColor=vec4(color,1.);
 }

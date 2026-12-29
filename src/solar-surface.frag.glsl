@@ -55,7 +55,18 @@ void main(){
         spot+=.6*(cells-.5);
         disk+=celebration*vec3(.45,.34,.08)*exp(-abs(spot-1.82)*4.);
     #endif
+    #ifdef PROXIMA
+    disk=vec3(.55+.56*heat,.028+.22*heat,.048+.095*heat);
+    disk+=vec3(.38,.25,.08)*smoothstep(.45,.85,heat);
+    disk*=.62+.38*facing;
+    disk+=vec3(.52,.17,.06)*exp(-spot*.85);
+    disk=mix(disk,vec3(1.,.95,.69),1.-smoothstep(.28,.93,spot));
+    #ifndef OVERVIEW
+        disk+=vec3(1.,.65,.38)*celebration*exp(-abs(spot-1.82)*4.);
+    #endif
+    #else
     disk=mix(disk,vec3(.63,.19,.045)*(.7+grain),1.-smoothstep(.7,1.32,spot));
     disk=mix(disk,vec3(.17,.042,.024),1.-smoothstep(.38,.76,spot));
+    #endif
     gl_FragColor=vec4(disk,1.);
 }

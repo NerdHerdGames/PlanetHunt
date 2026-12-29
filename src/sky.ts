@@ -19,6 +19,7 @@ export function makeSky(galaxy: Texture) {
     offset: { value: new Vector2() },
     sunScreen: { value: new Vector3() },
     overview: { value: 0 },
+    redDwarf: { value: 0 },
   }
   const sky = new Mesh(
     new PlaneGeometry(2, 2),

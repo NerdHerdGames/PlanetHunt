@@ -1,6 +1,6 @@
 # PlanetHunt
 
-**Status — Phase 2D implemented.** The Sol map has 14 playable destinations including the Sun. See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open.
+**Status — Phase 3 implemented.** The Milky Way connects Sol’s 14 playable destinations with Proxima Centauri and Proxima b. See [README](README.md) for local startup and verification. Physical tablet performance and child play testing remain open.
 
 ## Phase 1 · Explore Earth
 
@@ -123,17 +123,17 @@ The Sun is a star at the origin. Both views use the same procedural shader and t
 
 ## Phase 3 · Nearby stars
 
-After Sol is complete, add the galaxy view, Proxima Centauri and interstellar travel. Preserve the Sol navigation behavior when entering another system.
+Both systems share the planet loader, orbit controls and local flights. The rotating Milky Way map uses original spiral artwork and two selectable 3D stars. The stars reuse the system map shaders. Opening the galaxy loads only the spiral and star markers in addition to the active system. Returning to the map or starting a covered system swap releases the galaxy resources. The jump uses a procedural tunnel and samples the shared sky texture. [world.ts](src/world.ts) releases the old detail set, flight proxies and system before [system.ts](src/system.ts) requests the destination previews. The new scene must render under cover before the controls reappear. A failed preview batch releases decoded textures and returns to the galaxy with Retry and Home.
 
-**Jump.** Pull back from the system to the Milky Way. A Nearby Stars inset shows Sol and Proxima Centauri. Tap Proxima to jump, arrive at its system map, then tap Proxima b to orbit. A persistent Home control offers a direct trip back to Sol.
+**Jump.** Pull back from the system to the Milky Way. Drag to spin the galaxy. Tap the Proxima Centauri star or label to jump, arrive at its system map, then tap Proxima b to orbit. A persistent Home control offers a direct trip back to Sol.
 
 Use generous invisible touch targets around small bodies and their labels. Aim for 56 CSS pixels or the equivalent platform size. Give each gesture one owner. Releasing a pinch must never select a planet. Cross at most one map boundary per gesture, with a small dead band. Provide Skip and a reduced-motion dissolve for every trip. Keep labels anchored and hide overlapping minor labels before hiding a selected destination.
 
 ### Content boundary
 
 - **Sol** — The Sun, eight planets and five dwarf planets from Phase 2.
-- **Proxima Centauri** — A contrasting red star and one explorable world, [Proxima Centauri b](https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/). Its 11.2-day year makes a good first fact. Label its visual appearance as an artist's impression. This is a curated subset of the system.
-- **Milky Way** — Draw a galaxy backdrop and one local marker that opens the inset, expanded by default for this prototype. At [about 4.2 light-years apart in a galaxy roughly 100,000 light-years wide](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/), the pair spans at most 0.084 pixels on a 2,000-pixel-wide galaxy. Label the inset and compressed system maps “Distances simplified.”
+- **Proxima Centauri** — A visitable red dwarf and one explorable planet, [Proxima Centauri b](https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/). Its first fact describes the 11.2-day year. Both destinations label the artwork as an artist’s impression. This is a curated subset of the system.
+- **Milky Way** — Sol and Proxima Centauri share a point on the rotating spiral. Offset their markers in screen space so both stay independently selectable through a full turn. At [about 4.2 light-years apart in a galaxy roughly 100,000 light-years wide](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/), the pair spans at most 0.084 pixels on a 2,000-pixel-wide galaxy. Label the galaxy and compressed system maps “Distances simplified.”
 - **Later** — Moons, additional stars, cluster maps, ephemerides, surface landings and free piloting. A future cluster can use the same map selection interface to list its member systems. The first build needs no star catalog service.
 
 ## Shared architecture for Phases 2 and 3
@@ -142,7 +142,7 @@ Use a single persistent scene with one camera, an HTML overlay and three indepen
 
 | View | Local units and representation | What stays in memory |
 | --- | --- | --- |
-| Galaxy | Normalized map coordinates, star markers and inset | Small catalog, UI, background and shared effects |
+| Galaxy | Tilted spiral disk, star markers and anchored labels | Small catalog, UI, background and shared effects |
 | System | Authored orbit bands in a small scene. Preserve ordering, enlarge tiny planets and space labels for taps. | One active system definition and its low-detail materials |
 | Orbit | Center the target at the origin with radius 1. Fit the camera to its visible extent, including rings. | One close-up material set and the active system |
 | Travel | Short camera paths in local units, sky rotation and moving foreground particles | Shared travel effects and the assets required for the current shot |
@@ -202,7 +202,7 @@ The table uses the base timeline. The `flightSpeed` multiplier in [flight.ts](sr
 
 Use the same curves for every pair. Tune the approach with the destination's ring extent, preferred lit side and camera distance. Control distance to get the desired **on-screen diameter** over time. A constant-speed straight line tends to leave a tiny dot for most of the flight followed by a sudden jump in size. Keep camera roll low and let the changing size carry the sense of speed.
 
-**Star jump, proposed 7 seconds** — Spend about 1.5 seconds leaving the old view, 3.5 seconds in an original animated star tunnel, then 2 seconds revealing the new star and widening to its system. A shared, inexpensive scrolling texture and particle field can conceal the entire scene change. Hold the middle phase if necessary. An early Skip goes directly to a covered frame and shows the destination name while the load finishes.
+**Star jump, 7 seconds** — Spend about 1.5 seconds leaving the old view, 3.5 seconds in an original animated star tunnel, then 2 seconds revealing the new star and widening to its system. A shared, inexpensive scrolling texture and particle field can conceal the entire scene change. Hold the middle phase if necessary. An early Skip goes directly to a covered frame and shows the destination name while the load finishes.
 
 ### One-system memory rule
 
@@ -229,4 +229,6 @@ A 2048 × 1024 RGBA8 texture with a full mip chain is about 10.7 MiB uncompresse
 
 | Step | Build | Pass condition |
 | --- | --- | --- |
-| 3. Proxima round trip | Add the galaxy inset, one-system loader, star jump, Proxima b and Home. | Run 20 round trips against local assets. Compare memory at the same Sol view after warm-up and at the end. Test Skip early and late, rapid taps, suspend/resume and a missing asset. |
+| 3. Proxima round trip | Add the two-star galaxy map, one-system loader, star jump, Proxima b and Home. | Run 20 round trips against local assets. Compare memory at the same Sol view after warm-up and at the end. Test Skip early and late, rapid taps, suspend/resume and a missing asset. |
+
+**Browser results** — In local Chrome with software WebGL and a stepped animation clock, [the jump test](tests/jumps.mjs) completed ten measured round trips per profile under the Pages subpath. After warm-up the Sol map consistently reported 14 textures and 19 geometries, and Proxima reported 2 textures and 7 geometries. The samples include shared resources and exclude close-ups. Hardware memory, sustained frame rate and touch behavior on the two tablets still need on-device verification.

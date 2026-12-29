@@ -81,7 +81,7 @@ export async function loadPlanet(id: PlanetId, sun: Vector3, low: boolean) {
       uniforms,
       defines:
         spec.atmosphere === 'corona'
-          ? { CORONA: 1 }
+          ? { CORONA: 1, [id.toUpperCase()]: 1 }
           : spec.atmosphere === 'dusty'
             ? { DUSTY: 1 }
             : spec.atmosphere === 'golden'

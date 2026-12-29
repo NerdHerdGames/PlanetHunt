@@ -4,7 +4,7 @@ Use Mars as the example for a rocky world. Earth shows how to add clouds, oceans
 
 ## 1. Choose an ID and a place on the map
 
-Find the existing entry in [sol.ts](../src/sol.ts). The lowercase display name is the ID. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 48, angle 339°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
+Find the existing entry in [sol.ts](../src/sol.ts). Choose the matching system in `systems`. The lowercase display name with spaces removed is the ID. A short map label can have a longer name in orbit, as with Proxima and Proxima Centauri. Registering that key in [planets.ts](../src/planets.ts) automatically enables its sphere, ring and label. Leave scenery unregistered. For a new map entry in that system supply the name, orbital band, starting degrees, radius, color and optional `'dwarf'` kind. Mars uses band 48, angle 339°, radius 2.85 and `#ef7952`. These are display values. Keep physical measurements in the science content.
 
 Check the map at 1280×800, 600×960 and 800×480. Drag through a full rotation. Each button must include the label and sphere, measure at least 56 CSS pixels in each dimension and remain reachable. If labels overlap, adjust the starting angles or add group expansion before enabling a crowded set.
 
@@ -52,7 +52,9 @@ Jupiter and Neptune share a storm coordinate between the color shader and discov
 
 ### The Sun
 
-The Sun is the central `'star'` at band zero. Keep it out of the planet preview and orbit path loops. It uses `maps: {}` and a procedural surface with a corona. Edit `sunspots` in `src/planets.ts` to move a group in both views and its discovery target together. Check the gold ring and label through a full turn, then test flights to and from the Sun. Its five caption cues follow the same queue workflow as the planets.
+The Sun is Sol’s central `'star'` at band zero. Keep it out of the planet preview and orbit path loops. It uses `maps: {}` and a procedural surface with a corona. Edit `sunspots` in `src/planets.ts` to move a group in both views and its discovery target together. Check the gold ring and label through a full turn, then test flights to and from the Sun. Its five caption cues follow the same queue workflow as the planets.
+
+The Proxima system uses the same star geometry and surface coordinates with bright active patches. Its planet uses original color and relief maps with a warmer terminator. Treat both as illustrations. For a new system, select a unique central star, an initial destination and a galaxy marker. Check outgoing resource counts and failure recovery with [the jump suite](../tests/jumps.mjs).
 
 ### Dwarf planets
 

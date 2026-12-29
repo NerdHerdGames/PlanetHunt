@@ -1,4 +1,5 @@
 import './style.css'
+import './galaxy.css'
 import {
   createIcons,
   createElement,
@@ -18,13 +19,15 @@ import {
   Hand,
   ArrowLeft,
   FastForward,
+  House,
+  Orbit,
   type IconNode,
 } from 'lucide'
 import { createWorld } from './world'
 import { definition, planets, type PlanetId } from './planets'
 import { factIndex } from './logic'
 import { Narrator } from './narration'
-import { sol, type View } from './sol'
+import { systems, type SystemId, type View } from './sol'
 
 const el = (id: string) => document.getElementById(id)!
 const canvas = el('space') as HTMLCanvasElement
@@ -43,6 +46,8 @@ createIcons({
     X,
     ArrowLeft,
     FastForward,
+    House,
+    Orbit,
   },
 })
 function setIcon(id: string, icon: IconNode, label: string) {
@@ -61,6 +66,20 @@ function failure(message: string) {
 // A browser can swallow the first synthetic click after a quick touch drag.
 // Keep native click handling for keyboard, mouse and assistive technology.
 function enableTouchButtons() {
+  // A second finger cancels the whole tap, even if it landed on the canvas.
+  const touches = new Set<number>()
+  let multi = false
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType !== 'touch') return
+      touches.add(event.pointerId)
+      multi = touches.size > 1
+    },
+    true,
+  )
+  for (const type of ['pointerup', 'pointercancel'] as const)
+    document.addEventListener(type, (e) => touches.delete(e.pointerId), true)
   for (const button of document.querySelectorAll('button')) {
     let press: PointerEvent | undefined
     button.addEventListener('pointerdown', (event) => {
@@ -81,7 +100,7 @@ function enableTouchButtons() {
     button.addEventListener('pointerup', (event) => {
       if (press?.pointerId !== event.pointerId) return
       press = undefined
-      button.click()
+      if (!multi) button.click()
     })
     button.addEventListener(
       'click',
@@ -99,10 +118,12 @@ async function launch() {
   let view: View = 'system'
   let current: PlanetId | undefined
   let failed: PlanetId | undefined
+  let failedSystem: SystemId | undefined
+  let locationId: SystemId | undefined = 'sol'
   const selected = () => planets[current!]
   const markers = new Map<PlanetId, HTMLButtonElement>()
   const template = el('marker') as HTMLTemplateElement
-  for (const { destination, name, kind } of sol) {
+  for (const { destination, name, kind } of Object.values(systems).flatMap((s) => s.bodies)) {
     if (!destination) continue
     const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
     button.id = destination
@@ -110,12 +131,14 @@ async function launch() {
     button.classList.toggle('star', kind === 'star')
     button.querySelector('.tag')!.textContent = name
     button.onclick = () => world.navigate(destination)
-    el('map').append(button)
+    el('reserve').append(button)
     markers.set(destination, button)
   }
   const hideGuide = () => {
     el('arrival').hidden = true
-    el(view === 'system' ? 'mapGuide' : 'guide').classList.add('done')
+    el(view === 'system' ? 'mapGuide' : view === 'galaxy' ? 'galaxyGuide' : 'guide').classList.add(
+      'done',
+    )
   }
   function tell(line: { cue: string; text: string }, icon: IconNode) {
     el('arrival').hidden = true
@@ -147,9 +170,33 @@ async function launch() {
     hideGuide,
     celebrate,
     markers,
-    (next, id, error) => {
+    (next, systemId, id, error, trip) => {
+      locationId = systemId
+      const catalog = systemId && systems[systemId]
+      const inGalaxy = next === 'galaxy'
+      failedSystem = inGalaxy ? trip : undefined
+      const travelling = ['flight', 'jump', 'inbound', 'outbound', 'pullback', 'return'].includes(
+        next,
+      )
+      const main = document.querySelector('main')!
+      main.dataset.system = systemId ?? ''
+      el('galaxy').hidden = !(
+        inGalaxy ||
+        next === 'pullback' ||
+        next === 'return' ||
+        (next === 'jump' && view === 'galaxy')
+      )
+      el('galaxy').inert = !inGalaxy
+      el('jumpName').hidden = next !== 'jump'
+      if (next === 'jump' && trip) el('jumpName').textContent = systems[trip].name
+      if (inGalaxy) el('galaxyGuide').classList.remove('done')
+      for (const key of ['sol', 'proxima']) {
+        const button = el('to-' + key)
+        button.setAttribute('aria-current', String(key === systemId))
+        button.classList.toggle('current', inGalaxy && key === systemId)
+      }
       const arriving = view === 'flight' && next === 'orbit'
-      el('skip').hidden = next !== 'flight'
+      el('skip').hidden = !travelling
       el('skip').querySelector('span')!.textContent = 'Skip'
       el('arrival').hidden = !arriving
       el('guide').hidden = arriving
@@ -163,38 +210,55 @@ async function launch() {
       const inOrbit = view === 'orbit',
         inSystem = view === 'system',
         pending = view === 'loading'
-      document.querySelector('main')!.dataset.view = view
+      main.dataset.view = view
       el('sol').hidden = !inOrbit
-      const dwarf =
-        inOrbit &&
-        current &&
-        sol.some((body) => body.destination === current && body.kind === 'dwarf')
-      el('worldKind').hidden = !dwarf && !(inOrbit && current === 'sun')
-      if (inOrbit && current === 'sun') el('worldKind').textContent = 'Star · Artist’s impression'
-      else if (dwarf)
-        el('worldKind').textContent = definition(current!).illustrated
-          ? 'Dwarf planet · Artist’s impression'
-          : 'Dwarf planet'
-      el('back').hidden = !inSystem || !current
+      if (catalog) el('sol').setAttribute('aria-label', catalog.name + ' map')
+      el('sol').querySelector('span')!.textContent =
+        systemId === 'proxima' ? 'Proxima' : 'Sol System'
+      el('milky').hidden = !inSystem
+      el('home').hidden = !(inGalaxy || ((inSystem || inOrbit) && systemId === 'proxima'))
+      const kind = catalog?.bodies.find((b) => b.destination === current)?.kind
+      const illustrated = current && definition(current).illustrated
+      el('worldKind').hidden = !inOrbit || !(kind === 'dwarf' || kind === 'star' || illustrated)
+      if (inOrbit) {
+        const type =
+          kind === 'star'
+            ? systemId === 'proxima'
+              ? 'Red dwarf'
+              : 'Star'
+            : kind === 'dwarf'
+              ? 'Dwarf planet'
+              : 'Exoplanet'
+        el('worldKind').textContent =
+          type + (illustrated || kind === 'star' ? ' · Artist’s impression' : '')
+      }
+      el('back').hidden = !((inSystem && current) || (inGalaxy && systemId))
       el('map').hidden = !(inSystem || pending)
       el('map').inert = pending
-      el('notice').hidden = !error && !pending
-      el('retry').hidden = !error
+      el('notice').hidden = !error && !pending && !failedSystem
+      el('retry').hidden = !error && !failedSystem
       el('mapGuide').hidden = !!error || pending
-      el('notice').querySelector('span')!.textContent = error
-        ? 'Couldn’t load ' + planets[error].content.name + '.'
-        : 'Getting ready…'
+      el('notice').querySelector('span')!.textContent = failedSystem
+        ? 'Couldn’t load ' + systems[failedSystem].name + '.'
+        : error
+          ? 'Couldn’t load ' + planets[error].content.name + '.'
+          : 'Getting ready…'
       document.querySelector('aside')!.inert = document.querySelector('footer')!.inert = !inOrbit
-      if (inSystem) {
+      if (inSystem && catalog) {
+        el('map').setAttribute('aria-label', catalog.name)
         for (const [key, button] of markers) {
-          button.classList.toggle('current', key === (current ?? 'earth'))
+          const body = catalog.bodies.find((b) => b.destination === key)
+          const holder = el(body ? 'map' : 'reserve')
+          if (button.parentElement !== holder) holder.append(button)
+          if (!body) continue
+          button.classList.toggle('current', key === (current ?? catalog.first))
           button.setAttribute(
             'aria-label',
             planets[key].content.name +
               (key === current
                 ? ', current location. Return to orbit'
-                : key === 'sun'
-                  ? '. Visit our star'
+                : body.kind === 'star'
+                  ? '. Visit star'
                   : button.classList.contains('dwarf')
                     ? '. Visit dwarf planet'
                     : '. Visit planet'),
@@ -207,15 +271,18 @@ async function launch() {
         el('facts').classList.toggle('long-name', selected().content.name.length > 7)
         huntLabel(selected().hunt, Search)
       }
-      if (inSystem || inOrbit) {
-        const title = inSystem ? 'Sol System' : selected().content.name
+      if (inSystem || inOrbit || inGalaxy) {
+        const title = inGalaxy ? 'Milky Way' : inSystem ? catalog!.name : selected().content.name
+        main.classList.toggle('wide-title', title.length > 12)
         el('title').textContent = title
         document.title = title + ' • PlanetHunt'
         canvas.setAttribute(
           'aria-label',
-          inSystem
-            ? 'Sol System. Drag to spin. Select the Sun, a planet or a dwarf planet to visit.'
-            : title + '. Drag to spin, or use the arrow keys.',
+          inGalaxy
+            ? 'Milky Way. Drag to spin. Choose Sol or Proxima Centauri.'
+            : inSystem
+              ? title + '. Drag to spin. Choose a destination.'
+              : title + '. Drag to spin, or use the arrow keys.',
         )
         if (inSystem) el('mapGuide').classList.remove('done')
       }
@@ -242,9 +309,17 @@ async function launch() {
     dismiss()
     world.navigate()
   }
-  el('retry').onclick = () => world.navigate(failed)
+  el('milky').onclick = world.openGalaxy
+  el('to-sol').onclick = () => world.visit('sol')
+  el('to-proxima').onclick = () => world.visit('proxima')
+  el('home').onclick = () => {
+    if (view === 'orbit') dismiss()
+    world.visit('sol')
+  }
+  el('retry').onclick = () => (failedSystem ? world.visit(failedSystem) : world.navigate(failed))
   el('back').onclick = () => {
     if (view === 'system') world.navigate()
+    else if (view === 'galaxy' && locationId) world.visit(locationId)
   }
   el('facts').onclick = () => {
     const replay = state === 'fact' && !!voice.playing
@@ -306,8 +381,10 @@ async function launch() {
   document.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     if (view !== 'orbit') {
-      if (view === 'flight' && e.key === 'Escape') el('skip').click()
-      if (view === 'system' && e.key === 'Escape') world.navigate()
+      if (e.key === 'Escape') {
+        if (!el('skip').hidden) el('skip').click()
+        else if (!el('back').hidden) el('back').click()
+      }
       return
     }
     switch (e.key) {

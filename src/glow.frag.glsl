@@ -11,6 +11,9 @@ void main(){
    float plumes=.5+.5*sin(23.*p.y+11.*p.x+5.*sin(7.*p.z));
    vec3 color=vec3(1.,.31,.055)*(.64*exp(-h*36.)+(.24+.11*threads)*plumes*exp(-h*13.));
    color+=vec3(1.,.78,.39)*.85*exp(-h*130.);
+   #ifdef PROXIMA
+   color*=vec3(1.4,.24,.47);
+   #endif
    #elif defined(GOLDEN)
    vec3 color=vec3(1.,.72,.37)*(.09+.91*day)*(.83*exp(-h*75.)+.2*exp(-h*18.));
    #elif defined(DUSTY)

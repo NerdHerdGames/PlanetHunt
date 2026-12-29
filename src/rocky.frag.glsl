@@ -32,7 +32,12 @@ void main(){
     vec3 color=mix(night,day,daylight);
     color+=vec3(1.,.34,.1)*.068*exp(-abs(lit)*13.);
     color+=vec3(1.,.54,.28)*pow(edge,3.)*(.11+.42*daylight);
+    #ifdef PROXIMAB
+    color*=vec3(1.12,.89,.87);
+    color+=vec3(1.,.23,.09)*(.21+.5*celebration)*exp(-abs(lit)*22.);
+    #else
     color+=vec3(.25,.62,1.)*ice*celebration*.4;
+    #endif
     #endif
     gl_FragColor=vec4(color,1.);
 }

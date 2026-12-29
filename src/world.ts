@@ -3,8 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { loadPlanet, textures } from './planet'
 import { definition, type PlanetId } from './planets'
 import { framing, zoom } from './logic'
+import { makeGalaxy } from './galaxy'
 import { makeSky } from './sky'
-import { makeSystem } from './system'
+import { loadPreviews, makeSystem } from './system'
 import { makeTransit } from './transit'
 import {
   duration as flightDuration,
@@ -14,7 +15,8 @@ import {
   releaseAt,
   type Flight,
 } from './flight'
-import { navigationFrame, type View } from './sol'
+import { jumpFrame, makeTunnel } from './jump'
+import { navigationFrame, systems, type SystemId, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
@@ -25,7 +27,13 @@ export async function createWorld(
   onDrag: () => void,
   onSuccess: () => void,
   markers: Map<PlanetId, HTMLElement>,
-  onView: (view: View, current?: PlanetId, failed?: PlanetId) => void,
+  onView: (
+    view: View,
+    systemId: SystemId | undefined,
+    current?: PlanetId,
+    failed?: PlanetId,
+    trip?: SystemId,
+  ) => void,
 ) {
   const context = canvas.getContext('webgl2', {
     alpha: false,
@@ -55,8 +63,41 @@ export async function createWorld(
   const low = (galaxy.image as HTMLImageElement).width <= 1024
   const sky = makeSky(galaxy)
   scene.add(sky.sky, sky.stars)
-  const system = makeSystem(scene, low, markers)
-  const transit = makeTransit(scene, system, sky, low, sun)
+  const tunnel = makeTunnel(galaxy)
+  scene.add(tunnel.mesh)
+  const atlas = document.getElementById('galaxy')!
+  let overviewMap: ReturnType<typeof makeGalaxy> | undefined
+  let galaxyYaw = 0
+  function closeGalaxy() {
+    overviewMap?.dispose()
+    overviewMap = undefined
+  }
+  function makeLocal(id: SystemId, previews?: Awaited<ReturnType<typeof loadPreviews>>) {
+    const system = makeSystem(scene, low, markers, id, previews)
+    const transit = makeTransit(scene, system, sky, low, sun)
+    sky.uniforms.redDwarf.value = Number(id === 'proxima')
+    return { system, transit }
+  }
+  let local: ReturnType<typeof makeLocal> | undefined = makeLocal('sol')
+  type Jump = {
+    to: SystemId
+    from: View
+    loading: boolean
+    ready: boolean
+    skip: boolean
+    time: number
+  }
+  let jump: Jump | undefined
+  function retire() {
+    active?.dispose()
+    active = undefined
+    saved = undefined
+    local?.transit.dispose()
+    local?.system.dispose()
+    local = undefined
+    renderer.renderLists.dispose()
+    sky.uniforms.redDwarf.value = 0
+  }
   let flight: Flight | undefined
   let saved: { id: PlanetId; yaw: number; drift: number } | undefined
   let active: Awaited<ReturnType<typeof loadPlanet>> | undefined
@@ -64,7 +105,7 @@ export async function createWorld(
   const transport = camera.clone()
   const veil = document.getElementById('veil')!
   let view: View = 'system'
-  onView(view)
+  onView(view, local.system.id)
   let approach = 1000
   let elapsed = 0
   let dissolve = false
@@ -104,7 +145,7 @@ export async function createWorld(
     rig.maxDistance = distance(zoom(0))
     const ratio = Math.min(pixelRatio, Math.sqrt((low ? 1000000 : 2400000) / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
-    system.resize(width, height)
+    local?.system.resize(width, height)
     sky.uniforms.scale.value.set(width, height).divideScalar(Math.max(height, width / 2.4))
   }
   const observer = new ResizeObserver(resize)
@@ -202,16 +243,22 @@ export async function createWorld(
       return true
     } catch {
       if (!disposed && trip === flight) {
-        transit.hide()
+        local?.transit.hide()
         flight = undefined
         view = 'system'
-        onView(view, saved?.id, id)
+        onView(view, local?.system.id, saved?.id, id)
       }
       return false
     }
   }
   async function navigate(destination?: PlanetId) {
     if (view !== 'orbit' && view !== 'system') return
+    if (
+      !local ||
+      (destination && !systems[local.system.id].bodies.some((b) => b.destination === destination))
+    )
+      return
+    const { system, transit } = local
     const leaving = view === 'orbit'
     const id = destination ?? saved?.id ?? active?.id
     if (!id) return
@@ -233,11 +280,11 @@ export async function createWorld(
         flight = transit.start(active.id, id)
         view = 'flight'
         elapsed = 0
-        onView(view, active.id)
+        onView(view, system.id, active.id)
         return
       }
       view = 'loading'
-      onView(view, saved?.id)
+      onView(view, system.id, saved?.id)
       approach = saved?.id === id ? 1450 : 1000
       if (!(await requestPlanet(id))) return
     } else {
@@ -246,17 +293,20 @@ export async function createWorld(
     }
     elapsed = 0
     view = leaving ? 'outbound' : 'inbound'
-    onView(view, active?.id)
+    onView(view, local?.system.id, active?.id)
   }
   function down(event: PointerEvent) {
-    if (view !== 'system' || pointer !== undefined) return
+    if ((view !== 'system' && view !== 'galaxy') || pointer !== undefined) return
     canvas.setPointerCapture(event.pointerId)
     pointer = event.pointerId
     previousX = event.clientX
   }
   function move(event: PointerEvent) {
     if (pointer !== event.pointerId) return
-    system.orbits.rotation.y += ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
+    const delta = ((event.clientX - previousX) * Math.PI) / canvas.clientWidth
+    if (view === 'galaxy') galaxyYaw += delta
+    else if (view === 'system' && local) local.system.orbits.rotation.y += delta
+    else return
     previousX = event.clientX
     onDrag()
   }
@@ -268,6 +318,7 @@ export async function createWorld(
   canvas.addEventListener('lostpointercapture', release)
 
   function drawFlight(trip: Flight, now: number) {
+    const { system, transit } = local!
     if (trip.skip || reduced.matches) elapsed = flightDuration
     if (elapsed >= releaseAt && !trip.loading) {
       trip.loading = true
@@ -303,10 +354,132 @@ export async function createWorld(
       rig.enabled = true
       lastInput = now
       view = 'orbit'
-      onView(view, active?.id)
+      onView(view, local?.system.id, active?.id)
+    }
+  }
+  // Galaxy navigation retains the current system, including its saved orbit,
+  // until the jump is opaque. Only then may another system start loading.
+  function openGalaxy() {
+    if (view !== 'system') return
+    pointer = undefined
+    overviewMap = makeGalaxy(scene)
+    view = 'pullback'
+    atlas.style.opacity = '0'
+    elapsed = 0
+    dissolve = reduced.matches
+    onView(view, local?.system.id)
+  }
+  function visit(to: SystemId) {
+    if (jump || !['galaxy', 'system', 'orbit'].includes(view)) return
+    if (local?.system.id === to) {
+      if (view !== 'galaxy') return
+      view = 'return'
+    } else {
+      jump = { from: view, to, loading: false, ready: false, skip: false, time: 0 }
+      view = 'jump'
+    }
+    pointer = undefined
+    rig.enabled = false
+    dragging = false
+    elapsed = 0
+    dissolve = reduced.matches
+    onView(view, local?.system.id, undefined, undefined, to)
+  }
+  async function replaceSystem(trip: Jump) {
+    trip.loading = true
+    retire()
+    try {
+      const previews = await loadPreviews(trip.to)
+      if (disposed || trip !== jump) {
+        previews.forEach((texture) => texture.dispose())
+        return
+      }
+      local = makeLocal(trip.to, previews)
+      resize()
+    } catch {
+      if (disposed || trip !== jump) return
+      retire()
+      jump = undefined
+      tunnel.mesh.visible = false
+      veil.style.opacity = '0'
+      atlas.style.opacity = '1'
+      view = 'galaxy'
+      onView(view, undefined, undefined, undefined, trip.to)
+    }
+  }
+  function drawMap(now: number, scale: number, lines: number, galaxyAmount = 0) {
+    const { offset, overview, sunScreen } = sky.uniforms
+    overview.value = 1
+    offset.value.set(0.42, -0.24)
+    sunScreen.value.set(0, 0, 0)
+    if (active) active.globe.visible = active.glow.visible = false
+    if (local) {
+      const { system } = local
+      system.root.visible = scale > 0
+      if (system.root.visible)
+        system.draw(scale, lines, renderer.getPixelRatio(), reduced.matches ? 0 : now)
+    }
+    if (galaxyAmount > 0) {
+      overviewMap ??= makeGalaxy(scene)
+      overviewMap.draw(
+        canvas.clientWidth,
+        canvas.clientHeight,
+        galaxyYaw,
+        reduced.matches ? 0 : now,
+        galaxyAmount,
+      )
+      renderer.render(scene, overviewMap.camera)
+    } else renderer.render(scene, local?.system.camera ?? camera)
+  }
+  function drawJump(now: number, trip: Jump) {
+    const frame = jumpFrame(elapsed, trip.ready, dissolve, trip.skip)
+    if (frame.hold) elapsed = frame.limit
+    if (frame.swap && !trip.loading) {
+      closeGalaxy()
+      void replaceSystem(trip)
+    }
+    // The old map or parked orbit recedes before the covered swap. Only
+    // the target scene is drawn under the far end of the tunnel.
+    atlas.style.opacity = String(trip.from === 'galaxy' && !frame.swap ? 1 - frame.cover : 0)
+    veil.style.opacity = String(dissolve || trip.skip ? frame.cover : 0)
+    tunnel.draw(trip.to, trip.time, dissolve || trip.skip ? 0 : frame.cover, camera.aspect)
+    if (!frame.swap && trip.from === 'orbit') renderer.render(scene, camera)
+    else
+      drawMap(
+        now,
+        frame.swap ? frame.zoom : trip.from === 'system' ? 1 - 0.97 * frame.cover : 0,
+        frame.swap ? frame.lines : 1 - frame.cover,
+        !frame.swap && trip.from === 'galaxy' ? 1 : 0,
+      )
+    if (trip.loading && local) trip.ready = true
+    if (frame.arrived) {
+      jump = undefined
+      view = 'system'
+      onView(view, trip.to)
     }
   }
   function drawView(now: number) {
+    if (jump) return drawJump(now, jump)
+    if (view === 'galaxy' || view === 'pullback' || view === 'return') {
+      const t = MathUtils.smoothstep(elapsed, 0, dissolve ? 300 : 1450)
+      const amount = view === 'galaxy' ? 1 : view === 'pullback' ? t : 1 - t
+      const reveal = dissolve ? Number(amount >= 0.5) : MathUtils.smoothstep(amount, 0.42, 1)
+      atlas.style.opacity = String(MathUtils.smoothstep(reveal, 0.65, 1))
+      if (dissolve) veil.style.opacity = String(1 - Math.abs(amount * 2 - 1))
+      if (!reveal && view === 'return') closeGalaxy()
+      drawMap(
+        now,
+        dissolve ? 1 - reveal : 1 - MathUtils.smoothstep(amount, 0, 0.42),
+        1 - MathUtils.smoothstep(amount, 0, 0.32),
+        reveal,
+      )
+      if (t === 1 && view !== 'galaxy') {
+        view = view === 'pullback' ? 'galaxy' : 'system'
+        onView(view, local?.system.id, saved?.id ?? active?.id)
+      }
+      return
+    }
+    const { system } = local!
     if (flight && (elapsed >= recoverEnd || flight.skip || reduced.matches)) {
       drawFlight(flight, now)
       return
@@ -321,7 +494,7 @@ export async function createWorld(
         view = outbound ? 'system' : 'orbit'
         rig.enabled = !outbound
         lastInput = now
-        onView(view, active?.id)
+        onView(view, local?.system.id, active?.id)
       }
       progress =
         view === 'system' || view === 'loading'
@@ -351,7 +524,7 @@ export async function createWorld(
       renderer.render(scene, system.camera)
       return
     }
-    if (active?.id === 'sun') sunScreen.value.set(0, 0, 0)
+    if (active?.id === system.starId) sunScreen.value.set(0, 0, 0)
     else sky.orbitSun(camera, sun, 1 - frame.departure)
     if (progress > 0) {
       transport.copy(camera)
@@ -374,6 +547,7 @@ export async function createWorld(
     last = now
     if (view === 'orbit') updateOrbit(now, dt)
     else elapsed += flight ? delta * flightSpeed : delta
+    if (jump) jump.time += delta
     drawView(now)
     measure(now)
   }
@@ -438,7 +612,8 @@ export async function createWorld(
           'max ' + Math.round(worst) + ' ms',
           canvas.width + ' × ' + canvas.height,
           renderer.info.memory.textures + ' textures',
-          view === 'orbit' ? active?.spec.content.name : 'Sol',
+          renderer.info.memory.geometries + ' geometries',
+          view === 'orbit' ? active?.spec.content.name : (local?.system.id ?? 'Galaxy'),
         ].join('\n')
       slow = fps < 27 ? slow + 1 : 0
       if (slow >= 2 && pixelRatio > 0.65) {
@@ -461,8 +636,12 @@ export async function createWorld(
   renderer.setAnimationLoop(render)
   return {
     navigate,
+    openGalaxy,
+    visit,
     skip() {
       if (flight) flight.skip = true
+      else if (jump) jump.skip = true
+      else if (['inbound', 'outbound', 'return', 'pullback'].includes(view)) elapsed = 2500
     },
     reset,
     nudge,
@@ -488,9 +667,9 @@ export async function createWorld(
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('lostpointercapture', release)
       disposed = true
-      active?.dispose()
-      transit.dispose()
-      system.dispose()
+      retire()
+      closeGalaxy()
+      tunnel.dispose()
       observer.disconnect()
       rig.dispose()
       renderer.setAnimationLoop(null)

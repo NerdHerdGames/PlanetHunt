@@ -3,7 +3,7 @@ import { Euler, Quaternion, Vector3 } from 'three'
 import { existsSync } from 'node:fs'
 import { planets, sunspots } from '../src/planets'
 import { textureFile } from '../src/planet'
-import { sol, mapLayout } from '../src/sol'
+import { systems, mapLayout } from '../src/sol'
 import { mapLabels } from '../src/labels'
 import queue from '../docs/voice-lines-to-generate.json'
 
@@ -65,50 +65,53 @@ it('starts dwarf discoveries off target and guides to a reachable view', () => {
   }
 })
 
-it.each([
-  [1280, 800],
-  [800, 480],
-  [600, 960],
-  [420, 670],
-  [360, 720],
-])('keeps all 14 destinations reachable through a full spin at %ix%i', (width, height) => {
-  const { size, tilt, center, tall, sunRadius, sunRing } = mapLayout(width, height)
-  const bodies = sol.filter((b) => b.destination)
-  expect(bodies).toHaveLength(14)
-  for (let angle = 0; angle < 360; angle++) {
-    const markers = bodies.map(({ name, band, degrees, radius }) => {
-      const a = ((degrees - angle) * Math.PI) / 180
-      return {
-        name,
-        x: width / 2 + size * band * Math.cos(a) * (tall ? Math.sin(tilt) : 1),
-        y: height * center + size * band * Math.sin(a) * (tall ? 1 : Math.sin(tilt)),
-        radius:
-          name === 'Sun'
-            ? sunRing
-            : Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
-      }
-    })
-    const labels = mapLabels(markers, width, height, height * center)
-    const fits = labels.every(
-      ({ x, y, w, h }, i) =>
-        x >= w &&
-        x + w <= width &&
-        y >= h &&
-        y + h <= height &&
-        (Math.abs(x - width / 2) >= sunRadius + w ||
-          Math.abs(y - height * center) >= sunRadius + h) &&
-        labels.every(
-          (other, j) =>
-            i === j || Math.abs(x - other.x) >= w + other.w || Math.abs(y - other.y) >= h + other.h,
-        ) &&
-        markers.every(
-          ({ x: cx, y: cy, radius }) =>
-            Math.abs(x - cx) >= w + radius || Math.abs(y - cy) >= h + radius,
-        ),
-    )
-    expect(fits, 'map angle ' + angle).toBe(true)
-  }
-})
+for (const id of ['sol', 'proxima'] as const)
+  it.each([
+    [1280, 800],
+    [800, 480],
+    [600, 960],
+    [420, 670],
+    [360, 720],
+  ])(id + ' keeps all destinations reachable through a full spin at %ix%i', (width, height) => {
+    const { size, tilt, center, tall, sunRadius, sunRing } = mapLayout(width, height, id)
+    const bodies = systems[id].bodies.filter((b) => b.destination)
+    expect(bodies).toHaveLength(id === 'sol' ? 14 : 2)
+    for (let angle = 0; angle < 360; angle++) {
+      const markers = bodies.map(({ name, band, degrees, radius }) => {
+        const a = ((degrees - angle) * Math.PI) / 180
+        return {
+          name,
+          x: width / 2 + size * band * Math.cos(a) * (tall ? Math.sin(tilt) : 1),
+          y: height * center + size * band * Math.sin(a) * (tall ? 1 : Math.sin(tilt)),
+          radius:
+            band === 0
+              ? sunRing
+              : Math.max(22, radius * size * Math.max(1, Math.sqrt(4 / size)) + 9),
+        }
+      })
+      const labels = mapLabels(markers, width, height, height * center)
+      const fits = labels.every(
+        ({ x, y, w, h }, i) =>
+          x >= w &&
+          x + w <= width &&
+          y >= h &&
+          y + h <= height &&
+          (Math.abs(x - width / 2) >= sunRadius + w ||
+            Math.abs(y - height * center) >= sunRadius + h) &&
+          labels.every(
+            (other, j) =>
+              i === j ||
+              Math.abs(x - other.x) >= w + other.w ||
+              Math.abs(y - other.y) >= h + other.h,
+          ) &&
+          markers.every(
+            ({ x: cx, y: cy, radius }) =>
+              Math.abs(x - cx) >= w + radius || Math.abs(y - cy) >= h + radius,
+          ),
+      )
+      expect(fits, 'map angle ' + angle).toBe(true)
+    }
+  })
 
 it('guides to a Venus crescent from either side and rejects full and dark views', () => {
   const target = planets.venus.discovery()
@@ -124,12 +127,15 @@ it('guides to a Venus crescent from either side and rejects full and dark views'
 
 it('provides map, textures and unique local cues for every destination', () => {
   const used = new Set<string>()
+  const bodies = Object.values(systems).flatMap((s) => s.bodies)
+  expect(bodies.map((b) => b.destination).sort()).toEqual(Object.keys(planets).sort())
+  expect(existsSync('public/textures/milky-way.webp')).toBe(true)
   for (const [id, spec] of Object.entries(planets)) {
     const { content, icons, maps } = spec
-    expect(sol.filter((body) => body.destination === id).map((body) => body.name)).toEqual([
-      content.name,
-    ])
-    if (id !== 'sun') expect(existsSync('public/textures/' + id + '_preview.webp')).toBe(true)
+    const body = bodies.find((b) => b.destination === id)!
+    expect(content.name.startsWith(body.name)).toBe(true)
+    if (body.kind !== 'star')
+      expect(existsSync('public/textures/' + id + '_preview.webp')).toBe(true)
     expect(content.facts).toHaveLength(3)
     expect(icons).toHaveLength(content.facts.length)
     expect(content.source).toMatch(/^https:/)

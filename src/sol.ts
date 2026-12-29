@@ -18,7 +18,7 @@ function body(
   color: string,
   kind: MapBody['kind'] = 'planet',
 ): MapBody {
-  const id = name.toLowerCase()
+  const id = name.toLowerCase().replaceAll(' ', '')
   return {
     id,
     name,
@@ -49,7 +49,19 @@ export const sol = [
   body('Eris', 116, 102, 1.78, '#e0eaff', 'dwarf'),
 ]
 
-export function mapLayout(width: number, height: number) {
+const redDwarf = body('Proxima', 0, 0, 15, '#ff5434', 'star')
+export const systems = {
+  sol: { name: 'Sol System', star: sun, bodies: sol, first: 'earth' },
+  proxima: {
+    name: 'Proxima Centauri',
+    star: redDwarf,
+    bodies: [redDwarf, body('Proxima b', 86, 334, 7, '#69dded')],
+    first: 'proximab',
+  },
+} as const
+export type SystemId = keyof typeof systems
+
+export function mapLayout(width: number, height: number, id: SystemId = 'sol') {
   const portrait = width / height <= 0.9
   // Fit the outermost destination at every rotation, with room for its label.
   const horizontal = Math.max(1, Math.min((width - (width < 500 ? 68 : 96)) / 232, height * 0.009))
@@ -63,14 +75,25 @@ export function mapLayout(width: number, height: number) {
     Math.min(0.9999, Math.max(0.1, (tall ? horizontal : vertical / 116) / size)),
   )
   // Leave room for Mercury's touch ring along the short axis of its orbit.
+  const { star, bodies } = systems[id]
   const nearest =
-    Math.min(...sol.filter((body) => body.kind !== 'star').map((body) => body.band)) *
+    Math.min(...bodies.filter((body) => body.kind !== 'star').map((body) => body.band)) *
     size *
     Math.sin(tilt)
-  const sunRadius = Math.max(10, Math.min(sun.radius * size, nearest - 27))
+  const sunRadius = Math.max(10, Math.min(star.radius * size, nearest - 27))
   return { size, tilt, tall, sunRadius, sunRing: sunRadius + 5, center: portrait ? 0.56 : 0.523 }
 }
-export type View = 'orbit' | 'loading' | 'outbound' | 'system' | 'inbound' | 'flight'
+export type View =
+  | 'orbit'
+  | 'loading'
+  | 'outbound'
+  | 'system'
+  | 'inbound'
+  | 'flight'
+  | 'galaxy'
+  | 'pullback'
+  | 'return'
+  | 'jump'
 
 // Reuse the same choreography in reverse, with a shorter journey home.
 export function navigationFrame(progress: number, reduced: boolean) {

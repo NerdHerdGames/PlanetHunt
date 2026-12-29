@@ -16,11 +16,12 @@ import {
   SphereGeometry,
   Vector3,
   TextureLoader,
+  type Texture,
   type Scene,
 } from 'three'
 import { makeRings } from './rings'
 import { definition, sunspots, type PlanetId } from './planets'
-import { mapLayout, sol } from './sol'
+import { mapLayout, systems, type SystemId } from './sol'
 import { mapLabels } from './labels'
 import bodyFragment from './map-body.frag.glsl?raw'
 import sunFragment from './map-sun.frag.glsl?raw'
@@ -77,7 +78,64 @@ function makeBelt(low: boolean) {
   )
 }
 
-export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HTMLElement>) {
+// Both maps use these small procedural stars. Only the central star of
+// the active system has an associated orbit scene.
+export function makeMapStar(id: SystemId) {
+  const red = id === 'proxima'
+  const sun = new Mesh(
+    new SphereGeometry(1, 48, 32),
+    new ShaderMaterial({
+      vertexShader: sphereVertex,
+      fragmentShader: surfaceFragment,
+      defines: { OVERVIEW: 1, ...(red ? { PROXIMA: 1 } : {}) },
+      uniforms: { spots: { value: sunspots } },
+    }),
+  )
+  const corona = new Mesh(
+    new PlaneGeometry(108, 108),
+    new ShaderMaterial({
+      vertexShader,
+      fragmentShader: sunFragment,
+      defines: red ? { PROXIMA: 1 } : {},
+      uniforms: { fade: { value: 1 }, radius: { value: 0.12 } },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+  )
+  corona.renderOrder = 2
+  return { sun, corona }
+}
+
+// During a jump validate the destination thumbnails under cover. A failed
+// batch is never attached to the scene. Boot still allows optional previews.
+export async function loadPreviews(id: SystemId) {
+  const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')
+  const previews = new Map<string, Texture>()
+  const results = await Promise.allSettled(
+    systems[id].bodies
+      .filter((body) => body.destination && body.kind !== 'star')
+      .map(async (body) => {
+        previews.set(body.id, await loader.loadAsync(body.id + '_preview.webp'))
+      }),
+  )
+  if (results.some((result) => result.status === 'rejected')) {
+    previews.forEach((t) => t.dispose())
+    throw new Error('Missing system preview')
+  }
+  return previews
+}
+
+export function makeSystem(
+  scene: Scene,
+  low: boolean,
+  markers: Map<PlanetId, HTMLElement>,
+  id: SystemId,
+  previews?: Map<string, Texture>,
+) {
+  const { star, bodies } = systems[id]
+  const starId = star.destination!
+  const red = id === 'proxima'
   // Rotate the surface separately so the corona always faces the camera.
   const map = new Group()
   const orbits = new Group()
@@ -85,11 +143,11 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
   scene.add(map)
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 700)
   const sphere = new SphereGeometry(1, 40, 24)
-  const belt = makeBelt(low)
+  const belt = red ? undefined : makeBelt(low)
   const fade = { value: 0 }
   const paths = new Group()
   const loader = new TextureLoader().setPath(import.meta.env.BASE_URL + 'textures/')
-  const planets = sol
+  const planets = bodies
     .filter((body) => body.kind !== 'star')
     .map((body) => {
       const angle = (body.degrees * Math.PI) / 180
@@ -100,10 +158,12 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
           0,
       }
       const preview = body.destination
-        ? loader.load(body.id + '_preview.webp', () => {
+        ? (previews?.get(body.id) ??
+          loader.load(body.id + '_preview.webp', () => {
             style.value = 1
-          })
+          }))
         : null
+      if (preview?.image) style.value = 1
       const shape = body.destination && definition(body.destination).shape
       const mesh = new Mesh(
         shape ? sphere.clone().scale(...shape) : sphere,
@@ -171,31 +231,12 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
         marker: body.destination && markers.get(body.destination),
       }
     })
-  const sun = new Mesh(
-    new SphereGeometry(1, 48, 32),
-    new ShaderMaterial({
-      vertexShader: sphereVertex,
-      fragmentShader: surfaceFragment,
-      defines: { OVERVIEW: 1 },
-      uniforms: { spots: { value: sunspots } },
-    }),
-  )
-  const corona = new Mesh(
-    new PlaneGeometry(108, 108),
-    new ShaderMaterial({
-      vertexShader,
-      fragmentShader: sunFragment,
-      uniforms: { fade: { value: 1 }, radius: { value: 0.12 } },
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-    }),
-  )
-  corona.renderOrder = 2
-  orbits.add(belt, paths)
+  const { sun, corona } = makeMapStar(id)
+  orbits.add(paths)
+  if (belt) orbits.add(belt)
   map.add(orbits, sun, corona)
-  const sunMarker = markers.get('sun')!
-  const solar = definition('sun')
+  const sunMarker = markers.get(starId)!
+  const solar = definition(starId)
   const spinAxis = new Vector3(0, 1, 0)
   const tilt = new Quaternion().setFromAxisAngle(
     new Vector3(0, 0, 1),
@@ -211,7 +252,7 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
   function resize(w: number, h: number) {
     width = w
     height = h
-    const layout = mapLayout(w, h)
+    const layout = mapLayout(w, h, id)
     center = layout.center
     scale = layout.size
     previousYaw = NaN
@@ -253,8 +294,9 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     camera.updateProjectionMatrix()
     paths.visible = lines > 0
     fade.value = lines
-    belt.material.uniforms.density.value =
-      Math.min(1.4, Math.max(0.77, scale * pixelRatio * 0.21)) * reveal
+    if (belt)
+      belt.material.uniforms.density.value =
+        Math.min(1.4, Math.max(0.77, scale * pixelRatio * 0.21)) * reveal
     if (reveal === 1 && previousYaw === orbits.rotation.y) return
     previousYaw = reveal === 1 ? orbits.rotation.y : NaN
     const targets = []
@@ -289,7 +331,7 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
       x: width / 2,
       y: center * height,
       radius: sunRing,
-      name: solar.content.name,
+      name: star.name,
     })
     const labels = mapLabels(targets, width, height, center * height)
     targets.forEach(({ marker, x, y }, i) => {
@@ -316,5 +358,5 @@ export function makeSystem(scene: Scene, low: boolean, markers: Map<PlanetId, HT
     planets.forEach(({ preview }) => preview?.dispose())
     map.removeFromParent()
   }
-  return { root: map, orbits, camera, resize, draw, dispose, planets, corona }
+  return { starId, id, root: map, orbits, camera, resize, draw, dispose, planets, corona }
 }

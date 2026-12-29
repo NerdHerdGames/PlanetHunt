@@ -1,0 +1,255 @@
+/* Keep map controls within thumb reach even with an orbit parked. */
+header {
+  gap: clamp(6px, 1.1vmin, 14px);
+}
+#milky,
+#home {
+  gap: 0.45em;
+  border-radius: 60px;
+  width: auto;
+  padding: 0 0.97em 0 0.8em;
+  font-size: clamp(17px, 2.6vmin, 26px);
+  font-weight: 1000;
+  letter-spacing: -0.025em;
+}
+#milky svg,
+#home svg {
+  width: 1.35em;
+  color: #95edff;
+}
+#home svg {
+  color: #ffd67a;
+}
+#back {
+  padding-inline: 0.7em;
+}
+#jumpName {
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--size) / 2);
+  left: 50%;
+  translate: -50% 50%;
+  font-size: clamp(18px, 3.4vmin, 38px);
+  font-weight: 1000;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 14px #070e32,
+    0 2px 4px #070e32;
+}
+main:is([data-view='jump'], [data-view='pullback'], [data-view='return']) h1 {
+  visibility: hidden;
+  opacity: 0;
+}
+main:is([data-view='jump'], [data-view='pullback'], [data-view='return']) #space {
+  cursor: default;
+}
+:is(main[data-system='proxima'] #map .star, #to-proxima) .target {
+  border-color: #ffb99a;
+  box-shadow:
+    0 0 18px #ff4426,
+    inset 0 0 9px #ff461c;
+}
+:is(main[data-system='proxima'] #map .star, #to-proxima) .tag {
+  background: #401627;
+  color: #ffe1cd;
+  border-color: #ff9d83;
+}
+main[data-system='proxima'] #facts.long-name {
+  font-size: clamp(15px, 2.25vmin, 22px);
+  line-height: 1.1;
+  padding: 0 12px;
+}
+main[data-system='proxima'] #facts.long-name svg {
+  flex-shrink: 0;
+}
+#galaxy {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+#galaxy[inert] button {
+  pointer-events: none;
+}
+#galaxy .target {
+  filter: drop-shadow(0 1px 3px #1a082ac9);
+}
+#galaxy .current .target::before {
+  width: 22px;
+  height: 16px;
+  top: -23px;
+  background: #ffdd64;
+}
+#galaxy .current.above .target::before {
+  top: auto;
+  bottom: -23px;
+}
+#galaxy .tag {
+  width: max-content;
+  font-size: clamp(15px, 2.8vmin, 25px);
+  padding: 0.09em 0.76em;
+  top: calc(50% + var(--diameter) / 2 + 1.35em);
+  left: calc(50% + var(--tag-shift, 0px));
+  border-radius: 99px;
+}
+#galaxy .destination.above .tag {
+  top: calc(50% - var(--diameter) / 2 - 1.35em);
+}
+#galaxyGuide,
+#galaxy small {
+  position: absolute;
+  bottom: var(--bottom);
+  text-shadow: 0 1px 6px #000;
+  color: #dce5ff;
+}
+#galaxyGuide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  left: 50%;
+  translate: -50%;
+  font-size: clamp(16px, 2.25vmin, 24px);
+  font-weight: 800;
+}
+#galaxy small {
+  right: var(--edge);
+  font-weight: 700;
+  opacity: 0.85;
+}
+#galaxyGuide.done,
+#galaxy:has(~ #notice:not([hidden])) :is(small, #galaxyGuide) {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  #galaxy small {
+    left: 50%;
+    translate: -50%;
+    bottom: 5px;
+    width: max-content;
+    font-size: 12px;
+  }
+  #galaxyGuide {
+    bottom: 26px;
+  }
+}
+@media (min-aspect-ratio: 9/10) {
+  main.wide-title h1 {
+    font-size: min(5.4vmin, 4.35vw);
+  }
+  main:is([data-view='system'], [data-view='loading']) #back span,
+  main[data-system='proxima'] #home span {
+    display: none;
+  }
+  main:is([data-view='system'], [data-view='loading']) #back,
+  main[data-system='proxima'] #home {
+    width: var(--size);
+    padding: 0;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  main[data-view='galaxy'] h1 {
+    top: 15%;
+  }
+
+  main.wide-title h1 {
+    font-size: min(6.9vw, 56px);
+  }
+}
+@media (max-width: 940px) {
+  #home span,
+  main:is([data-view='system'], [data-view='loading']) #back span {
+    display: none;
+  }
+  #home,
+  main:is([data-view='system'], [data-view='loading']) #back {
+    width: var(--size);
+    padding: 0;
+  }
+}
+@media (max-width: 730px), (max-aspect-ratio: 1.15) {
+  #back span {
+    display: none;
+  }
+  #back {
+    width: var(--size);
+    padding: 0;
+  }
+  main[data-system='proxima'] #milky span {
+    display: none;
+  }
+  main[data-system='proxima'] #milky {
+    width: var(--size);
+    padding: 0;
+  }
+  #sol img {
+    width: 34px;
+  }
+}
+@media (max-width: 400px) {
+  #milky,
+  #sol {
+    padding: 0 10px;
+    font-size: 15px;
+    gap: 5px;
+  }
+  #milky svg {
+    width: 20px;
+  }
+  main[data-system='proxima'] #sol img {
+    display: none;
+  }
+  #jumpName {
+    left: var(--edge);
+    translate: 0 50%;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  #milky span,
+  #sol span {
+    display: none;
+  }
+  #milky,
+  #sol {
+    width: var(--size);
+    padding: 0;
+  }
+  main.wide-title h1 {
+    font-size: 3.55vw;
+  }
+}
+
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 1.5),
+  (orientation: landscape) and (max-width: 960px) {
+  main[data-system='proxima'] #milky span {
+    display: none;
+  }
+  main[data-system='proxima'] #milky {
+    width: var(--size);
+    padding: 0;
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 1.25) {
+  #sol span,
+  #milky span,
+  #home span,
+  #back span {
+    display: none;
+  }
+  #sol,
+  #milky,
+  #home,
+  #back {
+    width: var(--size);
+    padding: 0;
+  }
+  h1 {
+    font-size: min(4.8vw, 5.1vh);
+  }
+}
+@media (max-width: 450px) and (orientation: portrait) {
+  #worldKind {
+    font-size: 11px;
+    top: 71px;
+  }
+  main[data-view='galaxy'] h1 {
+    top: max(15%, 92px);
+  }
+}

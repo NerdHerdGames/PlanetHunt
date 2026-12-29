@@ -6,6 +6,7 @@ import { mkdir } from 'node:fs/promises'
 import process from 'node:process'
 import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
 import { verifyFlights } from './flights.mjs'
+import { verifyJumps } from './jumps.mjs'
 
 // A rotating plane used to go edge-on, then vanish for half a turn. Sample
 // the rendered light across the disk, including after a half turn.
@@ -50,7 +51,7 @@ async function verifyMapSun(page) {
   }
 }
 
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+const server = await preview({ base: '/PlanetHunt/', preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
 const errors = []
 let browser
@@ -449,6 +450,7 @@ try {
     }
     await page.close()
     await verifyFlights(browser, url, low)
+    await verifyJumps(browser, url, low)
     console.log((low ? 'Low' : 'Standard') + ' profile passed')
   }
   assert.deepEqual(errors, [])

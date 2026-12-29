@@ -1,0 +1,28 @@
+{
+  "name": "Proxima b",
+  "arrival": "A year here lasts just over 11 Earth days!",
+  "axialTilt": 0,
+  "source": "https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/",
+  "facts": [
+    {
+      "cue": "proximab-year",
+      "text": "Proxima b races around its star in just 11.2 Earth days. That’s a whole year here!"
+    },
+    {
+      "cue": "proximab-star",
+      "text": "Proxima b goes around a small red star called Proxima Centauri. Earth goes around the Sun."
+    },
+    {
+      "cue": "proximab-art",
+      "text": "Scientists think Proxima b is rocky. We don’t know what it looks like up close, so we imagined these colors."
+    }
+  ],
+  "challenge": {
+    "cue": "proximab-find",
+    "text": "Can you find where day meets night? Turn Proxima b until half is bright and half is dark."
+  },
+  "success": {
+    "cue": "proximab-found",
+    "text": "You found the edge of night! The bright half faces the star."
+  }
+}

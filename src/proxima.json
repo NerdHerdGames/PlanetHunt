@@ -1,0 +1,28 @@
+{
+  "name": "Proxima Centauri",
+  "arrival": "Our Sun’s nearest star neighbor!",
+  "axialTilt": 12,
+  "source": "https://science.nasa.gov/asset/hubble/proxima-centauri/",
+  "facts": [
+    {
+      "cue": "proxima-distance",
+      "text": "Proxima Centauri is the closest star to our Sun. Its light takes a little over four years to reach us!"
+    },
+    {
+      "cue": "proxima-red",
+      "text": "This little star is called a red dwarf. It’s much smaller and cooler than our Sun."
+    },
+    {
+      "cue": "proxima-flare",
+      "text": "Sometimes Proxima Centauri gets brighter in a hurry. That burst of light is called a flare!"
+    }
+  ],
+  "challenge": {
+    "cue": "proxima-find",
+    "text": "Can you find a bright patch? Turn the red star to bring a bright patch to the middle."
+  },
+  "success": {
+    "cue": "proxima-found",
+    "text": "You found a bright patch! We painted these little sparks to show how active this star can be."
+  }
+}
