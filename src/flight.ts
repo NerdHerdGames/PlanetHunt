@@ -1,6 +1,10 @@
 import { MathUtils, Vector3 } from 'three'
 import type { PlanetId } from './planets'
 
+// Planet-to-planet playback rate. 0.5 = 10 seconds, 1 = 5 seconds, 2 = 2.5 seconds.
+export const flightSpeed = 0.5
+
+// Cue times stay on the original five-second timeline at every speed.
 export const recoverEnd = 550
 export const releaseAt = 1380
 export const holdAt = 2680
@@ -8,7 +12,7 @@ export const duration = 5000
 const ease = MathUtils.smoothstep
 
 // The departure eye and zoom stay on the orbit rig throughout the trip.
-// This timeline drives a separate camera, using milliseconds of visible time.
+// This timeline drives a separate camera, using milliseconds of flight time.
 export function flightFrame(ms: number) {
   const launch = ease(ms, recoverEnd, releaseAt)
   const cruise = ease(ms, 780, 1870) * (1 - ease(ms, 2790, 4350))

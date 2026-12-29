@@ -15,5 +15,5 @@
     "cue": "mars-find",
     "text": "Can you find the white ice cap? Turn Mars to see its north pole."
   },
-  "success": { "cue": "mars-found", "text": "You found it! That’s the icy north pole of Mars." }
+  "success": { "cue": "mars-found", "text": "You found it! The icy north pole of Mars." }
 }

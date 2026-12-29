@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { planets } from '../src/planets'
 import { textureFile } from '../src/planet'
 import { sol } from '../src/sol'
+import queue from '../docs/voice-lines-to-generate.json'
 
 it('provides map, textures and unique local cues for every destination', () => {
   const used = new Set<string>()
@@ -26,7 +27,9 @@ it('provides map, textures and unique local cues for every destination', () => {
       expect(used.has(cue), cue).toBe(false)
       used.add(cue)
       expect(text.trim()).not.toBe('')
-      expect(existsSync('public/voice/' + cue + '.wav'), cue).toBe(true)
+      const pending = queue.some((line: { cue: string }) => line.cue === cue)
+      if (id === 'earth') expect(pending).toBe(false)
+      expect(existsSync('public/voice/' + cue + '.wav'), cue).toBe(!pending)
     }
   }
 })

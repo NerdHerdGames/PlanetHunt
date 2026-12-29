@@ -50,7 +50,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ## Phase 2 · Explore the Sol System
 
-**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a five-second flight between planets. Reduced motion uses a dissolve. Phase 2D remains planned.
+**Planning status** — Sol opens with Earth highlighted. Earth → Sol map → Mars → Sol map → Earth is playable with a ten-second flight between planets. Reduced motion uses a dissolve. Phase 2D remains planned.
 
 **Proposed defaults** — Keep the Earth opening while it is the only destination in 2A. Once Mars is available in 2B, open on Sol as originally intended, with Earth highlighted. Make the Sun visible from the first map and refine it in 2D. Treat it as a landmark. All eight planets and five dwarf planets will be visitable. Keep moons, other stars and the Milky Way map for later phases.
 
@@ -75,11 +75,11 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ### 2B · Mars and a repeatable planet authoring process
 
-**Implementation notes** — The [planet authoring guide](docs/adding-a-planet.md) covers the typed registry, local media, terrain, discovery targets and test workflow. Opening Sol loads the sky and small previews. The current globe stays available until all incoming detail maps decode. Back restores the saved pose. Mars uses a fixed north-cap discovery and Earth samples city lights. Both use one rig and narrator. Mars audio is a draft pending voice consistency review.
+**Implementation notes** — The [planet authoring guide](docs/adding-a-planet.md) covers the typed registry, local media, terrain, discovery targets and test workflow. Opening Sol loads the sky and small previews. The current globe stays available until all incoming detail maps decode. Back restores the saved pose. Mars uses a fixed north-cap discovery and Earth samples city lights. Both use one rig and narrator. Earth retains its five approved recordings. Mars and future worlds use captions while voice production is paused. After changes to a planet's facts, challenge, success or WAV files, run `npm run voice:queue` and include the [updated JSON](docs/voice-lines-to-generate.json).
 
 1. **Extract what Earth and Mars share.** Move the Earth-specific texture list, initial pose, labels, facts and discovery callbacks out of the shared renderer and UI. Keep one orbit controller, one audio player and one loading lifecycle. Use a typed body record with optional material features. Make the existing Earth experience the regression case.
 2. **Build Mars at Earth’s level of finish.** Source and credit low and standard resolution surface and relief maps. Frame the rusty terrain, polar caps, dark regions and thin dusty limb under directional sunlight. Give Mars its own rotation and tilt. Omit ocean glints, thick Earth clouds and city lights. Verify the night side remains legible.
-3. **Give Mars the complete learning loop.** Provide three sourced, captioned facts, including a numerical comparison, and local narration consistent with Earth. Proposed discovery is “Find a polar cap.” Use a generous region matched to the visible texture, a guided turn, positive feedback and replay. Check that the feature is visible and reachable at both texture settings before recording.
+3. **Give Mars the complete learning loop.** Provide three sourced, captioned facts, including a numerical comparison, and queue each missing voice line. Proposed discovery is “Find a polar cap.” Use a generous region matched to the visible texture, a guided turn, positive feedback and replay. Check that the feature is visible and reachable at both texture settings before recording.
 4. **Enable Mars on the map.** Use a simple dissolve for Earth ↔ Mars until 2C. A first selection from Sol uses a short approach. Keep the outgoing body ID until the destination is ready. On failure, return to a usable map with Retry. Resume controls only after the destination pose is set.
 5. **Document the procedure while adding Mars.** In 2B, write a repository guide at `docs/adding-a-planet.md` and link it from a short project `AGENTS.md`. Include a Mars example, file naming and data fields, texture orientation and resolutions, material options, scientific and visual credits, recording and caption checks, challenge coordinates, map placement, initial pose, loading and disposal, Pages-relative paths and tests. Record which files change for a routine addition and when a new shader is justified.
 
@@ -87,7 +87,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ### 2C · Reusable planet-to-planet flight
 
-**Implementation notes** — The map hands a saved orbit to a temporary perspective camera. The flight follows an illustrative arc between the rotated map positions. It releases the departure globe at 1.38 s and holds the distant approach at 2.68 s if needed. The proxy fades as the detailed globe appears. Skip waits for a rendered destination before enabling orbit controls. The name and a silent fact appear on arrival. The original orbit camera remains available for recovery if loading fails.
+**Implementation notes** — The map hands a saved orbit to a temporary perspective camera. The flight follows an illustrative arc between the rotated map positions. At the default half speed it releases the departure globe at 2.76 s and holds the distant approach at 5.36 s if needed. The proxy fades as the detailed globe appears. Skip waits for a rendered destination before enabling orbit controls. The name and a silent fact appear on arrival. The original orbit camera remains available for recovery if loading fails.
 
 1. **Replace the temporary dissolve for different destinations.** Use one flight director receiving departure ID, saved orbit pose, destination ID, current map positions and motion preference. Keep the short approach for the first selection and the quick return for the same body. The map preserves the last departure until arrival succeeds.
 2. **Build the first route both ways.** Use the five-second profile below as a tuning baseline. Briefly recover the departure view, turn past its limb, accelerate through space, reveal the destination off center and ease into a well-lit orbit. Match the last flight frame to the first interactive frame. Hide map rings and labels during travel.
@@ -99,7 +99,7 @@ Use recognizable Earth geography, restrained surface relief, blue atmospheric sc
 
 ### 2D · Complete Sol
 
-Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including narration and a discovery. Review each batch on the populated map.
+Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-system/planets/) as the content checklist. Follow the 2B guide for each addition, including a discovery and five queued voice lines per new world. Review each batch on the populated map.
 
 | Batch | New bodies | What the batch proves |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Use the [NASA planet and dwarf planet list](https://science.nasa.gov/solar-syste
 | 4 | Ceres, Pluto, Haumea, Makemake, Eris | Belt and distant destinations remain easy to tap. Support elongated shapes where appropriate. Label speculative surface art and avoid presenting invented features as observations. |
 | 5 | Sun and final map pass | Tune the luminous disk, corona, distant glare and lighting across views. Keep the Sun visible in the overview and when flight geometry permits. Check all 13 destination markers together. |
 
-**Review 2D** — Each of 13 worlds opens from the map and returns to it. Validate all 156 directed routes in data and sample short, long, ringed and dwarf-planet trips visually. Confirm every destination has working narration, captions, discovery, help and reset. Verify the child can find Earth from any world without reading.
+**Review 2D** — Each of 13 worlds opens from the map and returns to it. Validate all 156 directed routes in data and sample short, long, ringed and dwarf-planet trips visually. Confirm every destination has working captions, discovery, help and reset. Check that every spoken cue has a recording or a matching queue entry. Verify the child can find Earth from any world without reading.
 
 ### Release checks for every step
 
@@ -177,7 +177,7 @@ Use JSON records validated against TypeScript data contracts. Use stable IDs and
 | Destination | id, name, kind, regionId, mapPosition, systemKey | sol, Sol, system, nearby, authored position, systems/sol |
 | System | id, starPreset, skyKey, bodies | proxima, redDwarf, skies/nearby, [proxima-b] |
 | Body | id, name, orbitBand, phase, radiusKm if known, periodDays, preset, detailKey, visualSource, factSource | Saturn uses band 6, the ringed preset and bodies/saturn |
-| FlightProfile | duration, position curve, aim curve, field of view, arrival framing, motion setting | Five-second planet flight with a shallow arc and eased stop |
+| FlightProfile | duration, position curve, aim curve, field of view, arrival framing, motion setting | Ten-second planet flight at the default playback rate, with a shallow arc and eased stop |
 
 Validate unique IDs, resolvable keys, non-overlapping initial labels and source credits at build time. Keep unknown values empty. Use original or appropriately licensed textures and record the source of each map.
 
@@ -185,7 +185,9 @@ Validate unique IDs, resolvable keys, non-overlapping initial labels and source 
 
 The [reference clip](MassEffectAndromedaSpaceTravelClip.mp4) shows a map selection around 0–3 seconds, a departure globe around 5–8, a distant target growing from a dot around 14–20, and a settled view with information by 25. The later jump fills the frame around 45–51 and reveals a star and its surrounding system around 53–57. Borrow the motion cues. Give PlanetHunt its own sky, interaction design and timing.
 
-**Planet flight, 5 seconds**
+**Planet flight, 5 seconds of animation time**
+
+The table uses the base timeline. The `flightSpeed` multiplier in [flight.ts](src/flight.ts) defaults to `0.5`, so each second on this timeline takes two seconds of play time.
 
 | Time | Shot | Loading and control |
 | --- | --- | --- |

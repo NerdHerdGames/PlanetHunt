@@ -6,7 +6,14 @@ import { framing, zoom } from './logic'
 import { makeSky } from './sky'
 import { makeSystem } from './system'
 import { makeTransit } from './transit'
-import { duration as flightDuration, holdAt, recoverEnd, releaseAt, type Flight } from './flight'
+import {
+  duration as flightDuration,
+  flightSpeed,
+  holdAt,
+  recoverEnd,
+  releaseAt,
+  type Flight,
+} from './flight'
 import { navigationFrame, type View } from './sol'
 
 const params = new URLSearchParams(location.search)
@@ -352,7 +359,7 @@ export async function createWorld(
     if (last) worst = Math.max(worst, now - last)
     last = now
     if (view === 'orbit') updateOrbit(now, dt)
-    else elapsed += delta
+    else elapsed += flight ? delta * flightSpeed : delta
     drawView(now)
     measure(now)
   }

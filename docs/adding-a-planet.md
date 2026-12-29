@@ -44,19 +44,32 @@ mars: {
 - Reuse `rocky.frag.glsl` for matte terrain with ice and a warm dusty glow. Earth’s `planet.frag.glsl` also requires `nightMap`, `ocean` and `clouds`. Add a shader when the light or surface physics differ materially, for example atmospheric bands. Keep controls and resource ownership shared.
 - Set `tiltDirection` to the sign of the displayed axial tilt. Set `yaw` in radians, `eye` to the normalized opening camera direction and `spin` to illustrative radians per second. Frame distinctive terrain on the lit side. Reset and first arrival use this same pose.
 
-## 4. Test the discovery before recording
+## 4. Test the discovery and queue the voice lines
 
 A discovery factory runs once per loaded texture set. It returns a function receiving the Sun direction, eye direction and a guide flag. Both directions are globe-local unit vectors. Return a local site for **Show me**, and during free exploration return a site only when the feature is in view. Earth samples lit cities in its night map and checks sunlight. Mars accepts views within about 37° of local north because the dot product is at least 0.8.
 
 For a fixed feature at normalized image coordinates `u` from the left and `v` from the top, set `a = 2πu`, `b = πv` and use `(-cos(a) sin(b), cos(b), sin(a) sin(b))`. Check manual drags, both poles, guided arrival, replay and reset in both profiles. The opening view should require a turn to win.
 
-Record the three facts, prompt and congratulations using the established narration as a reference. Save 24 kHz 16-bit mono PCM in `public/voice/<cue>.wav`, for example `mars-moons.wav`. Listen to the exported clips in order alongside Earth. Check the narrator, pronunciation, level, pauses, first and last words and exact caption match. Test silence before interaction, replay during a fact, mute, unmute and interruption on leaving orbit.
+Voice generation is paused. Write captions in the planet JSON and run `npm run voice:queue`. Commit the refreshed [voice recording queue](voice-lines-to-generate.json) alongside the planet. Confirm all three facts, the challenge and the success cue appear for a new world. Arrival is always silent. Do not generate audio or add placeholder WAVs.
+
+Each queue item contains the planet, cue ID, exact spoken text, source file, source field and required WAV path. Edit the source field and rebuild the queue instead of editing the generated file. The app skips playback for queued cues and the captions remain interactive. Test the complete discovery loop and fact cycling without audio requests. `npm test` checks for stale or missing entries.
+
+When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the listed paths. Run `npm run voice:queue` again to clear completed entries and enable playback. If a recorded line needs replacement, retire the outdated WAV before refreshing. Preserve the approved Earth recordings.
+
+### Match the Earth narrator
+
+Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. Mars is caption-only pending recording. The following guidance is for a future recording session.
+
+- The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
+- Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.
+- Work in short groups of related lines. Compare the beginning and end of each group to Earth before accepting it. Listen for a change in speaker, register, accent or delivery. Use gain and timing edits for volume and pauses. A different speaker needs a different take.
+- Run `npm run compare:voice -- mars` with the destination ID in place of `mars`. Listen to `.local/compare-earth-mars.wav` at a fixed volume. Each Earth line plays immediately before its counterpart at the original level. Check the three facts, prompt and congratulations on tablet speakers too.
 
 ## 5. Keep loading and disposal shared
 
 [world.ts](../src/world.ts) owns the sky, map and one orbit rig. [planet.ts](../src/planet.ts) decodes a detail set off scene, tries low resolution if the standard set fails, and releases partial textures. On a flight, the orbit camera stays parked. The renderer saves spin and cloud drift, releases the previous globe after its limb leaves view and then requests detail. Back can reload the saved world after a failure. Reduced-motion switches decode before swapping, so decoded images may overlap briefly in CPU memory. Include new owned resources in disposal. Keep map previews independent of close-up maps.
 
-Use `import.meta.env.BASE_URL` for runtime URLs so assets resolve under the Pages repository path. Avoid remote runtime requests. A routine addition changes the content JSON, registry, textures, recordings, credits and browser tests. Change `sol.ts` for placement as needed. The shared UI and camera need no per-planet branches.
+Use `import.meta.env.BASE_URL` for runtime URLs so assets resolve under the Pages repository path. Avoid remote runtime requests. A routine addition changes the content JSON, registry, textures, generated recording queue, credits and browser tests. Change `sol.ts` for placement as needed. The shared UI and camera need no per-planet branches.
 
 [Flight timing](../src/flight.ts) and [transit rendering](../src/transit.ts) work in either direction from map positions. Reuse them for new destinations. Check that the lit preview hands off cleanly, the arrival view matches reset, and any rings fit the final shot. A map ring mesh alone only covers the flyby. A ringed destination needs corresponding detail geometry.
 

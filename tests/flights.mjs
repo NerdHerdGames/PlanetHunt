@@ -1,5 +1,6 @@
 /* global document, requestAnimationFrame, console, Event */
 import assert from 'node:assert/strict'
+import { flightSpeed } from '../src/flight.ts'
 
 // Advance the app's animation clock between rendered frames. Image decoding,
 // shader compilation, GPU draws and input still run in the real browser.
@@ -28,6 +29,7 @@ export async function verifyFlights(browser, url, low) {
         }),
       ms,
     )
+  const advanceFlight = (ms) => advance(ms / flightSpeed)
   const click = (id) => page.evaluate((name) => document.getElementById(name).click(), id)
   const at = (view) => page.waitForSelector('[data-view="' + view + '"]')
   const snap = (name) =>
@@ -46,7 +48,7 @@ export async function verifyFlights(browser, url, low) {
   await page.route(bad, (r) => r.fulfill({ contentType: 'image/jpeg', body: 'broken' }))
   await click('mars')
   await at('flight')
-  await advance(1600)
+  await advanceFlight(1600)
   await page.waitForSelector('#retry')
   assert.equal(await page.getAttribute('.current', 'id'), 'earth')
   await page.unroute(bad)
@@ -102,21 +104,28 @@ export async function verifyFlights(browser, url, low) {
       await at('orbit')
     } else {
       if (n < 2) {
-        await advance(800)
+        await advanceFlight(800)
         await snap(dest + '-depart')
-        await advance(850)
+        await advanceFlight(850)
         await snap(dest + '-sun')
-        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-        await advance(30000)
+        // Resume and jump the clock in one task so no intermediate frame
+        // can consume the visibility reset before the simulated time gap.
+        await page.evaluate(() => {
+          globalThis.clock += 30000
+          document.dispatchEvent(new Event('visibilitychange'))
+        })
+        await advance(0)
         assert.equal(await page.getAttribute('main', 'data-view'), 'flight')
-      } else await advance(1650)
-      await advance(950)
+      } else await advanceFlight(1650)
+      await advanceFlight(950)
       if (n < 2) await snap(dest + '-cruise')
       // On a slow decode the clock pauses at the distant dot.
-      await advance(1500)
+      await advanceFlight(1500)
+      assert.equal(await page.getAttribute('main', 'data-view'), 'flight')
       if (n < 2) await snap(dest + '-approach')
       if (n === 3) await page.keyboard.press('Escape')
-      for (let step = 0; step < 6 && (await page.isVisible('#skip')); step++) await advance(950)
+      for (let step = 0; step < 6 && (await page.isVisible('#skip')); step++)
+        await advanceFlight(950)
       await at('orbit')
     }
     assert.equal((await page.textContent('#title')).toLowerCase(), dest)

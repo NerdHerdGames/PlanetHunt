@@ -1,0 +1,42 @@
+[
+  {
+    "planet": "Mars",
+    "cue": "mars-size",
+    "text": "This is Mars! It’s about half as wide as Earth.",
+    "source": "src/mars.json",
+    "field": "facts[0].text",
+    "output": "public/voice/mars-size.wav"
+  },
+  {
+    "planet": "Mars",
+    "cue": "mars-dust",
+    "text": "Why is Mars red? There’s rusty iron in the dust!",
+    "source": "src/mars.json",
+    "field": "facts[1].text",
+    "output": "public/voice/mars-dust.wav"
+  },
+  {
+    "planet": "Mars",
+    "cue": "mars-moons",
+    "text": "Earth has one moon. Mars has two! They’re called Phobos and Deimos.",
+    "source": "src/mars.json",
+    "field": "facts[2].text",
+    "output": "public/voice/mars-moons.wav"
+  },
+  {
+    "planet": "Mars",
+    "cue": "mars-find",
+    "text": "Can you find the white ice cap? Turn Mars to see its north pole.",
+    "source": "src/mars.json",
+    "field": "challenge.text",
+    "output": "public/voice/mars-find.wav"
+  },
+  {
+    "planet": "Mars",
+    "cue": "mars-found",
+    "text": "You found it! The icy north pole of Mars.",
+    "source": "src/mars.json",
+    "field": "success.text",
+    "output": "public/voice/mars-found.wav"
+  }
+]

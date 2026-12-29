@@ -4,6 +4,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import process from 'node:process'
+import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
 import { verifyFlights } from './flights.mjs'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -29,6 +30,8 @@ try {
     })
     const downloads = []
     page.on('request', (req) => {
+      if (queue.some(({ output }) => req.url().endsWith(output.slice('public'.length))))
+        errors.push(req.url())
       if (req.url().includes('/textures/')) downloads.push(req.url().split('/').pop())
       if (!req.url().startsWith(url) && !req.url().startsWith('data:')) errors.push(req.url())
     })
@@ -199,25 +202,29 @@ try {
     assert.match(await page.textContent('#hunt'), /Find ice/)
     await page.waitForTimeout(350)
     await shot('mars')
+    const checkMarsAudio = async (cue) => {
+      if (!queue.some((line) => line.cue === cue)) await heard(cue)
+    }
     for (const [cue, words] of [
-      ['size', /half as wide/],
-      ['dust', /rusty iron/],
-      ['moons', /Phobos and Deimos/],
+      ['mars-size', /half as wide/],
+      ['mars-dust', /rusty iron/],
+      ['mars-moons', /Phobos and Deimos/],
     ]) {
       await tap('facts')
-      await heard('mars-' + cue)
+      await checkMarsAudio(cue)
       assert.match(await page.textContent('#caption'), words)
-      await tap('dismiss')
+      if (!queue.some((line) => line.cue === cue)) await tap('dismiss')
     }
     await tap('sound')
     await tap('hunt')
     assert.match(await page.textContent('#caption'), /white ice/)
     assert.ok(await page.evaluate(() => globalThis.narration.paused))
     await tap('sound')
-    await heard('mars-find')
+    await checkMarsAudio('mars-find')
     await tap('hunt')
-    await heard('mars-found')
+    await checkMarsAudio('mars-found')
     await page.waitForSelector('#hunt.won')
+    assert.equal(await page.textContent('#caption'), 'You found it! The icy north pole of Mars.')
     await page.waitForTimeout(650)
     await shot('pole')
     await tap('hunt')

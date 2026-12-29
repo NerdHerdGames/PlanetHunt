@@ -1,3 +1,7 @@
+import queue from '../docs/voice-lines-to-generate.json'
+
+const pending = new Set(queue.map((line: { cue: string }) => line.cue))
+
 export class Narrator {
   private sequence = 0
   private active = ''
@@ -20,7 +24,7 @@ export class Narrator {
   }
   play(cue: string) {
     this.stop()
-    if (this.muted) return
+    if (this.muted || pending.has(cue)) return
     const key = this.sequence
     this.active = cue
     this.audio.src = import.meta.env.BASE_URL + 'voice/' + cue + '.wav'

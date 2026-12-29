@@ -13,7 +13,7 @@ PlanetHunt shifted the longitude seam, averaged elevations into 2K and 1K grids,
 Science references for the original scripts
 NASA Science, Earth Facts — https://science.nasa.gov/earth/facts/
 NASA Science, Mars Facts — https://science.nasa.gov/mars/facts/
-Synthetic English narration created with OpenAI Sound, edited into five mono WAV cues per planet. The globe's lighting, motion, sky and scale are illustrative.
+Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
 
 Three.js — https://threejs.org/ — licenses/three.txt
 Lucide icons — https://lucide.dev/ — licenses/lucide.txt

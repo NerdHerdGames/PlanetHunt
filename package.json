@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "compare:voice": "node scripts/compare-voice.mjs",
+    "voice:queue": "node scripts/voice-queue.mjs",
     "tablet": "npm run build && vite preview --host 0.0.0.0",
     "lint": "eslint src tests",
-    "test": "vitest run",
+    "test": "node scripts/voice-queue.mjs --check && vitest run",
     "format": "prettier --write src tests index.html",
     "smoke": "node tests/browser.mjs"
   },
