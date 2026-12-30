@@ -255,16 +255,13 @@ try {
     assert.match(await page.textContent('#hunt'), /Find ice/)
     await page.waitForTimeout(350)
     await shot('mars')
-    const checkMarsAudio = async (cue) => {
-      if (!queue.some((line) => line.cue === cue)) await heard(cue)
-    }
     for (const [cue, words] of [
       ['mars-size', /half as wide/],
       ['mars-dust', /rusty iron/],
       ['mars-moons', /Phobos and Deimos/],
     ]) {
       await tap('facts')
-      await checkMarsAudio(cue)
+      await heard(cue)
       assert.match(await page.textContent('#caption'), words)
       if (cue === 'mars-dust') {
         const playing = (path) =>
@@ -296,16 +293,16 @@ try {
           )
         }
       }
-      if (!queue.some((line) => line.cue === cue)) await tap('dismiss')
+      await tap('dismiss')
     }
     await tap('sound')
     await tap('hunt')
     assert.match(await page.textContent('#caption'), /white ice/)
     assert.ok(await page.evaluate(() => globalThis.narration.paused))
     await tap('sound')
-    await checkMarsAudio('mars-find')
+    await heard('mars-find')
     await tap('hunt')
-    await checkMarsAudio('mars-found')
+    await heard('mars-found')
     await page.waitForSelector('#hunt.won')
     assert.equal(await page.textContent('#caption'), 'You found it! The icy north pole of Mars.')
     await page.waitForTimeout(650)

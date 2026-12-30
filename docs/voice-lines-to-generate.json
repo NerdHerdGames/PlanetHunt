@@ -1120,38 +1120,6 @@
     "output": "public/voice/makemake-found.wav"
   },
   {
-    "planet": "Mars",
-    "cue": "mars-size",
-    "text": "This is Mars! It’s about half as wide as Earth.",
-    "source": "src/mars.json",
-    "field": "facts[0].text",
-    "output": "public/voice/mars-size.wav"
-  },
-  {
-    "planet": "Mars",
-    "cue": "mars-moons",
-    "text": "Earth has one moon. Mars has two! They’re called Phobos and Deimos.",
-    "source": "src/mars.json",
-    "field": "facts[2].text",
-    "output": "public/voice/mars-moons.wav"
-  },
-  {
-    "planet": "Mars",
-    "cue": "mars-find",
-    "text": "Can you find the white ice cap? Turn Mars to see its north pole.",
-    "source": "src/mars.json",
-    "field": "challenge.text",
-    "output": "public/voice/mars-find.wav"
-  },
-  {
-    "planet": "Mars",
-    "cue": "mars-found",
-    "text": "You found it! The icy north pole of Mars.",
-    "source": "src/mars.json",
-    "field": "success.text",
-    "output": "public/voice/mars-found.wav"
-  },
-  {
     "planet": "Mercury",
     "cue": "mercury-size",
     "text": "Mercury is the smallest planet in our solar system. It’s just a little bigger than our Moon!",

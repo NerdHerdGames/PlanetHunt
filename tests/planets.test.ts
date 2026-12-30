@@ -160,7 +160,7 @@ it('provides map, textures and unique local cues for every destination', () => {
       used.add(cue)
       expect(text.trim()).not.toBe('')
       const pending = queue.some((line: { cue: string }) => line.cue === cue)
-      if (id === 'earth') expect(pending).toBe(false)
+      if (id === 'earth' || id === 'mars') expect(pending).toBe(false)
       expect(existsSync('public/voice/' + cue + '.wav'), cue).toBe(!pending)
     }
   }
