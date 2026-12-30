@@ -95,9 +95,9 @@ Enable `VITE_NARRATOR_SELECTION=true` for testing. Compare both voices on the sa
 
 ### Match the Earth narrator
 
-Use Earth as the listening reference for the female recordings. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav).
+Use Lauren's Earth recordings as the listening reference for the female narrator. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav).
 
-- The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
+- Use ElevenLabs Eleven v4 with Lauren (`DODLEQrClDo8wCz460ld`). Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.
 - Work in short groups of related lines. Compare the beginning and end of each group to Earth before accepting it. Listen for a change in speaker, register, accent or delivery. Use gain and timing edits for volume and pauses. A different speaker needs a different take.
 - Run `npm run compare:voice -- mars` with the destination ID in place of `mars`. Listen to `.local/compare-earth-mars.wav` at a fixed volume. Each Earth line plays immediately before its counterpart at the original level. Check the three facts, prompt and congratulations on tablet speakers too.
