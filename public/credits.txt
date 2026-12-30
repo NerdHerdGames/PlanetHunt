@@ -73,7 +73,7 @@ Sagittarius A* — original PlanetHunt procedural illustration. The shadow, hot 
 ESO and the Event Horizon Telescope Collaboration, Sagittarius A* — https://www.eso.org/public/news/eso2208-eht-mw/
 NASA Science, Anatomy of a Black Hole — https://science.nasa.gov/universe/black-holes/anatomy/
 Earth's synthetic English narration was created with OpenAI Sound and edited into five mono WAV cues. The globe's lighting, motion, sky and scale are illustrative.
-Mars narration - Lauren (all five cues) and Rock (alternate dust fact), generated with ElevenLabs Eleven v4 and converted to 24 kHz mono PCM WAV.
+Narration for the other 47 destinations - Lauren, generated with ElevenLabs Eleven v4 and converted to 24 kHz mono PCM WAV. Rock voices the alternate Mars dust fact. Some planet names were edited using Lauren's other takes for clearer pronunciation.
 
 Three.js — https://threejs.org/ — licenses/three.txt
 Lucide icons — https://lucide.dev/ — licenses/lucide.txt

@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { Vector3 } from 'three'
 import { framing, zoom, findLights, factIndex } from '../src/logic'
 import { Narrator } from '../src/narration'
-import queue from '../docs/voice-lines-to-generate.json'
+
+// Exercise pending playback even when all current destinations are recorded.
+vi.mock('../docs/voice-lines-to-generate.json', () => ({ default: [{ cue: 'pending-fact' }] }))
 
 describe('camera', () => {
   it('keeps repeated zoom steps in range and the home view inside the screen', () => {
@@ -36,7 +38,7 @@ describe('learning cues', () => {
   it('keeps queued captions silent', () => {
     const media = { play: vi.fn(), pause: vi.fn() }
     const narrator = new Narrator(media as unknown as HTMLAudioElement)
-    for (const { cue } of queue) narrator.play(cue)
+    narrator.play('pending-fact')
     expect(media.play).not.toHaveBeenCalled()
     expect(narrator.playing).toBe('')
   })

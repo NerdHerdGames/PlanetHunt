@@ -1,7 +1,7 @@
 /* global document, requestAnimationFrame, Event, console, innerWidth, innerHeight */
 import assert from 'node:assert/strict'
 import { meanChange, sampleScene } from './scene-sample.mjs'
-import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
+import { checkNarration, monitorNarration } from './narration.mjs'
 
 export async function verifyJumps(browser, url, low) {
   const page = await browser.newPage({
@@ -25,6 +25,7 @@ export async function verifyJumps(browser, url, low) {
   const click = (id) => page.evaluate((id) => document.getElementById(id).click(), id)
   const shot = (name) =>
     page.screenshot({ path: '.local/' + (low ? 'low-' : 'standard-') + name + '.png' })
+  await monitorNarration(page, errors)
   await page.addInitScript(() => {
     const raf = globalThis.requestAnimationFrame.bind(globalThis)
     globalThis.clock = 100
@@ -217,19 +218,8 @@ export async function verifyJumps(browser, url, low) {
     await arrive('orbit')
     await shot(id)
     assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
-    const lines = queue.filter((line) => line.cue.startsWith(id + '-'))
-    assert.equal(lines.length, 5)
-    for (const line of lines.slice(0, 3)) {
-      await click('facts')
-      assert.equal(await page.textContent('#caption'), line.text)
-      await click('dismiss')
-    }
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await click('hunt')
-    assert.equal(await page.textContent('#caption'), lines[3].text)
-    await click('hunt')
-    await page.waitForSelector('#hunt.won')
-    assert.equal(await page.textContent('#caption'), lines[4].text)
+    await checkNarration(page, id, click)
     await click('reset')
     await advance(40)
     await click('hunt')
@@ -308,7 +298,6 @@ export async function verifyJumps(browser, url, low) {
   assert.equal(sol.length, 2)
   assert.equal(proxima.length, 2)
   assert.ok(parseInt(sol[0]) > parseInt(proxima[0]))
-  assert.ok(!requests.some((p) => p.includes('/voice/proxima')))
   // Check the order from the star outwards, including the two systems
   // where discovery order and orbital order differ.
   const families = {
@@ -334,21 +323,10 @@ export async function verifyJumps(browser, url, low) {
       await tap(id)
       await at(i === 1 ? 'flight' : 'inbound')
       await arrive('orbit')
-      const lines = queue.filter((line) => line.cue.startsWith(id + '-'))
-      assert.equal(lines.length, 5, id)
-      assert.equal(await page.textContent('#title'), lines[0].planet)
       assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
       if (i === 1) await shot(id)
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const line of lines.slice(0, 3)) {
-        await click('facts')
-        assert.equal(await page.textContent('#caption'), line.text)
-      }
-      await click('hunt')
-      assert.equal(await page.textContent('#caption'), lines[3].text)
-      await click('hunt')
-      await page.waitForSelector('#hunt.won')
-      assert.equal(await page.textContent('#caption'), lines[4].text)
+      await checkNarration(page, id, click)
       await click('sol')
       await arrive()
       assert.equal(await page.getAttribute('#map .current', 'id'), id)

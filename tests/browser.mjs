@@ -1,10 +1,10 @@
-/* global HTMLMediaElement, document, setTimeout, console */
+/* global document, setTimeout, console */
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import process from 'node:process'
-import queue from '../docs/voice-lines-to-generate.json' with { type: 'json' }
+import { checkNarration, monitorNarration } from './narration.mjs'
 import { verifyFlights } from './flights.mjs'
 import { verifyJumps } from './jumps.mjs'
 import { meanChange, sampleScene } from './scene-sample.mjs'
@@ -74,23 +74,15 @@ try {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
     })
+    await monitorNarration(page, errors)
     const downloads = []
     page.on('request', (req) => {
       if (!selectionEnabled && req.url().includes('/voice/male/')) errors.push(req.url())
-      if (queue.some(({ output }) => req.url().endsWith(output.slice('public'.length))))
-        errors.push(req.url())
       if (req.url().includes('/textures/')) downloads.push(req.url().split('/').pop())
       if (!req.url().startsWith(url) && !req.url().startsWith('data:')) errors.push(req.url())
     })
     await page.addInitScript((enabled) => {
       if (!enabled) globalThis.localStorage.setItem('planetHunt.narrator', 'male')
-      globalThis.played = []
-      const play = HTMLMediaElement.prototype.play
-      HTMLMediaElement.prototype.play = function () {
-        globalThis.narration = this
-        this.onplaying = () => globalThis.played.push(this.src.split('/').pop())
-        return play.call(this)
-      }
     }, selectionEnabled)
     await page.goto(url + (low ? '?quality=low' : '?quality=standard'))
     await page.waitForSelector('#loading', { state: 'hidden' })
@@ -353,14 +345,7 @@ try {
     assert.equal(await page.textContent('#title'), 'Mercury')
     await page.waitForTimeout(400)
     await shot('mercury')
-    for (const words of [/smallest planet/, /88 Earth days/, /craters/]) {
-      await tap('facts')
-      assert.match(await page.textContent('#caption'), words)
-      await tap('dismiss')
-    }
-    await tap('hunt')
-    await tap('hunt')
-    await page.waitForSelector('#hunt.won')
+    await checkNarration(page, 'mercury', tap)
     await page.waitForTimeout(500)
     await shot('rays')
     await tap('reset')
@@ -371,14 +356,7 @@ try {
     await page.waitForSelector('main[data-view="orbit"]', { timeout: 20000 })
     assert.equal(await page.textContent('#title'), 'Venus')
     await shot('venus')
-    for (const words of [/clouds/, /hottest/, /243 Earth days/]) {
-      await tap('facts')
-      assert.match(await page.textContent('#caption'), words)
-      await tap('dismiss')
-    }
-    await tap('hunt')
-    await tap('hunt')
-    await page.waitForSelector('#hunt.won')
+    await checkNarration(page, 'venus', tap)
     await shot('crescent')
     await tap('reset')
     await tap('sol')
@@ -414,20 +392,7 @@ try {
       )
       if (['haumea', 'makemake', 'eris', 'sun'].includes(id))
         assert.match(await page.textContent('#worldKind'), /Artist’s impression/)
-      const checkLine = async (suffix) => {
-        const cue = queue.find((line) => line.cue === id + '-' + suffix)
-        if (cue) assert.equal(await page.textContent('#caption'), cue.text)
-      }
-      for (const line of queue.filter((line) => line.cue.startsWith(id + '-')).slice(0, 3)) {
-        await tap('facts')
-        assert.equal(await page.textContent('#caption'), line.text)
-        await tap('dismiss')
-      }
-      await tap('hunt')
-      await checkLine('find')
-      await tap('hunt')
-      await page.waitForSelector('#hunt.won')
-      await checkLine('found')
+      await checkNarration(page, id, tap)
       await shot(id + '-win')
       await tap('hunt')
       await page.waitForTimeout(200)
