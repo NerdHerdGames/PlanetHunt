@@ -1,0 +1,4 @@
+interface:
+  display_name: "Batch Game Narration"
+  short_description: "Plan, record and verify ElevenLabs game voice lines"
+  default_prompt: "Use $batch-game-narration to estimate the remaining PlanetHunt lines for Lauren without generating audio."
