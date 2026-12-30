@@ -77,15 +77,25 @@ Venus uses the angle between the Sun and camera. The guide aims for a dot produc
 
 For a fixed feature at normalized image coordinates `u` from the left and `v` from the top, set `a = 2πu`, `b = πv` and use `(-cos(a) sin(b), cos(b), sin(a) sin(b))`. Check manual drags, both poles, guided arrival, replay and reset in both profiles. The opening view should require a turn to win.
 
-Voice generation is paused. Write captions in the planet JSON and run `npm run voice:queue`. Commit the refreshed [voice recording queue](voice-lines-to-generate.json) alongside the planet. Confirm all three facts, the challenge and the success cue appear for a new world. Arrival is always silent. Do not generate audio or add placeholder WAVs.
+Write captions in the planet JSON and run `npm run voice:queue`. Commit the refreshed [voice recording queue](voice-lines-to-generate.json) alongside the planet. Confirm all three facts, the challenge and the success cue appear for a new world. Arrival is always silent. Leave missing recordings caption-only and skip placeholder WAVs.
 
 Each queue item contains the planet, cue ID, exact spoken text, source file, source field and required WAV path. Edit the source field and rebuild the queue instead of editing the generated file. The app skips playback for queued cues and the captions remain interactive. Test the complete discovery loop and fact cycling without audio requests. `npm test` checks for stale or missing entries.
 
-When recordings are approved later, place the 24 kHz 16-bit mono PCM WAVs at the listed paths. Run `npm run voice:queue` again to clear completed entries and enable playback. If a recorded line needs replacement, retire the outdated WAV before refreshing. Preserve the approved Earth recordings.
+### Record female lines first
+
+1. Leave [narrator selection](../README.md#narrator-selection) off. The queue lists missing female recordings. Use each entry's exact `text` and `output`. The Mars reference is [Lauren](../public/voice/mars-dust.wav), recorded with ElevenLabs Eleven v4. Preserve Earth's five approved recordings.
+2. Save each approved take as a 24 kHz, 16-bit mono PCM WAV in `public/voice/<cue>.wav`. Credit the recording in [credits.txt](../public/credits.txt). If a caption changes, retire the outdated WAV before refreshing the queue.
+3. Run `npm run voice:queue` after each batch and include the refreshed JSON with the WAVs. Run `npm test` and check playback, captions and mute in orbit. The queue checks filenames, so listen to verify the words and timing.
+
+### Add male lines later
+
+Use the same caption and cue ID. Save the matching WAV in `public/voice/male/<cue>.wav` and add its cue ID to `maleCues` in [narration.ts](../src/narration.ts). The existing [Rock sample](../public/voice/male/mars-dust.wav) uses ElevenLabs Eleven v4 and the cue `mars-dust`. The queue only checks the default path. A male WAV alone leaves a queued cue silent.
+
+Enable `VITE_NARRATOR_SELECTION=true` for testing. Compare both voices on the same caption, then check a cue with only a female recording. It should play that recording for either choice. The switch controls the picker and playback. Files under `public/voice/male/` remain in the published assets even when the switch is off.
 
 ### Match the Earth narrator
 
-Earth is the listening reference for every planet. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav). Preserve the Earth files. All other destinations are caption-only pending recording. The following guidance is for a future recording session.
+Use Earth as the listening reference for the female recordings. The target is a soft adult female voice with a gentle British accent. Compare [the introduction](../public/voice/home.wav), [a fact](../public/voice/day.wav), [the prompt](../public/voice/find.wav) and [the celebration](../public/voice/found.wav).
 
 - The original Sound VoiceCaster catalog ID is `voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5`. Keep private recording data out of version control. A matching ID alone does not guarantee a matching performance.
 - Start with a short fact. Give the narrator this direction. “Speak softly to one curious listener. Keep a steady close-mic distance. Pause briefly between thoughts. Smile gently on a question and let the discovery sound quietly delighted.” Keep the line conversational and leave time for the final syllable.

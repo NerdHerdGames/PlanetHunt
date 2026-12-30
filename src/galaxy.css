@@ -1,4 +1,17 @@
 /* Keep map controls within thumb reach even with an orbit parked. */
+@media (max-width: 360px), (max-width: 680px) and (min-aspect-ratio: 9/10) {
+  header:has(#narrator:not([hidden])) {
+    --size: 48px;
+  }
+}
+@media (max-width: 780px) and (min-aspect-ratio: 9/10) {
+  header:has(#narrator:not([hidden])) + h1 b {
+    display: none;
+  }
+  header:has(#narrator:not([hidden])) + h1 {
+    font-size: min(4vw, 5vh);
+  }
+}
 header {
   gap: clamp(6px, 1.1vmin, 14px);
 }

@@ -47,6 +47,22 @@
           <i data-lucide="arrow-left"></i><span>Back</span>
         </button>
         <div class="tools">
+          <button
+            id="narrator"
+            popovertarget="voices"
+            aria-label="Choose narrator"
+            title="Choose narrator"
+            hidden
+          >
+            <i data-lucide="speech"></i><span>Narrator</span>
+          </button>
+          <div id="voices" popover role="group" aria-label="Narrator">
+            <strong>Narrator</strong>
+            <div>
+              <button id="female"><i data-lucide="check"></i>Female</button>
+              <button id="male"><i data-lucide="check"></i>Male</button>
+            </div>
+          </div>
           <button id="sound" aria-label="Mute narration" title="Mute narration">
             <i data-lucide="volume-2"></i>
           </button>

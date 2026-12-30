@@ -5,6 +5,8 @@ import {
   createElement,
   Volume2,
   VolumeX,
+  Check,
+  Speech,
   Maximize,
   Minimize,
   Plus,
@@ -36,6 +38,8 @@ const voice = new Narrator()
 createIcons({
   icons: {
     Volume2,
+    Check,
+    Speech,
     Maximize,
     Plus,
     Minus,
@@ -105,8 +109,11 @@ function enableTouchButtons() {
     button.addEventListener(
       'click',
       (event) => {
-        if (event instanceof PointerEvent && event.pointerType === 'touch')
+        if (event instanceof PointerEvent && event.pointerType === 'touch') {
+          // The pointerup click already ran native actions such as toggling a popover.
+          event.preventDefault()
           event.stopImmediatePropagation()
+        }
       },
       true,
     )
@@ -225,6 +232,7 @@ async function launch() {
         inSystem = view === 'system',
         pending = view === 'loading'
       main.dataset.view = view
+      el('narrator').hidden = !inOrbit || !voice.selectionEnabled
       el('sol').hidden = !inOrbit
       if (catalog) el('sol').setAttribute('aria-label', catalog.name + ' map')
       el('sol').querySelector('span')!.textContent =
@@ -374,6 +382,29 @@ async function launch() {
     world.reset()
     el('guide').classList.remove('done')
   }
+  function currentCue() {
+    if (state === 'fact') return selected().content.facts[index].cue
+    if (state === 'search') return selected().content.challenge.cue
+    if (state === 'won') return selected().content.success.cue
+  }
+  if (voice.selectionEnabled) {
+    const choices = ['female', 'male'] as const
+    function showSelection() {
+      for (const choice of choices)
+        el(choice).setAttribute('aria-pressed', String(voice.voice === choice))
+      el('narrator').setAttribute('aria-label', 'Choose narrator, currently ' + voice.voice)
+    }
+    showSelection()
+    for (const choice of choices) {
+      el(choice).onclick = () => {
+        voice.voice = choice
+        showSelection()
+        el('voices').hidePopover()
+        const cue = currentCue()
+        if (cue && voice.hasAlternate(cue)) voice.play(cue)
+      }
+    }
+  }
   el('sound').onclick = () => {
     voice.muted = !voice.muted
     el('sound').setAttribute('aria-pressed', String(voice.muted))
@@ -382,11 +413,8 @@ async function launch() {
       voice.muted ? VolumeX : Volume2,
       voice.muted ? 'Unmute narration' : 'Mute narration',
     )
-    if (!voice.muted) {
-      if (state === 'fact') voice.play(selected().content.facts[index].cue)
-      if (state === 'search') voice.play(selected().content.challenge.cue)
-      if (state === 'won') voice.play(selected().content.success.cue)
-    }
+    const cue = currentCue()
+    if (!voice.muted && cue) voice.play(cue)
   }
   el('full').hidden = !document.fullscreenEnabled
   el('full').onclick = async () => {
@@ -408,6 +436,7 @@ async function launch() {
   }
   document.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (voice.selectionEnabled && el('voices').matches(':popover-open')) return
     if (view !== 'orbit') {
       if (e.key === 'Escape') {
         if (!el('skip').hidden) el('skip').click()

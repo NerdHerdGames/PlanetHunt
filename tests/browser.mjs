@@ -54,6 +54,7 @@ async function verifyMapSun(page) {
 
 const server = await preview({ base: '/PlanetHunt/', preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
+const selectionEnabled = server.config.env.VITE_NARRATOR_SELECTION === 'true'
 const errors = []
 let browser
 try {
@@ -75,12 +76,14 @@ try {
     })
     const downloads = []
     page.on('request', (req) => {
+      if (!selectionEnabled && req.url().includes('/voice/male/')) errors.push(req.url())
       if (queue.some(({ output }) => req.url().endsWith(output.slice('public'.length))))
         errors.push(req.url())
       if (req.url().includes('/textures/')) downloads.push(req.url().split('/').pop())
       if (!req.url().startsWith(url) && !req.url().startsWith('data:')) errors.push(req.url())
     })
-    await page.addInitScript(() => {
+    await page.addInitScript((enabled) => {
+      if (!enabled) globalThis.localStorage.setItem('planetHunt.narrator', 'male')
       globalThis.played = []
       const play = HTMLMediaElement.prototype.play
       HTMLMediaElement.prototype.play = function () {
@@ -88,7 +91,7 @@ try {
         this.onplaying = () => globalThis.played.push(this.src.split('/').pop())
         return play.call(this)
       }
-    })
+    }, selectionEnabled)
     await page.goto(url + (low ? '?quality=low' : '?quality=standard'))
     await page.waitForSelector('#loading', { state: 'hidden' })
     await page.waitForTimeout(450)
@@ -248,6 +251,7 @@ try {
     assert.ok(downloads.includes(low ? '1k_mars.webp' : '2k_mars.jpg'))
     assert.ok(!downloads.some((name) => name.includes('earth')))
     assert.equal(await page.textContent('#title'), 'Mars')
+    assert.equal(await page.isVisible('#narrator'), selectionEnabled)
     assert.match(await page.textContent('#hunt'), /Find ice/)
     await page.waitForTimeout(350)
     await shot('mars')
@@ -262,6 +266,36 @@ try {
       await tap('facts')
       await checkMarsAudio(cue)
       assert.match(await page.textContent('#caption'), words)
+      if (cue === 'mars-dust') {
+        const playing = (path) =>
+          page.waitForFunction((suffix) => {
+            const audio = globalThis.narration
+            return (
+              audio.currentSrc.endsWith('/voice/' + suffix) &&
+              !audio.paused &&
+              audio.currentTime > 0
+            )
+          }, path)
+        await playing('mars-dust.wav')
+        if (selectionEnabled) {
+          await tap('narrator')
+          assert.equal(await page.getAttribute('#female', 'aria-pressed'), 'true')
+          await shot('narrator')
+          await tap('male')
+          await playing('male/mars-dust.wav')
+          await tap('sound')
+          await tap('narrator')
+          await tap('female')
+          assert.ok(await page.evaluate(() => globalThis.narration.paused))
+          await tap('sound')
+          await playing('mars-dust.wav')
+        } else {
+          assert.equal(
+            await page.evaluate(() => globalThis.localStorage.getItem('planetHunt.narrator')),
+            'male',
+          )
+        }
+      }
       if (!queue.some((line) => line.cue === cue)) await tap('dismiss')
     }
     await tap('sound')

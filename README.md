@@ -55,12 +55,28 @@ The maps exaggerate spacing for small fingers. The distance labels for Kepler-90
 - Tap the system name in the upper left for a two-second pullback. Drag horizontally to turn the map. Tap the current destination, its name or **Back** to restore the saved orbit. Escape also returns. With reduced motion, a short fade replaces the pullback.
 - The Sun, eight planets, five dwarf planets and asteroid belt use illustrative positions and exaggerated sizes. Earth is highlighted on first open. Tap any glowing ring or label. Cyan marks planets and purple marks dwarf planets. The first visit uses a short approach. Choose a different destination for a ten-second flight. Tap **Skip** or press Escape to arrive as soon as the destination is ready. Reduced motion uses a short fade. The arrival caption is silent so the player can choose when to hear a fact. If loading fails, use **Retry** or choose another destination. Opening the map stops speech and clears the current prompt. Mute and fullscreen settings carry across views.
 - Drag the sky or globe to orbit. Tap **+** or **−** to zoom. Pinch or wheel also work. The circular arrow returns to the starting view.
-- Tap **facts** in orbit. Earth has narration. The other 47 destinations have captions while their [235 lines await recording](docs/voice-lines-to-generate.json). During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- Tap **Facts** in orbit. During a recording another tap repeats that fact. After it ends a tap advances to the next. Muting keeps captions available. The speaker button restores speech for the current caption.
+- The game uses female narration. On Mars, the second fact explains why Mars is red. Earth keeps its original five recordings. [Pending lines](docs/voice-lines-to-generate.json) show captions only.
 - Tap **Find lights** and bring some golden lights toward the middle of Earth. On Mars tap **Find ice** and drag down to see the white north polar cap. On Mercury tap **Find rays** and center a bright star-shaped splash around a crater. On Venus tap **Find crescent** and drag until the sunlit side looks like a banana. Tap **Show me** for a guided turn. Tap **Play again** to restart or **×** to keep exploring.
 - On Jupiter, **Find red spot** centers the Great Red Spot. On Saturn, **Thin rings** asks for an edge-on view. On Uranus, **Find hoop** asks for a circular view from above a pole. On Neptune, **Find storm** centers the historical Great Dark Spot. See the [science and artwork credits](public/credits.txt) for the sources and illustrative changes.
 - On Ceres, **Find salt** centers the bright deposits in Occator Crater. On Pluto, **Find heart** centers the pale heart-shaped region. On Haumea, **Wide side** asks for a broadside view. On Makemake, **Find half** asks for a half-lit disk. On Eris, **Full glow** asks for a fully lit view.
 - Ceres and Pluto use spacecraft mosaics with illustrative polar fill. Haumea, Makemake and Eris use artist’s impressions labeled in orbit. Their surface patterns are imagined.
 - Desktop shortcuts include the arrow keys, + and −, Home to reset and Escape to dismiss. The browser's reduced motion setting disables idle rotation and shortens guided movements.
+
+## Narrator selection
+
+The `VITE_NARRATOR_SELECTION` feature flag defaults to **off**. The game hides the picker and uses the default female recordings. It ignores any saved male preference and keeps it for later. Mute and captions still work. Leave the flag off while adding [female recordings](docs/adding-a-planet.md#record-female-lines-first).
+
+To test both voices in PowerShell, start Vite with the flag enabled.
+
+```powershell
+$env:VITE_NARRATOR_SELECTION = 'true'
+npm run dev
+```
+
+Visit Mars and open the second **Mars facts** caption. Choose **Narrator** next to the speaker, then **Male** or **Female**. The Mars dust fact replays in the selected voice unless muted. The browser remembers this choice. Cues without an alternate still use the female recording.
+
+Stop Vite and run `Remove-Item Env:VITE_NARRATOR_SELECTION` in that shell to restore the default. Restart the dev server or rebuild for changes to take effect. For a production test, run `npm run build` and `npm run smoke` with the same flag value. Only the exact value `true` enables selection. GitHub Pages builds default to off.
 
 ## Adjust flight speed
 
@@ -105,5 +121,5 @@ For each tablet, record model, generation, OS and browser. Verify WebGL 2 startu
 - `src/world.ts` owns Three.js resources, camera framing, motion, loading and adaptive resolution. `src/sky.ts` and the GLSL shaders render the sky, planets and atmospheres.
 - `src/planets.ts` defines each planet’s appearance, discovery and content. `src/planet.ts` loads and disposes the detailed meshes and textures. `src/rings.ts` creates the tilted ring geometry for close-ups and previews.
 - `src/logic.ts` maps bright pixels in the night texture to globe coordinates. Discovery checks the camera and Sun directions in that same coordinate space.
-- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/<planet>.json` either plays `public/voice/<cue>.wav` or appears in the recording queue.
+- `src/main.ts` connects controls and captions. `src/narration.ts` owns one audio player. Each cue in `src/<planet>.json` either plays `public/voice/<cue>.wav` or appears in the recording queue. Optional male recordings live at `public/voice/male/<cue>.wav` and are registered in `maleCues`. The queue tracks missing default recordings.
 - See [asset credits and licenses](public/credits.txt). Original reference footage and development scratch files are excluded from the app and repository.
